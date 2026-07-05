@@ -1,0 +1,965 @@
+[
+  {
+    "icon_name": "LeBron James",
+    "charity_name": "LeBron James Family Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 1,
+    "icon_id": 1,
+    "charity_id": 1
+  },
+  {
+    "icon_name": "Stephen Curry",
+    "charity_name": "Eat. Learn. Play. Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 2,
+    "icon_id": 2,
+    "charity_id": 2
+  },
+  {
+    "icon_name": "Tiger Woods",
+    "charity_name": "TGR Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 3,
+    "icon_id": 3,
+    "charity_id": 3
+  },
+  {
+    "icon_name": "Magic Johnson",
+    "charity_name": "Magic Johnson Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 4,
+    "icon_id": 4,
+    "charity_id": 4
+  },
+  {
+    "icon_name": "Derek Jeter",
+    "charity_name": "Turn 2 Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 5,
+    "icon_id": 5,
+    "charity_id": 5
+  },
+  {
+    "icon_name": "Novak Djokovic",
+    "charity_name": "Novak Djokovic Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 6,
+    "icon_id": 6,
+    "charity_id": 6
+  },
+  {
+    "icon_name": "Kevin Durant",
+    "charity_name": "Kevin Durant Charity Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 7,
+    "icon_id": 7,
+    "charity_id": 7
+  },
+  {
+    "icon_name": "Patrick Mahomes",
+    "charity_name": "15 and the Mahomies Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 8,
+    "icon_id": 8,
+    "charity_id": 8
+  },
+  {
+    "icon_name": "Peyton Manning",
+    "charity_name": "Peyback Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 9,
+    "icon_id": 9,
+    "charity_id": 9
+  },
+  {
+    "icon_name": "Travis Kelce",
+    "charity_name": "Eighty-Seven & Running",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 10,
+    "icon_id": 10,
+    "charity_id": 10
+  },
+  {
+    "icon_name": "J.J. Watt",
+    "charity_name": "Justin J. Watt Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 11,
+    "icon_id": 11,
+    "charity_id": 11
+  },
+  {
+    "icon_name": "Drew Brees",
+    "charity_name": "Brees Dream Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 12,
+    "icon_id": 12,
+    "charity_id": 12
+  },
+  {
+    "icon_name": "Russell Wilson",
+    "charity_name": "Why Not You Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 13,
+    "icon_id": 13,
+    "charity_id": 13
+  },
+  {
+    "icon_name": "Michael Phelps",
+    "charity_name": "Michael Phelps Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 14,
+    "icon_id": 14,
+    "charity_id": 14
+  },
+  {
+    "icon_name": "Tony Hawk",
+    "charity_name": "The Skatepark Project",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 15,
+    "icon_id": 15,
+    "charity_id": 15
+  },
+  {
+    "icon_name": "Shaquille O'Neal",
+    "charity_name": "The Shaquille O'Neal Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 16,
+    "icon_id": 16,
+    "charity_id": 16
+  },
+  {
+    "icon_name": "Clayton Kershaw",
+    "charity_name": "Kershaw's Challenge",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 17,
+    "icon_id": 17,
+    "charity_id": 17
+  },
+  {
+    "icon_name": "Albert Pujols",
+    "charity_name": "Pujols Family Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 18,
+    "icon_id": 18,
+    "charity_id": 18
+  },
+  {
+    "icon_name": "Chris Paul",
+    "charity_name": "Chris Paul Family Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 19,
+    "icon_id": 19,
+    "charity_id": 19
+  },
+  {
+    "icon_name": "Dikembe Mutombo",
+    "charity_name": "Dikembe Mutombo Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 20,
+    "icon_id": 20,
+    "charity_id": 20
+  },
+  {
+    "icon_name": "Mia Hamm",
+    "charity_name": "Mia Hamm Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 21,
+    "icon_id": 21,
+    "charity_id": 21
+  },
+  {
+    "icon_name": "Lindsey Vonn",
+    "charity_name": "Lindsey Vonn Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 22,
+    "icon_id": 22,
+    "charity_id": 22
+  },
+  {
+    "icon_name": "Warrick Dunn",
+    "charity_name": "Warrick Dunn Charities Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 23,
+    "icon_id": 23,
+    "charity_id": 23
+  },
+  {
+    "icon_name": "Boomer Esiason",
+    "charity_name": "Boomer Esiason Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 24,
+    "icon_id": 24,
+    "charity_id": 24
+  },
+  {
+    "icon_name": "David Robinson",
+    "charity_name": "David Robinson Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 25,
+    "icon_id": 25,
+    "charity_id": 25
+  },
+  {
+    "icon_name": "Kurt Warner",
+    "charity_name": "Kurt Warner First Things First Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 26,
+    "icon_id": 26,
+    "charity_id": 26
+  },
+  {
+    "icon_name": "Mariano Rivera",
+    "charity_name": "Mariano Rivera Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 27,
+    "icon_id": 27,
+    "charity_id": 27
+  },
+  {
+    "icon_name": "CC Sabathia",
+    "charity_name": "Pitcch In Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 28,
+    "icon_id": 28,
+    "charity_id": 28
+  },
+  {
+    "icon_name": "Steve Young",
+    "charity_name": "Forever Young Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 29,
+    "icon_id": 29,
+    "charity_id": 29
+  },
+  {
+    "icon_name": "Chris Evert",
+    "charity_name": "Chris Evert Charities Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 30,
+    "icon_id": 30,
+    "charity_id": 30
+  },
+  {
+    "icon_name": "Tamika Catchings",
+    "charity_name": "Catch The Stars Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 31,
+    "icon_id": 31,
+    "charity_id": 31
+  },
+  {
+    "icon_name": "Brandi Chastain",
+    "charity_name": "Bay Area Womens Sports Initiative Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 32,
+    "icon_id": 32,
+    "charity_id": 32
+  },
+  {
+    "icon_name": "Cam Newton",
+    "charity_name": "Cam Newton Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 33,
+    "icon_id": 33,
+    "charity_id": 33
+  },
+  {
+    "icon_name": "Calais Campbell",
+    "charity_name": "Crc Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 34,
+    "icon_id": 34,
+    "charity_id": 34
+  },
+  {
+    "icon_name": "Shannon Miller",
+    "charity_name": "The Shannon Miller Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 35,
+    "icon_id": 35,
+    "charity_id": 35
+  },
+  {
+    "icon_name": "Dirk Nowitzki",
+    "charity_name": "Dirk Nowitzki Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 36,
+    "icon_id": 36,
+    "charity_id": 36
+  },
+  {
+    "icon_name": "Joe Burrow",
+    "charity_name": "Joe Burrow Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 37,
+    "icon_id": 37,
+    "charity_id": 37
+  },
+  {
+    "icon_name": "Christian McCaffrey",
+    "charity_name": "Christian Mccaffrey Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 38,
+    "icon_id": 38,
+    "charity_id": 38
+  },
+  {
+    "icon_name": "Justin Verlander",
+    "charity_name": "Wins For Warriors Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 39,
+    "icon_id": 39,
+    "charity_id": 39
+  },
+  {
+    "icon_name": "Giannis Antetokounmpo",
+    "charity_name": "Charles Antetokounmpo Family Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 40,
+    "icon_id": 40,
+    "charity_id": 40
+  },
+  {
+    "icon_name": "Cal Ripken Jr.",
+    "charity_name": "Cal Ripken Sr Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 41,
+    "icon_id": 41,
+    "charity_id": 41
+  },
+  {
+    "icon_name": "Steve Nash",
+    "charity_name": "The Steve Nash Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 42,
+    "icon_id": 42,
+    "charity_id": 42
+  },
+  {
+    "icon_name": "Andre Agassi",
+    "charity_name": "Andre Agassi Foundation For Education",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 43,
+    "icon_id": 43,
+    "charity_id": 43
+  },
+  {
+    "icon_name": "Alonzo Mourning",
+    "charity_name": "Mourning Family Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 44,
+    "icon_id": 44,
+    "charity_id": 44
+  },
+  {
+    "icon_name": "Chris Long",
+    "charity_name": "Chris Long Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 45,
+    "icon_id": 45,
+    "charity_id": 45
+  },
+  {
+    "icon_name": "Doug Flutie",
+    "charity_name": "Doug Flutie Jr Foundation For Autism Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 46,
+    "icon_id": 46,
+    "charity_id": 46
+  },
+  {
+    "icon_name": "Dan Marino",
+    "charity_name": "Dan Marino Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 47,
+    "icon_id": 47,
+    "charity_id": 47
+  },
+  {
+    "icon_name": "Mario Lemieux",
+    "charity_name": "Mario Lemieux Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 48,
+    "icon_id": 48,
+    "charity_id": 48
+  },
+  {
+    "icon_name": "Carmelo Anthony",
+    "charity_name": "The Carmelo Anthony Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 49,
+    "icon_id": 49,
+    "charity_id": 49
+  },
+  {
+    "icon_name": "Robinson Cano",
+    "charity_name": "The Rc22 Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 50,
+    "icon_id": 50,
+    "charity_id": 50
+  },
+  {
+    "icon_name": "Billie Jean King",
+    "charity_name": "Women's Sports Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 51,
+    "icon_id": 51,
+    "charity_id": 51
+  },
+  {
+    "icon_name": "Annika Sörenstam",
+    "charity_name": "Annika Foundation",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 52,
+    "icon_id": 52,
+    "charity_id": 52
+  },
+  {
+    "icon_name": "Maria Sharapova",
+    "charity_name": "Maria Sharapova Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 53,
+    "icon_id": 53,
+    "charity_id": 53
+  },
+  {
+    "icon_name": "Coco Gauff",
+    "charity_name": "Coco Gauff Foundation Inc",
+    "relationship_type": "Founder",
+    "significance": null,
+    "id": 54,
+    "icon_id": 54,
+    "charity_id": 54
+  },
+  {
+    "icon_name": "Alex Morgan",
+    "charity_name": "Alex Morgan Foundation",
+    "relationship_type": "Sponsored",
+    "significance": null,
+    "id": 55,
+    "icon_id": 55,
+    "charity_id": 55
+  },
+  {
+    "icon_name": "Naomi Osaka",
+    "charity_name": "Naomi Osaka Foundation (Play Academy)",
+    "relationship_type": "Sponsored",
+    "significance": null,
+    "id": 56,
+    "icon_id": 56,
+    "charity_id": 56
+  },
+  {
+    "icon_name": "Serena Williams",
+    "charity_name": "Serena Williams Fund",
+    "relationship_type": "Sponsored",
+    "significance": null,
+    "id": 57,
+    "icon_id": 57,
+    "charity_id": 57
+  },
+  {
+    "icon_name": "Cristiano Ronaldo",
+    "charity_name": "Save the Children / UNICEF",
+    "relationship_type": "Affiliated",
+    "significance": "Global Ambassador; millions donated globally.",
+    "id": 58,
+    "icon_id": 58,
+    "charity_id": 58
+  },
+  {
+    "icon_name": "Lionel Messi",
+    "charity_name": "UNICEF",
+    "relationship_type": "Affiliated",
+    "significance": "Goodwill Ambassador; major financial donor.",
+    "id": 59,
+    "icon_id": 59,
+    "charity_id": 59
+  },
+  {
+    "icon_name": "Naomi Osaka",
+    "charity_name": "Play Academy with Naomi Osaka",
+    "relationship_type": "Affiliated",
+    "significance": "Major funding partnership with Nike and Laureus.",
+    "id": 60,
+    "icon_id": 56,
+    "charity_id": 60
+  },
+  {
+    "icon_name": "John Cena",
+    "charity_name": "Make-A-Wish Foundation",
+    "relationship_type": "Affiliated",
+    "significance": "Granted over 650 wishes (All-time record holder).",
+    "id": 61,
+    "icon_id": 60,
+    "charity_id": 61
+  },
+  {
+    "icon_name": "Megan Rapinoe",
+    "charity_name": "GLSEN",
+    "relationship_type": "Affiliated",
+    "significance": "Major advocate and fundraiser.",
+    "id": 62,
+    "icon_id": 61,
+    "charity_id": 62
+  },
+  {
+    "icon_name": "Alex Morgan",
+    "charity_name": "UNICEF",
+    "relationship_type": "Affiliated",
+    "significance": "Ambassador and active fundraiser.",
+    "id": 63,
+    "icon_id": 55,
+    "charity_id": 59
+  },
+  {
+    "icon_name": "Michael Jordan",
+    "charity_name": "Make-A-Wish / Boys & Girls Clubs",
+    "relationship_type": "Affiliated",
+    "significance": "Donated over $10M+ to Make-A-Wish over his lifetime.",
+    "id": 64,
+    "icon_id": 62,
+    "charity_id": 63
+  },
+  {
+    "icon_name": "Colin Morikawa",
+    "charity_name": "St. Jude Children's Research Hospital",
+    "relationship_type": "Affiliated",
+    "significance": "Raises hundreds of thousands via PGA event pledges.",
+    "id": 65,
+    "icon_id": 63,
+    "charity_id": 64
+  },
+  {
+    "icon_name": "Simone Biles",
+    "charity_name": "Friends of the Children",
+    "relationship_type": "Affiliated",
+    "significance": "Active advocate and major sponsor.",
+    "id": 66,
+    "icon_id": 64,
+    "charity_id": 65
+  },
+  {
+    "icon_name": "Shohei Ohtani",
+    "charity_name": "Japan Water Forum / Local Schools",
+    "relationship_type": "Affiliated",
+    "significance": "Donated 60,000 baseball gloves to Japanese elementary schools.",
+    "id": 67,
+    "icon_id": 65,
+    "charity_id": 66
+  },
+  {
+    "icon_name": "Marcus Rashford",
+    "charity_name": "FareShare (UK)",
+    "relationship_type": "Affiliated",
+    "significance": "Spearheaded campaigns raising millions to feed 3M+ children.",
+    "id": 68,
+    "icon_id": 66,
+    "charity_id": 67
+  },
+  {
+    "icon_name": "Charles Barkley",
+    "charity_name": "Various HBCUs",
+    "relationship_type": "Affiliated",
+    "significance": "Donated millions directly to multiple institutions.",
+    "id": 69,
+    "icon_id": 67,
+    "charity_id": 68
+  },
+  {
+    "icon_name": "Jimmy Butler",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Major financial and programmatic supporter.",
+    "id": 70,
+    "icon_id": 68,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Jayson Tatum",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Sponsor, advocate, and frequent visitor.",
+    "id": 71,
+    "icon_id": 69,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Kylian Mbappé",
+    "charity_name": "Premiers de Cordée",
+    "relationship_type": "Affiliated",
+    "significance": "Patron; famously donates all national team earnings to the charity.",
+    "id": 72,
+    "icon_id": 70,
+    "charity_id": 70
+  },
+  {
+    "icon_name": "Chloe Kim",
+    "charity_name": "Protect Our Winters (POW)",
+    "relationship_type": "Affiliated",
+    "significance": "Board Member and vocal advocate.",
+    "id": 73,
+    "icon_id": 71,
+    "charity_id": 71
+  },
+  {
+    "icon_name": "Mike Trout",
+    "charity_name": "Big Brothers Big Sisters",
+    "relationship_type": "Affiliated",
+    "significance": "National Ambassador and frequent donor.",
+    "id": 74,
+    "icon_id": 72,
+    "charity_id": 72
+  },
+  {
+    "icon_name": "Damian Lillard",
+    "charity_name": "Special Olympics",
+    "relationship_type": "Affiliated",
+    "significance": "Global Ambassador.",
+    "id": 75,
+    "icon_id": 73,
+    "charity_id": 73
+  },
+  {
+    "icon_name": "Luka Dončić",
+    "charity_name": "Make-A-Wish Foundation",
+    "relationship_type": "Affiliated",
+    "significance": "Frequent wish granter and financial supporter.",
+    "id": 76,
+    "icon_id": 74,
+    "charity_id": 61
+  },
+  {
+    "icon_name": "Sidney Crosby",
+    "charity_name": "Make-A-Wish Foundation / Food Banks",
+    "relationship_type": "Affiliated",
+    "significance": "Major donor and frequent wish granter in Pittsburgh.",
+    "id": 77,
+    "icon_id": 75,
+    "charity_id": 74
+  },
+  {
+    "icon_name": "Connor McDavid",
+    "charity_name": "Jumpstart",
+    "relationship_type": "Affiliated",
+    "significance": "Ambassador and donor.",
+    "id": 78,
+    "icon_id": 76,
+    "charity_id": 75
+  },
+  {
+    "icon_name": "Alex Ovechkin",
+    "charity_name": "American Special Hockey Association",
+    "relationship_type": "Affiliated",
+    "significance": "Major donor and event host.",
+    "id": 79,
+    "icon_id": 77,
+    "charity_id": 76
+  },
+  {
+    "icon_name": "Rory McIlroy",
+    "charity_name": "UNICEF Ireland",
+    "relationship_type": "Affiliated",
+    "significance": "Ambassador and multi-million dollar donor.",
+    "id": 80,
+    "icon_id": 78,
+    "charity_id": 77
+  },
+  {
+    "icon_name": "Max Verstappen",
+    "charity_name": "Wings for Life",
+    "relationship_type": "Affiliated",
+    "significance": "Major fundraiser and advocate.",
+    "id": 81,
+    "icon_id": 79,
+    "charity_id": 78
+  },
+  {
+    "icon_name": "Lewis Hamilton",
+    "charity_name": "Mission 44 / Save the Children",
+    "relationship_type": "Affiliated",
+    "significance": "Pledged $20M+ of his own wealth to launch Mission 44.",
+    "id": 82,
+    "icon_id": 80,
+    "charity_id": 79
+  },
+  {
+    "icon_name": "Rafael Nadal",
+    "charity_name": "Vicente Ferrer Foundation",
+    "relationship_type": "Affiliated",
+    "significance": "Major donor and active partner.",
+    "id": 83,
+    "icon_id": 81,
+    "charity_id": 80
+  },
+  {
+    "icon_name": "Virat Kohli",
+    "charity_name": "Smile Foundation",
+    "relationship_type": "Affiliated",
+    "significance": "Major donor and campaign leader.",
+    "id": 84,
+    "icon_id": 82,
+    "charity_id": 81
+  },
+  {
+    "icon_name": "Wayne Gretzky",
+    "charity_name": "Make-A-Wish Foundation",
+    "relationship_type": "Affiliated",
+    "significance": "Historic supporter and wish granter.",
+    "id": 85,
+    "icon_id": 83,
+    "charity_id": 61
+  },
+  {
+    "icon_name": "Donovan Mitchell",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Frequent financial contributor.",
+    "id": 86,
+    "icon_id": 84,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Kawhi Leonard",
+    "charity_name": "Feed the Children",
+    "relationship_type": "Affiliated",
+    "significance": "Donated 1 million backpacks to SoCal students.",
+    "id": 87,
+    "icon_id": 85,
+    "charity_id": 82
+  },
+  {
+    "icon_name": "Paul George",
+    "charity_name": "American Stroke Association",
+    "relationship_type": "Affiliated",
+    "significance": "Major advocate and donor (inspired by his mother).",
+    "id": 88,
+    "icon_id": 86,
+    "charity_id": 83
+  },
+  {
+    "icon_name": "Bradley Beal",
+    "charity_name": "Boys & Girls Clubs of Greater Washington",
+    "relationship_type": "Affiliated",
+    "significance": "Donated hundreds of thousands of dollars.",
+    "id": 89,
+    "icon_id": 87,
+    "charity_id": 84
+  },
+  {
+    "icon_name": "Devin Booker",
+    "charity_name": "Special Olympics / AZ Charities",
+    "relationship_type": "Affiliated",
+    "significance": "Pledged $2.5M over 5 years to Arizona-based nonprofits.",
+    "id": 90,
+    "icon_id": 88,
+    "charity_id": 85
+  },
+  {
+    "icon_name": "Deebo Samuel",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Financial supporter and event host.",
+    "id": 91,
+    "icon_id": 89,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Christian Pulisic",
+    "charity_name": "Hershey Food Bank / Feeding America",
+    "relationship_type": "Affiliated",
+    "significance": "Donated hundreds of thousands during crises.",
+    "id": 92,
+    "icon_id": 90,
+    "charity_id": 86
+  },
+  {
+    "icon_name": "Zion Williamson",
+    "charity_name": "Second Harvest Food Bank",
+    "relationship_type": "Affiliated",
+    "significance": "Covered salaries for stadium workers during COVID-19; major donor.",
+    "id": 93,
+    "icon_id": 91,
+    "charity_id": 87
+  },
+  {
+    "icon_name": "Anthony Davis",
+    "charity_name": "Make-A-Wish Foundation",
+    "relationship_type": "Affiliated",
+    "significance": "Frequent wish granter.",
+    "id": 94,
+    "icon_id": 92,
+    "charity_id": 61
+  },
+  {
+    "icon_name": "Joel Embiid",
+    "charity_name": "Boys & Girls Clubs / Local Shelters",
+    "relationship_type": "Affiliated",
+    "significance": "Donated millions during the pandemic and beyond.",
+    "id": 95,
+    "icon_id": 93,
+    "charity_id": 88
+  },
+  {
+    "icon_name": "Trae Young",
+    "charity_name": "Boys & Girls Clubs of Oklahoma",
+    "relationship_type": "Affiliated",
+    "significance": "Major donor and facility sponsor.",
+    "id": 96,
+    "icon_id": 94,
+    "charity_id": 89
+  },
+  {
+    "icon_name": "Ja Morant",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Advocate and sponsor.",
+    "id": 97,
+    "icon_id": 95,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Justin Jefferson",
+    "charity_name": "United Way",
+    "relationship_type": "Affiliated",
+    "significance": "Campaign supporter and advocate.",
+    "id": 98,
+    "icon_id": 96,
+    "charity_id": 90
+  },
+  {
+    "icon_name": "Josh Allen",
+    "charity_name": "Oishei Children's Hospital",
+    "relationship_type": "Affiliated",
+    "significance": "Inspired over $1M in fan-driven donations in his grandmother's honor.",
+    "id": 99,
+    "icon_id": 97,
+    "charity_id": 91
+  },
+  {
+    "icon_name": "Lamar Jackson",
+    "charity_name": "Blessings in a Backpack",
+    "relationship_type": "Affiliated",
+    "significance": "Major donor and advocate.",
+    "id": 100,
+    "icon_id": 98,
+    "charity_id": 92
+  },
+  {
+    "icon_name": "T.J. Watt",
+    "charity_name": "Make-A-Wish Foundation",
+    "relationship_type": "Affiliated",
+    "significance": "Frequent wish granter and donor.",
+    "id": 101,
+    "icon_id": 99,
+    "charity_id": 61
+  },
+  {
+    "icon_name": "Nick Bosa",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Financial supporter.",
+    "id": 102,
+    "icon_id": 100,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Micah Parsons",
+    "charity_name": "Big Brothers Big Sisters",
+    "relationship_type": "Affiliated",
+    "significance": "Advocate and volunteer.",
+    "id": 103,
+    "icon_id": 101,
+    "charity_id": 72
+  },
+  {
+    "icon_name": "Tyreek Hill",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Advocate and sponsor.",
+    "id": 104,
+    "icon_id": 102,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Stefon Diggs",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Donated large sums and hosted community events.",
+    "id": 105,
+    "icon_id": 103,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Derrick Henry",
+    "charity_name": "Boys & Girls Clubs of America",
+    "relationship_type": "Affiliated",
+    "significance": "Regular donor and active community member.",
+    "id": 106,
+    "icon_id": 104,
+    "charity_id": 69
+  },
+  {
+    "icon_name": "Saquon Barkley",
+    "charity_name": "Covenant House",
+    "relationship_type": "Affiliated",
+    "significance": "Youth homelessness advocate and financial supporter.",
+    "id": 107,
+    "icon_id": 105,
+    "charity_id": 93
+  }
+]

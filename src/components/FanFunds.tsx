@@ -1,71 +1,169 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Papa from "papaparse";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, X, Heart, FileText, UserCheck, Search, ChevronDown } from "lucide-react";
 import STATIC_RECORDS_RAW from "@/data/athletes.json";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type AthleteRecord = {
-  id: string;
-  icon_name: string;
-  icon_source: string;
-  icon_subcategory: string;
-  philanthropy_name: string;
-  annual_revenue: string;
-  mission_statement: string;
-  propublica_url: string;
-  philanthropy_description: string;
-  donation_url: string;
-  claimed: string;
-  entity_type: string;
-  total_expenses: string;
-  grant_expense_ratio: string;
-  net_assets: string;
-  image_url: string;
+type Charity = {
+  id: number;
+  name: string;
+  mission_statement: string | null;
+  description: string | null;
+  propublica_url: string | null;
+  donation_url: string | null;
+  entity_type: string | null; // "990" | "990-PF" | null (external)
+  annual_revenue: number | null;
+  total_expenses: number | null;
+  grant_expense_ratio: number | null;
+  net_assets: number | null;
+  image_url: string | null;
+  relationship_type: string | null; // "Founder" | "Sponsored" | "Affiliated"
+  significance: string | null;
+};
+
+type Icon = {
+  id: number;
+  name: string;
+  category: string | null;
+  subcategory: string | null;
+  claimed: boolean;
+  image_url: string | null;
+  charities: Charity[];
+};
+
+// Shape returned by /api/athletes (Supabase nested read)
+type RawIconRow = {
+  id: number;
+  name: string;
+  category: string | null;
+  subcategory: string | null;
+  claimed: boolean | null;
+  image_url: string | null;
+  icon_charities: {
+    relationship_type: string | null;
+    significance: string | null;
+    charities: Omit<Charity, "relationship_type" | "significance">;
+  }[];
 };
 
 type Page = "directory" | "about" | "claim" | "contact";
 
-type AthleteGroup = {
-  icon_name: string;
-  icon_subcategory: string;
-  claimed: boolean;
-  records: AthleteRecord[];
-};
-
 const DATA_URL = "/api/athletes";
-
-const STATIC_RECORDS = STATIC_RECORDS_RAW as AthleteRecord[];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function isClaimed(record: AthleteRecord) {
-  return record.claimed?.toLowerCase() === "yes";
+function toNum(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+  return isNaN(n) ? null : n;
 }
 
-function groupRecords(records: AthleteRecord[]): AthleteGroup[] {
-  const map = new Map<string, AthleteGroup>();
-  for (const r of records) {
-    if (!map.has(r.icon_name)) {
-      map.set(r.icon_name, { icon_name: r.icon_name, icon_subcategory: r.icon_subcategory, claimed: false, records: [] });
-    }
-    const g = map.get(r.icon_name)!;
-    if (g.records.length < 3) g.records.push(r);
-    if (isClaimed(r)) g.claimed = true;
-  }
-  return Array.from(map.values());
+// Priority: 990 public charity → 990-PF private foundation → fiscally sponsored → other
+function charityRank(c: Charity): number {
+  if (c.entity_type === "990") return 0;
+  if (c.entity_type === "990-PF") return 1;
+  if (c.relationship_type === "Sponsored") return 2;
+  return 3;
 }
 
-function formatRevenue(raw: string) {
-  if (!raw || raw.trim() === "") return "—";
-  const n = parseFloat(raw.replace(/[^0-9.]/g, ""));
-  if (isNaN(n)) return raw;
+function sizeValue(c: Charity): number {
+  return c.annual_revenue ?? c.net_assets ?? 0;
+}
+
+function sortCharities(list: Charity[]): Charity[] {
+  return [...list].sort(
+    (a, b) => charityRank(a) - charityRank(b) || sizeValue(b) - sizeValue(a) || a.name.localeCompare(b.name)
+  );
+}
+
+// The size indicator for a charity: revenue for public 990s, net assets for 990-PFs,
+// null for external affiliations (a relationship badge is shown instead).
+function headlineMetric(c: Charity): { label: string; value: string } | null {
+  if (c.entity_type === "990") return { label: "Annual Revenue", value: formatRevenue(c.annual_revenue) };
+  if (c.entity_type === "990-PF") return { label: "Net Assets", value: formatRevenue(c.net_assets) };
+  return null;
+}
+
+function relationshipLabel(c: Charity): string {
+  return c.relationship_type || "Affiliated";
+}
+
+function filingLabel(c: Charity): string {
+  return c.entity_type === "990-PF" ? "View 990-PF Filing" : "View 990 Filing";
+}
+
+function buildIcons(rows: RawIconRow[]): Icon[] {
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    category: r.category,
+    subcategory: r.subcategory,
+    claimed: !!r.claimed,
+    image_url: r.image_url,
+    charities: sortCharities(
+      (r.icon_charities || []).map((j) => ({
+        ...j.charities,
+        relationship_type: j.relationship_type,
+        significance: j.significance,
+      }))
+    ),
+  }));
+}
+
+// Fallback: map the flat static 990 dataset into the nested Icon shape.
+function fallbackIcons(): Icon[] {
+  return (STATIC_RECORDS_RAW as Record<string, string>[]).map((r, i) => ({
+    id: i + 1,
+    name: r.icon_name,
+    category: r.icon_source ?? null,
+    subcategory: r.icon_subcategory ?? null,
+    claimed: (r.claimed ?? "").toLowerCase() === "yes",
+    image_url: r.image_url || null,
+    charities: [
+      {
+        id: i + 1,
+        name: r.philanthropy_name,
+        mission_statement: r.mission_statement || null,
+        description: r.philanthropy_description || null,
+        propublica_url: r.propublica_url || null,
+        donation_url: r.donation_url || null,
+        entity_type: r.entity_type || null,
+        annual_revenue: toNum(r.annual_revenue),
+        total_expenses: toNum(r.total_expenses),
+        grant_expense_ratio: toNum(r.grant_expense_ratio),
+        net_assets: toNum(r.net_assets),
+        image_url: null,
+        relationship_type: "Founder",
+        significance: null,
+      },
+    ],
+  }));
+}
+
+function formatRevenue(raw: number | string | null | undefined) {
+  const n = toNum(raw);
+  if (n === null) return "—";
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
   return `$${n.toLocaleString()}`;
+}
+
+function formatRatio(raw: number | null | undefined) {
+  const n = toNum(raw);
+  if (n === null) return "—";
+  return `${Math.round(n * 100)}%`;
+}
+
+// Small badge used on the flipped card for non-990 charities
+function RelationshipBadge({ label }: { label: string }) {
+  return (
+    <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#4a7c59] flex-shrink-0">
+      {label}
+    </span>
+  );
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -79,19 +177,19 @@ function ClaimedBadge() {
 }
 
 // Card Front
-function CardFront({ group }: { group: AthleteGroup }) {
+function CardFront({ icon }: { icon: Icon }) {
   return (
     <div className="card-face rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
       <div className="m-[5px] border border-[#3a2e1e] h-full flex flex-col">
         {/* header band */}
         <div className="bg-[#3a2e1e] px-2 py-1.5 flex items-center justify-between">
-          {group.claimed ? (
+          {icon.claimed ? (
             <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} />
           ) : (
             <span className="w-3.5 h-3.5 flex-shrink-0" />
           )}
           <span className="text-[9px] tracking-widest uppercase text-[#c9b98a] font-sans flex-1 text-center mx-1">
-            {group.icon_subcategory || "Athlete"}
+            {icon.subcategory || "Athlete"}
           </span>
           <span className="w-3.5 h-3.5 flex-shrink-0" />
         </div>
@@ -102,21 +200,21 @@ function CardFront({ group }: { group: AthleteGroup }) {
             className="text-xl font-bold text-[#2c2c2c] leading-tight"
             style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
           >
-            {group.icon_name}
+            {icon.name}
           </h3>
 
           {/* divider */}
           <div className="w-8 border-t border-[#b8a888] my-2.5" />
 
-          {/* philanthropy names — the point of the whole card */}
+          {/* philanthropy names — sorted top-priority charity first */}
           <div className="flex flex-col items-center gap-1.5">
-            {group.records.map((r) => (
+            {icon.charities.map((c) => (
               <p
-                key={r.id}
+                key={c.id}
                 className="text-[12px] font-semibold text-[#4a3e2e] leading-tight"
                 style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}
               >
-                {r.philanthropy_name}
+                {c.name}
               </p>
             ))}
           </div>
@@ -130,51 +228,61 @@ function CardFront({ group }: { group: AthleteGroup }) {
 }
 
 // Card Back
-function CardBack({ group, onDonate }: { group: AthleteGroup; onDonate: (e: React.MouseEvent) => void }) {
+function CardBack({ icon }: { icon: Icon }) {
+  const single = icon.charities.length === 1;
   return (
     <div className="card-face card-back rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
       <div className="m-[5px] border border-[#3a2e1e] h-full flex flex-col">
         {/* header band */}
         <div className="bg-[#3a2e1e] px-2 py-1.5">
           <p className="text-center text-[9px] font-bold tracking-widest uppercase text-[#c9b98a] font-sans leading-tight">
-            {group.icon_name}
+            {icon.name}
           </p>
         </div>
 
-        <div className="flex-1 flex flex-col p-3 gap-2 overflow-hidden">
-          {/* one stat box per charity */}
-          {group.records.map((r) => (
-            <div key={r.id} className="border border-[#3a2e1e] p-2 bg-[#d6c9a8]">
-              <div className="flex items-baseline justify-between mb-1">
-                <p className="text-[9px] font-semibold text-[#3a2e1e] font-sans leading-tight line-clamp-1 flex-1 mr-2"
-                  style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}>
-                  {r.philanthropy_name}
-                </p>
-                <span className="font-mono text-[10px] font-bold text-[#2c2c2c] flex-shrink-0">
-                  {formatRevenue(r.annual_revenue)}
-                </span>
-              </div>
-              {group.records.length === 1 && (
-                <>
-                  <div className="border-t border-[#b8a888] my-1.5" />
-                  <p className="text-[10px] text-[#4a3e2e] font-sans leading-relaxed line-clamp-3">
-                    {r.mission_statement}
+        <div className="flex-1 flex flex-col p-3 gap-2 overflow-y-auto">
+          {/* one stat box per charity, each with its own size indicator + donate button */}
+          {icon.charities.map((c) => {
+            const metric = headlineMetric(c);
+            return (
+              <div key={c.id} className="border border-[#3a2e1e] p-2 bg-[#d6c9a8]">
+                <div className="flex items-baseline justify-between mb-1 gap-2">
+                  <p className="text-[9px] font-semibold text-[#3a2e1e] font-sans leading-tight line-clamp-1 flex-1"
+                    style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}>
+                    {c.name}
                   </p>
-                </>
-              )}
-            </div>
-          ))}
-
-          <div className="flex-1" />
-
-          {/* donate button — links to primary charity */}
-          <button
-            onClick={onDonate}
-            className="w-full flex items-center justify-center gap-1.5 bg-[#3a2e1e] hover:bg-[#4a7c59] text-[#c9b98a] text-[11px] tracking-widest uppercase font-sans py-2 transition-colors duration-300"
-          >
-            <Heart className="w-3 h-3" />
-            {group.records.length > 1 ? "See All" : "Donate"}
-          </button>
+                  {metric ? (
+                    <span className="font-mono text-[10px] font-bold text-[#2c2c2c] flex-shrink-0">
+                      {metric.value}
+                    </span>
+                  ) : (
+                    <RelationshipBadge label={relationshipLabel(c)} />
+                  )}
+                </div>
+                {single && c.mission_statement && (
+                  <>
+                    <div className="border-t border-[#b8a888] my-1.5" />
+                    <p className="text-[10px] text-[#4a3e2e] font-sans leading-relaxed line-clamp-3">
+                      {c.mission_statement}
+                    </p>
+                  </>
+                )}
+                {/* donate button — only when this charity has a donation url */}
+                {c.donation_url && (
+                  <a
+                    href={c.donation_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-2 w-full flex items-center justify-center gap-1.5 bg-[#3a2e1e] hover:bg-[#4a7c59] text-[#c9b98a] text-[10px] tracking-widest uppercase font-sans py-1.5 transition-colors duration-300"
+                  >
+                    <Heart className="w-3 h-3" />
+                    Donate
+                  </a>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -183,15 +291,8 @@ function CardBack({ group, onDonate }: { group: AthleteGroup; onDonate: (e: Reac
 
 
 // Athlete Card (flip wrapper)
-function AthleteCard({ group, onClick }: { group: AthleteGroup; onClick: () => void }) {
+function AthleteCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
   const [flipped, setFlipped] = useState(false);
-
-  function handleDonate(e: React.MouseEvent) {
-    e.stopPropagation();
-    const url = group.records[0]?.donation_url;
-    if (url) window.open(url, "_blank", "noopener");
-    else onClick();
-  }
 
   return (
     <div
@@ -206,8 +307,8 @@ function AthleteCard({ group, onClick }: { group: AthleteGroup; onClick: () => v
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: 0.55, ease: PAGE_EASE }}
       >
-        <CardFront group={group} />
-        <CardBack group={group} onDonate={handleDonate} />
+        <CardFront icon={icon} />
+        <CardBack icon={icon} />
       </motion.div>
     </div>
   );
@@ -216,11 +317,11 @@ function AthleteCard({ group, onClick }: { group: AthleteGroup; onClick: () => v
 // ─── Modal ────────────────────────────────────────────────────────────────────
 
 function Modal({
-  group,
+  icon,
   onClose,
   onClaim,
 }: {
-  group: AthleteGroup;
+  icon: Icon;
   onClose: () => void;
   onClaim: (name: string) => void;
 }) {
@@ -259,65 +360,97 @@ function Modal({
             {/* header */}
             <div className="border-b border-[#d4c9b0] p-6 text-center">
               <span className="text-[10px] tracking-widest uppercase text-[#7a7060] font-sans border border-[#d4c9b0] px-2 py-0.5 rounded-sm">
-                {group.icon_subcategory}
+                {icon.subcategory || "Athlete"}
               </span>
               <div className="mt-3 flex items-center justify-center gap-2">
                 <h2
                   className="text-3xl font-bold text-[#2c2c2c]"
                   style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                 >
-                  {group.icon_name}
+                  {icon.name}
                 </h2>
-                {group.claimed && <ClaimedBadge />}
+                {icon.claimed && <ClaimedBadge />}
               </div>
             </div>
 
-            {/* one section per charity */}
+            {/* one section per charity, sorted top-priority first */}
             <div className="divide-y divide-[#d4c9b0]">
-              {group.records.map((record, i) => (
-                <div key={record.id} className="p-6 space-y-4">
+              {icon.charities.map((c, i) => {
+                const is990 = c.entity_type === "990";
+                const isPF = c.entity_type === "990-PF";
+                const metric = headlineMetric(c);
+                return (
+                <div key={c.id} className="p-6 space-y-4">
                   {/* charity name */}
                   <h3
                     className="text-xl font-semibold text-[#3a2e1e]"
                     style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}
                   >
-                    {record.philanthropy_name}
-                    {group.records.length > 1 && (
+                    {c.name}
+                    {icon.charities.length > 1 && (
                       <span className="ml-2 text-[10px] not-italic tracking-widest uppercase text-[#7a7060] font-sans align-middle">
                         #{i + 1}
                       </span>
                     )}
+                    {!metric && (
+                      <span className="ml-2 text-[10px] not-italic tracking-widest uppercase text-[#4a7c59] font-sans align-middle">
+                        {relationshipLabel(c)}
+                      </span>
+                    )}
                   </h3>
 
-                  {record.philanthropy_description && (
+                  {c.description && (
                     <p className="text-[#2c2c2c] font-sans text-sm leading-relaxed">
-                      {record.philanthropy_description}
+                      {c.description}
                     </p>
                   )}
 
                   <div className="border border-[#d4c9b0] rounded-sm">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
-                      <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">Annual Revenue</span>
-                      <span className="font-mono text-base font-bold text-[#2c2c2c]">
-                        {formatRevenue(record.annual_revenue)}
-                      </span>
-                    </div>
-                    <div className="px-4 py-3">
-                      <p className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans mb-1">Mission</p>
-                      <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{record.mission_statement}</p>
-                    </div>
+                    {/* headline size metric — only for 990 filers */}
+                    {metric && (
+                      <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
+                        <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">{metric.label}</span>
+                        <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
+                      </div>
+                    )}
+                    {/* grant-making detail — 990 public charities only */}
+                    {is990 && (
+                      <>
+                        <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#d4c9b0]">
+                          <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">Total Expenses</span>
+                          <span className="font-mono text-sm font-bold text-[#2c2c2c]">{formatRevenue(c.total_expenses)}</span>
+                        </div>
+                        <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#d4c9b0]">
+                          <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">Grant / Expense Ratio</span>
+                          <span className="font-mono text-sm font-bold text-[#2c2c2c]">{formatRatio(c.grant_expense_ratio)}</span>
+                        </div>
+                      </>
+                    )}
+                    {c.mission_statement && (
+                      <div className="px-4 py-3">
+                        <p className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans mb-1">Mission</p>
+                        <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{c.mission_statement}</p>
+                      </div>
+                    )}
+                    {/* significance note — external affiliations */}
+                    {!metric && c.significance && (
+                      <div className="px-4 py-3 border-t border-[#d4c9b0]">
+                        <p className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans mb-1">Involvement</p>
+                        <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{c.significance}</p>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3">
-                    {record.propublica_url && (
-                      <a href={record.propublica_url} target="_blank" rel="noopener noreferrer"
+                    {c.propublica_url && (is990 || isPF) && (
+                      <a href={c.propublica_url} target="_blank" rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2 border border-[#d4c9b0] text-[#7a7060] hover:text-[#2c2c2c] hover:border-[#2c2c2c] text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
                         <FileText className="w-3.5 h-3.5" />
-                        View 990 Filing
+                        {filingLabel(c)}
                       </a>
                     )}
-                    {record.donation_url && (
-                      <a href={record.donation_url} target="_blank" rel="noopener noreferrer"
+                    {c.donation_url && (
+                      <a href={c.donation_url} target="_blank" rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2 bg-[#4a7c59] hover:bg-[#3a6147] text-white text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
                         <Heart className="w-3.5 h-3.5" />
                         Donate Now
@@ -325,13 +458,14 @@ function Modal({
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
-            {!group.claimed && (
+            {!icon.claimed && (
               <div className="px-6 pb-6">
                 <button
-                  onClick={() => onClaim(group.icon_name)}
+                  onClick={() => onClaim(icon.name)}
                   className="w-full flex items-center justify-center gap-2 border border-[#d4c9b0] hover:border-[#2c2c2c] text-[#7a7060] hover:text-[#2c2c2c] text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200"
                 >
                   <UserCheck className="w-3.5 h-3.5" />
@@ -359,28 +493,32 @@ const cardVariants = {
 };
 
 function DirectoryPage({
-  groups,
+  icons,
   loading,
   onCardClick,
   onNavigateClaim,
 }: {
-  groups: AthleteGroup[];
+  icons: Icon[];
   loading: boolean;
-  onCardClick: (g: AthleteGroup) => void;
+  onCardClick: (icon: Icon) => void;
   onNavigateClaim: (name: string) => void;
 }) {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
 
-  const subcategories = Array.from(new Set(groups.map((g) => g.icon_subcategory).filter(Boolean))).sort();
+  const subcategories = Array.from(new Set(icons.map((g) => g.subcategory).filter(Boolean))).sort() as string[];
 
-  const filtered = groups.filter((g) => {
+  const filtered = icons.filter((g) => {
     const q = search.toLowerCase();
     const matchSearch =
       !search ||
-      g.icon_name.toLowerCase().includes(q) ||
-      g.records.some((r) => r.philanthropy_name.toLowerCase().includes(q) || r.mission_statement.toLowerCase().includes(q));
-    const matchFilter = !activeFilter || g.icon_subcategory === activeFilter;
+      g.name.toLowerCase().includes(q) ||
+      g.charities.some(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          (c.mission_statement ?? "").toLowerCase().includes(q)
+      );
+    const matchFilter = !activeFilter || g.subcategory === activeFilter;
     return matchSearch && matchFilter;
   });
 
@@ -445,9 +583,9 @@ function DirectoryPage({
           initial="hidden"
           animate="visible"
         >
-          {filtered.map((group) => (
-            <motion.div key={group.icon_name} variants={cardVariants}>
-              <AthleteCard group={group} onClick={() => onCardClick(group)} />
+          {filtered.map((icon) => (
+            <motion.div key={icon.id} variants={cardVariants}>
+              <AthleteCard icon={icon} onClick={() => onCardClick(icon)} />
             </motion.div>
           ))}
         </motion.div>
@@ -831,36 +969,35 @@ const pageVariants = {
 
 export default function FanFunds() {
   const [currentPage, setCurrentPage] = useState<Page>("directory");
-  const [groups, setGroups] = useState<AthleteGroup[]>([]);
+  const [icons, setIcons] = useState<Icon[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedGroup, setSelectedGroup] = useState<AthleteGroup | null>(null);
+  const [selectedIcon, setSelectedIcon] = useState<Icon | null>(null);
   const [claimPrefill, setClaimPrefill] = useState("");
 
-  // fetch data, fall back to static records if API unavailable
+  // fetch data from Supabase (via /api/athletes); fall back to the static 990 set
   useEffect(() => {
     fetch(DATA_URL)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.text();
+        return r.json();
       })
-      .then((text) => {
-        const result = Papa.parse<AthleteRecord>(text, { header: true, skipEmptyLines: true });
-        const records = result.data.length > 0 ? result.data : STATIC_RECORDS;
-        setGroups(groupRecords(records));
+      .then((rows: RawIconRow[]) => {
+        const built = Array.isArray(rows) && rows.length > 0 ? buildIcons(rows) : fallbackIcons();
+        setIcons(built);
       })
-      .catch(() => setGroups(groupRecords(STATIC_RECORDS)))
+      .catch(() => setIcons(fallbackIcons()))
       .finally(() => setLoading(false));
   }, []);
 
   function navigate(page: Page) {
     setCurrentPage(page);
-    setSelectedGroup(null);
+    setSelectedIcon(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleClaim(name: string) {
     setClaimPrefill(name);
-    setSelectedGroup(null);
+    setSelectedIcon(null);
     navigate("claim");
   }
 
@@ -889,9 +1026,9 @@ export default function FanFunds() {
               </div>
 
               <DirectoryPage
-                groups={groups}
+                icons={icons}
                 loading={loading}
-                onCardClick={setSelectedGroup}
+                onCardClick={setSelectedIcon}
                 onNavigateClaim={handleClaim}
               />
             </motion.div>
@@ -915,10 +1052,10 @@ export default function FanFunds() {
 
       {/* Modal */}
       <AnimatePresence>
-        {selectedGroup && (
+        {selectedIcon && (
           <Modal
-            group={selectedGroup}
-            onClose={() => setSelectedGroup(null)}
+            icon={selectedIcon}
+            onClose={() => setSelectedIcon(null)}
             onClaim={handleClaim}
           />
         )}

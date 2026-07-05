@@ -1,46 +1,39 @@
 import { NextResponse } from "next/server";
 
-const DATA_URL =
-  "https://script.google.com/macros/s/AKfycbwiBQ1o0WZd0Wtvd_GJShsW1d7V7R31VLY3964KBQIV9f5tYT5JHZ3hk1SiMWTqk7pp/exec";
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+
+// Nested read: each icon with its charities (via the icon_charities join).
+const SELECT =
+  "id,name,category,subcategory,claimed,image_url," +
+  "icon_charities(relationship_type,significance," +
+  "charities(id,name,mission_statement,description,propublica_url,donation_url," +
+  "entity_type,annual_revenue,total_expenses,grant_expense_ratio,net_assets,image_url))";
 
 export async function GET() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return new NextResponse("Supabase env not configured", { status: 500 });
+  }
+
   try {
-    const res = await fetch(DATA_URL, {
-      redirect: "follow",
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; FanFunds/1.0)" },
+    const url = `${SUPABASE_URL}/rest/v1/icons?select=${encodeURIComponent(SELECT)}&order=name`;
+    const res = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
       next: { revalidate: 300 },
     });
 
-    const text = await res.text();
-
-    // If the response is JSON, convert it to CSV
-    let csv: string;
-    const trimmed = text.trim();
-    if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
-      const records = JSON.parse(trimmed);
-      const rows = Array.isArray(records) ? records : [records];
-      if (rows.length === 0) return new NextResponse("No data", { status: 502 });
-      const headers = Object.keys(rows[0]);
-      const header = headers.join(",");
-      const body = rows.map((r: Record<string, unknown>) =>
-        headers.map((h) => {
-          const val = String(r[h] ?? "").replace(/"/g, '""');
-          return val.includes(",") || val.includes('"') || val.includes("\n")
-            ? `"${val}"`
-            : val;
-        }).join(",")
-      ).join("\n");
-      csv = `${header}\n${body}`;
-    } else if (trimmed.startsWith("id,") || trimmed.startsWith('"id"')) {
-      csv = text;
-    } else {
-      console.error("[/api/athletes] Unexpected response:", text.slice(0, 300));
+    if (!res.ok) {
+      console.error("[/api/athletes] Supabase error:", res.status, await res.text());
       return new NextResponse("Upstream data unavailable", { status: 502 });
     }
 
-    return new NextResponse(csv, {
+    const data = await res.json();
+    return new NextResponse(JSON.stringify(data), {
       headers: {
-        "Content-Type": "text/csv",
+        "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
         "Cache-Control": "s-maxage=300, stale-while-revalidate=60",
       },
