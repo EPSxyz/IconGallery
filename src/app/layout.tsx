@@ -8,8 +8,8 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Fan Funds — Athlete Philanthropy Directory",
-  description: "Discover the charitable foundations and philanthropic work of your favorite athletes and celebrities.",
+  title: "Fan Funds — The Charities Your Icons Champion",
+  description: "Discover and support the charities and causes championed by the names you know.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

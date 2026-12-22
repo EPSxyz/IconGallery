@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, X, Heart, FileText, UserCheck, Search, ChevronDown } from "lucide-react";
 import STATIC_RECORDS_RAW from "@/data/athletes.json";
@@ -14,14 +14,33 @@ type Charity = {
   description: string | null;
   propublica_url: string | null;
   donation_url: string | null;
-  entity_type: string | null; // "990" | "990-PF" | null (external)
+  entity_type: string | null; // "990" | "990-EZ" | "990-PF" | null (no US filing)
   annual_revenue: number | null;
   total_expenses: number | null;
   grant_expense_ratio: number | null;
   net_assets: number | null;
+  financials_year?: number | null;
   image_url: string | null;
-  relationship_type: string | null; // "Founder" | "Sponsored" | "Affiliated"
+  fiscal_sponsor?: SponsorFigures | null;
+  relationship_type: string | null; // "Founder" | "Fiscally sponsored program" | "Ambassador" | "Supporter"
   significance: string | null;
+  sources: Source[];
+};
+
+type Source = { url: string; publisher?: string | null };
+
+type SponsorFigures = Pick<
+  Charity,
+  "name" | "entity_type" | "annual_revenue" | "total_expenses" | "net_assets" | "grant_expense_ratio" | "financials_year" | "propublica_url"
+>;
+
+type Recognition = {
+  id: number;
+  year: number;
+  level: "winner" | "nominee" | "participant";
+  sources: Source[];
+  recognitions: { name: string };
+  charities: { name: string } | null;
 };
 
 type Icon = {
@@ -32,6 +51,7 @@ type Icon = {
   claimed: boolean;
   image_url: string | null;
   charities: Charity[];
+  recognitions: Recognition[];
 };
 
 // Shape returned by /api/athletes (Supabase nested read)
@@ -45,8 +65,10 @@ type RawIconRow = {
   icon_charities: {
     relationship_type: string | null;
     significance: string | null;
-    charities: Omit<Charity, "relationship_type" | "significance">;
+    sources: Source[] | null;
+    charities: Omit<Charity, "relationship_type" | "significance" | "sources">;
   }[];
+  icon_recognitions?: Recognition[];
 };
 
 type Page = "directory" | "about" | "claim" | "contact";
@@ -61,38 +83,57 @@ function toNum(v: unknown): number | null {
   return isNaN(n) ? null : n;
 }
 
-// Priority: 990 public charity → 990-PF private foundation → fiscally sponsored → other
-function charityRank(c: Charity): number {
-  if (c.entity_type === "990") return 0;
-  if (c.entity_type === "990-PF") return 1;
-  if (c.relationship_type === "Sponsored") return 2;
-  return 3;
+// The icon's own organizations come first; within that, public charities lead.
+const RELATIONSHIP_RANK = ["Founder", "Fiscally sponsored program", "Ambassador", "Supporter"];
+const FILING_RANK = ["990", "990-EZ", "990-PF"];
+function rankIn(list: string[], v: string | null): number {
+  const i = list.indexOf(v ?? "");
+  return i === -1 ? list.length : i;
+}
+
+function isPublicCharity(c: { entity_type: string | null }) {
+  return c.entity_type === "990" || c.entity_type === "990-EZ";
 }
 
 function sizeValue(c: Charity): number {
-  return c.annual_revenue ?? c.net_assets ?? 0;
+  return (c.entity_type === "990-PF" ? c.net_assets : c.annual_revenue) ?? 0;
 }
 
 function sortCharities(list: Charity[]): Charity[] {
   return [...list].sort(
-    (a, b) => charityRank(a) - charityRank(b) || sizeValue(b) - sizeValue(a) || a.name.localeCompare(b.name)
+    (a, b) =>
+      rankIn(RELATIONSHIP_RANK, a.relationship_type) - rankIn(RELATIONSHIP_RANK, b.relationship_type) ||
+      rankIn(FILING_RANK, a.entity_type) - rankIn(FILING_RANK, b.entity_type) ||
+      sizeValue(b) - sizeValue(a) || a.name.localeCompare(b.name)
   );
 }
 
-// The size indicator for a charity: revenue for public 990s, net assets for 990-PFs,
-// null for external affiliations (a relationship badge is shown instead).
-function headlineMetric(c: Charity): { label: string; value: string } | null {
-  if (c.entity_type === "990") return { label: "Annual Revenue", value: formatRevenue(c.annual_revenue) };
-  if (c.entity_type === "990-PF") return { label: "Net Assets", value: formatRevenue(c.net_assets) };
-  return null;
+// The one figure that best shows an organization's size: revenue for public charities,
+// net assets for private foundations. Every figure is stored; only the choice lives here.
+type Figures = Pick<Charity, "entity_type" | "annual_revenue" | "net_assets">;
+function headlineMetric(c: Figures): { label: string; value: string } | null {
+  const [label, raw] = isPublicCharity(c)
+    ? ["Annual Revenue", c.annual_revenue]
+    : c.entity_type === "990-PF"
+      ? ["Net Assets", c.net_assets]
+      : ["", null];
+  return raw === null || raw === undefined ? null : { label: label as string, value: formatMoney(raw) };
 }
 
 function relationshipLabel(c: Charity): string {
-  return c.relationship_type || "Affiliated";
+  return c.relationship_type === "Fiscally sponsored program" ? "Sponsored program" : c.relationship_type || "Supporter";
 }
 
-function filingLabel(c: Charity): string {
-  return c.entity_type === "990-PF" ? "View 990-PF Filing" : "View 990 Filing";
+function iconLabel(icon: Icon): string {
+  return icon.subcategory || icon.category || "Icon";
+}
+
+function safeUrl(u: string | null | undefined): string | null {
+  return u && /^https?:\/\//i.test(u) ? u : null;
+}
+
+function filingLabel(c: Pick<Charity, "entity_type">): string {
+  return `View ${c.entity_type ?? "990"} Filing`;
 }
 
 function buildIcons(rows: RawIconRow[]): Icon[] {
@@ -108,9 +149,11 @@ function buildIcons(rows: RawIconRow[]): Icon[] {
         ...j.charities,
         relationship_type: j.relationship_type,
         significance: j.significance,
+        sources: j.sources ?? [],
       }))
     ),
-  }));
+    recognitions: [...(r.icon_recognitions ?? [])].sort((a, b) => b.year - a.year),
+  })).filter((icon) => icon.charities.length > 0);
 }
 
 // Fallback: map the flat static 990 dataset into the nested Icon shape.
@@ -120,7 +163,7 @@ function fallbackIcons(): Icon[] {
     name: r.icon_name,
     category: r.icon_source ?? null,
     subcategory: r.icon_subcategory ?? null,
-    claimed: (r.claimed ?? "").toLowerCase() === "yes",
+    claimed: false, // the bundled copy's flags were test data
     image_url: r.image_url || null,
     charities: [
       {
@@ -130,22 +173,27 @@ function fallbackIcons(): Icon[] {
         description: r.philanthropy_description || null,
         propublica_url: r.propublica_url || null,
         donation_url: r.donation_url || null,
-        entity_type: r.entity_type || null,
-        annual_revenue: toNum(r.annual_revenue),
-        total_expenses: toNum(r.total_expenses),
-        grant_expense_ratio: toNum(r.grant_expense_ratio),
-        net_assets: toNum(r.net_assets),
+        // the bundled figures are out of date, so the offline copy shows none
+        entity_type: null,
+        annual_revenue: null,
+        total_expenses: null,
+        grant_expense_ratio: null,
+        net_assets: null,
         image_url: null,
         relationship_type: "Founder",
         significance: null,
+        sources: [],
       },
     ],
+    recognitions: [],
   }));
 }
 
-function formatRevenue(raw: number | string | null | undefined) {
+function formatMoney(raw: number | string | null | undefined): string {
   const n = toNum(raw);
   if (n === null) return "—";
+  if (n < 0) return `-${formatMoney(-n)}`;
+  if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(1)}B`;
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
   return `$${n.toLocaleString()}`;
@@ -157,7 +205,7 @@ function formatRatio(raw: number | null | undefined) {
   return `${Math.round(n * 100)}%`;
 }
 
-// Small badge used on the flipped card for non-990 charities
+// How the icon is connected to the charity
 function RelationshipBadge({ label }: { label: string }) {
   return (
     <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#4a7c59] flex-shrink-0">
@@ -168,11 +216,10 @@ function RelationshipBadge({ label }: { label: string }) {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
+// Shown only when a person or their team has claimed the profile (icons.claimed)
 function ClaimedBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[#4a7c59]" title="Verified">
-      <CheckCircle2 className="w-4 h-4 fill-[#4a7c59] text-white" />
-    </span>
+    <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
   );
 }
 
@@ -184,17 +231,15 @@ function CardFront({ icon }: { icon: Icon }) {
         {/* header band */}
         <div className="bg-[#3a2e1e] px-2 py-1.5 flex items-center justify-between">
           {icon.claimed ? (
-            <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} />
+            <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
           ) : (
             <span className="w-3.5 h-3.5 flex-shrink-0" />
           )}
-          <span className="text-[9px] tracking-widest uppercase text-[#c9b98a] font-sans flex-1 text-center mx-1">
-            {icon.subcategory || "Athlete"}
-          </span>
+          <span className="text-[9px] tracking-widest uppercase text-[#c9b98a] font-sans flex-1 text-center mx-1">{iconLabel(icon)}</span>
           <span className="w-3.5 h-3.5 flex-shrink-0" />
         </div>
 
-        {/* card body — athlete name always centered, charities listed below */}
+        {/* card body — icon name always centered, charities listed below */}
         <div className="flex-1 flex flex-col items-center justify-center text-center px-3 py-3 gap-0">
           <h3
             className="text-xl font-bold text-[#2c2c2c] leading-tight"
@@ -251,14 +296,17 @@ function CardBack({ icon }: { icon: Icon }) {
                     style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}>
                     {c.name}
                   </p>
-                  {metric ? (
-                    <span className="font-mono text-[10px] font-bold text-[#2c2c2c] flex-shrink-0">
-                      {metric.value}
-                    </span>
-                  ) : (
-                    <RelationshipBadge label={relationshipLabel(c)} />
+                  {metric && (
+                    <span className="font-mono text-[10px] font-bold text-[#2c2c2c] flex-shrink-0">{metric.value}</span>
                   )}
                 </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <RelationshipBadge label={relationshipLabel(c)} />
+                  {metric && <span className="text-[8px] uppercase tracking-wider text-[#4a3e2e] font-sans">{metric.label}</span>}
+                </div>
+                {c.fiscal_sponsor && (
+                  <p className="text-[9px] text-[#4a3e2e] font-sans leading-snug mt-0.5">Program of {c.fiscal_sponsor.name}</p>
+                )}
                 {single && c.mission_statement && (
                   <>
                     <div className="border-t border-[#b8a888] my-1.5" />
@@ -268,9 +316,9 @@ function CardBack({ icon }: { icon: Icon }) {
                   </>
                 )}
                 {/* donate button — only when this charity has a donation url */}
-                {c.donation_url && (
+                {safeUrl(c.donation_url) && (
                   <a
-                    href={c.donation_url}
+                    href={safeUrl(c.donation_url)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
@@ -290,8 +338,8 @@ function CardBack({ icon }: { icon: Icon }) {
 }
 
 
-// Athlete Card (flip wrapper)
-function AthleteCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
+// Icon Card (flip wrapper)
+function IconCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
   const [flipped, setFlipped] = useState(false);
 
   return (
@@ -311,6 +359,59 @@ function AthleteCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
         <CardBack icon={icon} />
       </motion.div>
     </div>
+  );
+}
+
+// Financial rows for the detail view
+function FigureRows({ c }: { c: SponsorFigures }) {
+  const metric = headlineMetric(c);
+  if (!metric) {
+    return (
+      <div className="px-4 py-2.5 border-b border-[#d4c9b0]">
+        <p className="text-[11px] text-[#7a7060] font-sans">No US tax filing available</p>
+      </div>
+    );
+  }
+  const rows: [string, string][] = isPublicCharity(c)
+    ? [
+        ["Total Expenses", formatMoney(c.total_expenses)],
+        ["Net Assets", formatMoney(c.net_assets)],
+        ...(c.grant_expense_ratio !== null ? [["Grant / Expense Ratio", formatRatio(c.grant_expense_ratio)] as [string, string]] : []),
+      ]
+    : [];
+  return (
+    <>
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
+        <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">
+          {metric.label}{c.financials_year ? ` · ${c.financials_year}` : ""}
+        </span>
+        <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
+      </div>
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex items-center justify-between px-4 py-2.5 border-b border-[#d4c9b0]">
+          <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">{label}</span>
+          <span className="font-mono text-sm font-bold text-[#2c2c2c]">{value}</span>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function SourceLinks({ sources }: { sources: Source[] }) {
+  const ok = (sources ?? []).filter((x) => safeUrl(x.url));
+  if (ok.length === 0) return null;
+  return (
+    <p className="text-[11px] text-[#7a7060] font-sans">
+      Sources:{" "}
+      {ok.map((x, i) => (
+        <span key={x.url}>
+          {i > 0 && ", "}
+          <a href={x.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#2c2c2c]">
+            {x.publisher || new URL(x.url).hostname}
+          </a>
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -360,7 +461,7 @@ function Modal({
             {/* header */}
             <div className="border-b border-[#d4c9b0] p-6 text-center">
               <span className="text-[10px] tracking-widest uppercase text-[#7a7060] font-sans border border-[#d4c9b0] px-2 py-0.5 rounded-sm">
-                {icon.subcategory || "Athlete"}
+                {iconLabel(icon)}
               </span>
               <div className="mt-3 flex items-center justify-center gap-2">
                 <h2
@@ -376,9 +477,8 @@ function Modal({
             {/* one section per charity, sorted top-priority first */}
             <div className="divide-y divide-[#d4c9b0]">
               {icon.charities.map((c, i) => {
-                const is990 = c.entity_type === "990";
-                const isPF = c.entity_type === "990-PF";
-                const metric = headlineMetric(c);
+                const donate = safeUrl(c.donation_url);
+                const filing = safeUrl(c.propublica_url);
                 return (
                 <div key={c.id} className="p-6 space-y-4">
                   {/* charity name */}
@@ -392,11 +492,9 @@ function Modal({
                         #{i + 1}
                       </span>
                     )}
-                    {!metric && (
                       <span className="ml-2 text-[10px] not-italic tracking-widest uppercase text-[#4a7c59] font-sans align-middle">
                         {relationshipLabel(c)}
                       </span>
-                    )}
                   </h3>
 
                   {c.description && (
@@ -406,34 +504,22 @@ function Modal({
                   )}
 
                   <div className="border border-[#d4c9b0] rounded-sm">
-                    {/* headline size metric — only for 990 filers */}
-                    {metric && (
-                      <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
-                        <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">{metric.label}</span>
-                        <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
+                    {c.fiscal_sponsor && (
+                      <div className="px-4 py-3 border-b border-[#d4c9b0]">
+                        <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">
+                          Program of <strong>{c.fiscal_sponsor.name}</strong>, the nonprofit that receives donations for it.
+                          The figures below are the sponsor&apos;s, not the program&apos;s.
+                        </p>
                       </div>
                     )}
-                    {/* grant-making detail — 990 public charities only */}
-                    {is990 && (
-                      <>
-                        <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#d4c9b0]">
-                          <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">Total Expenses</span>
-                          <span className="font-mono text-sm font-bold text-[#2c2c2c]">{formatRevenue(c.total_expenses)}</span>
-                        </div>
-                        <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#d4c9b0]">
-                          <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">Grant / Expense Ratio</span>
-                          <span className="font-mono text-sm font-bold text-[#2c2c2c]">{formatRatio(c.grant_expense_ratio)}</span>
-                        </div>
-                      </>
-                    )}
+                    <FigureRows c={c.fiscal_sponsor ?? c} />
                     {c.mission_statement && (
                       <div className="px-4 py-3">
                         <p className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans mb-1">Mission</p>
                         <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{c.mission_statement}</p>
                       </div>
                     )}
-                    {/* significance note — external affiliations */}
-                    {!metric && c.significance && (
+                    {c.significance && (
                       <div className="px-4 py-3 border-t border-[#d4c9b0]">
                         <p className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans mb-1">Involvement</p>
                         <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{c.significance}</p>
@@ -442,28 +528,45 @@ function Modal({
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3">
-                    {c.propublica_url && (is990 || isPF) && (
-                      <a href={c.propublica_url} target="_blank" rel="noopener noreferrer"
+                    {filing && c.entity_type && (
+                      <a href={filing} target="_blank" rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2 border border-[#d4c9b0] text-[#7a7060] hover:text-[#2c2c2c] hover:border-[#2c2c2c] text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
                         <FileText className="w-3.5 h-3.5" />
                         {filingLabel(c)}
                       </a>
                     )}
-                    {c.donation_url && (
-                      <a href={c.donation_url} target="_blank" rel="noopener noreferrer"
+                    {donate && (
+                      <a href={donate} target="_blank" rel="noopener noreferrer"
                         className="flex-1 flex items-center justify-center gap-2 bg-[#4a7c59] hover:bg-[#3a6147] text-white text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
                         <Heart className="w-3.5 h-3.5" />
                         Donate Now
                       </a>
                     )}
                   </div>
+                  <SourceLinks sources={c.sources} />
                 </div>
                 );
               })}
             </div>
 
+            {icon.recognitions.length > 0 && (
+              <div className="border-t border-[#d4c9b0] p-6">
+                <p className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans mb-3">Recognition for giving back</p>
+                <ul className="space-y-2">
+                  {icon.recognitions.map((a) => (
+                    <li key={a.id} className="text-sm text-[#2c2c2c] font-sans leading-snug">
+                      <span className="font-mono font-bold mr-2">{a.year}</span>
+                      {a.recognitions.name}, {a.level}
+                      {a.charities && <span className="text-[#7a7060]"> · for {a.charities.name}</span>}
+                      <SourceLinks sources={a.sources} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {!icon.claimed && (
-              <div className="px-6 pb-6">
+              <div className="px-6 pb-6 pt-2">
                 <button
                   onClick={() => onClaim(icon.name)}
                   className="w-full flex items-center justify-center gap-2 border border-[#d4c9b0] hover:border-[#2c2c2c] text-[#7a7060] hover:text-[#2c2c2c] text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200"
@@ -492,6 +595,35 @@ const cardVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
 };
 
+function FilterRow({
+  options,
+  active,
+  onChange,
+}: {
+  options: string[];
+  active: string | null;
+  onChange: (v: string | null) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2 justify-center">
+      {[null, ...options].map((o) => (
+        <button
+          key={o ?? "all"}
+          aria-pressed={active === o}
+          onClick={() => onChange(o === active ? null : o)}
+          className={`text-[10px] tracking-widest uppercase font-sans px-3 py-1.5 rounded-sm border transition-colors ${
+            active === o
+              ? "bg-[#2c2c2c] text-[#fdfbf7] border-[#2c2c2c]"
+              : "bg-transparent text-[#7a7060] border-[#d4c9b0] hover:border-[#2c2c2c] hover:text-[#2c2c2c]"
+          }`}
+        >
+          {o ?? "All"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function DirectoryPage({
   icons,
   loading,
@@ -506,9 +638,13 @@ function DirectoryPage({
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
 
-  const subcategories = Array.from(new Set(icons.map((g) => g.subcategory).filter(Boolean))).sort() as string[];
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
-  const filtered = icons.filter((g) => {
+  const categories = Array.from(new Set(icons.map((g) => g.category).filter(Boolean))).sort() as string[];
+  const inCategory = icons.filter((g) => !activeCategory || g.category === activeCategory);
+  const subcategories = Array.from(new Set(inCategory.map((g) => g.subcategory).filter(Boolean))).sort() as string[];
+
+  const filtered = inCategory.filter((g) => {
     const q = search.toLowerCase();
     const matchSearch =
       !search ||
@@ -530,39 +666,22 @@ function DirectoryPage({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7a7060]" />
           <input
             type="text"
-            placeholder="Search athletes, foundations…"
+            placeholder="Search icons, charities…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-white border border-[#d4c9b0] rounded-sm pl-10 pr-4 py-2.5 text-sm text-[#2c2c2c] font-sans placeholder-[#bdb3a0] focus:outline-none focus:border-[#2c2c2c] transition-colors"
           />
         </div>
 
+        {categories.length > 1 && (
+          <FilterRow
+            options={categories}
+            active={activeCategory}
+            onChange={(c) => { setActiveCategory(c); setActiveFilter(null); }}
+          />
+        )}
         {subcategories.length > 0 && (
-          <div className="flex flex-wrap gap-2 justify-center">
-            <button
-              onClick={() => setActiveFilter(null)}
-              className={`text-[10px] tracking-widest uppercase font-sans px-3 py-1.5 rounded-sm border transition-colors ${
-                activeFilter === null
-                  ? "bg-[#2c2c2c] text-[#fdfbf7] border-[#2c2c2c]"
-                  : "bg-transparent text-[#7a7060] border-[#d4c9b0] hover:border-[#2c2c2c] hover:text-[#2c2c2c]"
-              }`}
-            >
-              All
-            </button>
-            {subcategories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveFilter(cat === activeFilter ? null : cat)}
-                className={`text-[10px] tracking-widest uppercase font-sans px-3 py-1.5 rounded-sm border transition-colors ${
-                  activeFilter === cat
-                    ? "bg-[#2c2c2c] text-[#fdfbf7] border-[#2c2c2c]"
-                    : "bg-transparent text-[#7a7060] border-[#d4c9b0] hover:border-[#2c2c2c] hover:text-[#2c2c2c]"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          <FilterRow options={subcategories} active={activeFilter} onChange={setActiveFilter} />
         )}
       </div>
 
@@ -577,7 +696,7 @@ function DirectoryPage({
         </div>
       ) : (
         <motion.div
-          key={`${search}-${activeFilter}`}
+          key={`${search}-${activeCategory}-${activeFilter}`}
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5"
           variants={containerVariants}
           initial="hidden"
@@ -585,7 +704,7 @@ function DirectoryPage({
         >
           {filtered.map((icon) => (
             <motion.div key={icon.id} variants={cardVariants}>
-              <AthleteCard icon={icon} onClick={() => onCardClick(icon)} />
+              <IconCard icon={icon} onClick={() => onCardClick(icon)} />
             </motion.div>
           ))}
         </motion.div>
@@ -611,7 +730,7 @@ function AboutPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
 
           <div className="space-y-6 text-[#2c2c2c] font-sans text-base leading-relaxed">
             <p>
-              Fan Funds is a curated directory of verified athlete and celebrity philanthropies —
+              Fan Funds is a curated directory of the charities that athletes, artists and other public figures champion —
               built to make it easy for fans, journalists, and partners to discover, understand,
               and support the causes that matter to public figures they admire.
             </p>
@@ -623,15 +742,16 @@ function AboutPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
             </p>
             <p>
               Our data is sourced from public IRS filings, ProPublica Nonprofit Explorer, and
-              direct outreach to representatives. Verified profiles are marked with a green badge.
-              If you represent an athlete or celebrity and would like to claim or update a profile,
+              published reporting, with sources listed on each profile where we have them.
+              Profiles claimed by the person or their team carry a green badge.
+              If you represent someone listed here and would like to claim or update a profile,
               we invite you to do so.
             </p>
 
             <div className="border-t border-[#d4c9b0] pt-8 mt-8">
               <p className="text-[#7a7060] text-sm italic mb-6">
                 {/* Placeholder — edit this section freely in Git */}
-                Fan Funds is an independent project. We are not affiliated with any athlete,
+                Fan Funds is an independent project. We are not affiliated with any person,
                 team, league, or charity listed in this directory. All information is provided
                 for informational purposes only.
               </p>
@@ -729,7 +849,7 @@ function ClaimPage({ prefill, onSuccess }: { prefill: string; onSuccess: () => v
             Is this your profile?
           </h2>
           <p className="text-sm text-[#7a7060] font-sans mb-8">
-            Verified profiles receive a badge and can be updated directly. We&apos;ll reach out to confirm your identity.
+            Tell us who you are and what needs updating. We&apos;ll confirm your identity, then add a green badge to the profile.
           </p>
 
           {submitted ? (
@@ -757,7 +877,7 @@ function ClaimPage({ prefill, onSuccess }: { prefill: string; onSuccess: () => v
             </motion.div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-              {field("icon_name", "Icon / Athlete Name", true)}
+              {field("icon_name", "Icon Name", true)}
 
               <div>
                 <label className="block text-[10px] uppercase tracking-widest text-[#7a7060] font-sans mb-1.5">
@@ -905,7 +1025,7 @@ function Footer({ onNavigate }: { onNavigate: (page: Page) => void }) {
               Fan Funds
             </p>
             <p className="text-[11px] text-[#7a7060] font-sans leading-relaxed">
-              A curated directory of verified athlete and celebrity philanthropies. Making
+              A curated directory of the charities public figures champion. Making
               impact visible, one profile at a time.
             </p>
           </div>
@@ -934,7 +1054,7 @@ function Footer({ onNavigate }: { onNavigate: (page: Page) => void }) {
           <div>
             <p className="text-[10px] tracking-widest uppercase text-[#7a7060] font-sans mb-3">Data Sources</p>
             <p className="text-[11px] text-[#7a7060] font-sans leading-relaxed">
-              IRS public filings · ProPublica Nonprofit Explorer · Direct representative outreach
+              IRS public filings · ProPublica Nonprofit Explorer · Official sites and published reporting
             </p>
           </div>
 
@@ -947,7 +1067,7 @@ function Footer({ onNavigate }: { onNavigate: (page: Page) => void }) {
 
         <div className="border-t border-[#d4c9b0] mt-10 pt-6 text-center">
           <p className="text-[10px] text-[#bdb3a0] font-sans tracking-wide">
-            Fan Funds · Independent project · Not affiliated with any athlete, team, or organization listed.
+            Fan Funds · Independent project · Not affiliated with any person, team, or organization listed.
           </p>
         </div>
       </div>
