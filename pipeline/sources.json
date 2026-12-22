@@ -1,0 +1,29 @@
+{
+  "about": "Where to find names. Search for the current season's official announcement from each body, and use the exact award name below.",
+  "awards": [
+    {"name": "Walter Payton NFL Man of the Year", "organization": "NFL", "category": "Athlete", "when": "32 nominees in December, winner in February", "start": "https://www.profootballhof.com/news/nfl-announces-32-nominees-for-2026-walter-payton-nfl-man-of-the-year-award"},
+    {"name": "My Cause My Cleats", "organization": "NFL", "kind": "campaign", "category": "Athlete", "when": "November to December; each team publishes players with their charities", "start": "https://operations.nfl.com/inside-football-ops/community-impact/my-cause-my-cleats",
+     "team_lists": ["https://www.commanders.com/news/full-list-of-commanders-causes-for-my-cause-my-cleats-game", "https://www.raiders.com/news/playing-with-passion-30-raiders-participating-in-nfl-2026-my-cause-my-cleats-campaign"]},
+    {"name": "NBA Cares Community Assist Award", "organization": "NBA", "category": "Athlete"},
+    {"name": "J. Walter Kennedy Citizenship Award", "organization": "Pro Basketball Writers Association", "category": "Athlete"},
+    {"name": "Kareem Abdul-Jabbar Social Justice Champion", "organization": "NBA", "category": "Athlete"},
+    {"name": "WNBA Community Assist Award", "organization": "WNBA", "category": "Athlete"},
+    {"name": "Roberto Clemente Award", "organization": "MLB", "category": "Athlete", "when": "30 nominees in September"},
+    {"name": "King Clancy Memorial Trophy", "organization": "NHL", "category": "Athlete"},
+    {"name": "MLS Humanitarian of the Year", "organization": "MLS", "category": "Athlete"},
+    {"name": "Lauren Holiday Impact Award", "organization": "NWSL", "category": "Athlete"},
+    {"name": "Payne Stewart Award", "organization": "PGA TOUR", "category": "Athlete"},
+    {"name": "Arthur Ashe Humanitarian Award", "organization": "ATP", "category": "Athlete"},
+    {"name": "Betty Jane France Humanitarian Award", "organization": "The NASCAR Foundation", "category": "Athlete"},
+    {"name": "Muhammad Ali Sports Humanitarian Award", "organization": "ESPN", "category": "Athlete"},
+    {"name": "Jean Hersholt Humanitarian Award", "organization": "Academy of Motion Picture Arts and Sciences", "category": "Actor/Entertainer"},
+    {"name": "Bob Hope Humanitarian Award", "organization": "Television Academy", "category": "Actor/Entertainer"},
+    {"name": "MusiCares Person of the Year", "organization": "MusiCares", "category": "Musician"},
+    {"name": "BET Humanitarian Award", "organization": "BET", "category": "Musician"}
+  ],
+  "charity_lists": [
+    "UNICEF goodwill ambassadors", "UNICEF USA ambassadors", "UNHCR goodwill ambassadors", "Special Olympics global ambassadors",
+    "St. Jude celebrity supporters", "Make-A-Wish celebrity wish granters", "Save the Children ambassadors", "Stand Up To Cancer ambassadors", "Boys & Girls Clubs of America alumni hall of fame"
+  ],
+  "prominence": ["current-season All-Star and All-Pro teams", "recent Grammy, Oscar, Emmy and Tony winners", "top touring artists of the year", "most-followed creators with a known charity campaign"]
+}

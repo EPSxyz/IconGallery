@@ -1,0 +1,37 @@
+# Claude: monthly full audit
+
+You have a `run_id`, `items` (icons to re-check, most overdue first) and `links_to_check` (every charity's links).
+
+## 1. Links
+
+Put every `donation_url` and `website` into a JSON list and run `ff.py links urls.json`. It prints only the problems. `blocked` means the site refuses robots: ignore it. For `failed`, or a `final` address on an unrelated site, retry once, then find the charity's current donate page and submit an `update`:
+
+```json
+[{"kind": "update",
+  "payload": {"table": "charities", "id": 12, "label": "Example Foundation", "changes": {"donation_url": "https://"}},
+  "evidence": [{"url": "https://", "publisher": "", "source_class": "primary", "quote": ""}]}]
+```
+
+If there's no working page, set it to `null` and cite whatever shows that. You may change:
+- `charities`: name, mission_statement, description, donation_url, website, ein, country, status (`active`, `closed`, `unknown`)
+- `icons`: name, category, subcategory, wikidata_id
+- `icon_charities` (use `link_id`): relationship_type, significance, status (`live`, `ended`)
+
+Financials refresh themselves. Don't look them up.
+
+## 2. Icons
+
+For each icon, search for what has changed: new charities or roles, partnerships that ended, renamed or closed foundations, new awards. Compare with `known_ties`.
+
+- **Something new**: submit it as a normal `link` or `recognition` claim, following `CRAWL.md`.
+- **Conflicts with the site**: submit an `update` with the source and `label` set to the icon and charity. The reviewer decides.
+- **Ended**: submit an `update` on `icon_charities` with `{"status": "ended"}`.
+- **No change**: nothing to submit.
+
+## 3. Finish
+
+`ff.py finish RUN report.json`. List only the icons you really checked, so the rest come first next month:
+
+```json
+{"note": "", "checked_icon_ids": [1, 2, 3]}
+```

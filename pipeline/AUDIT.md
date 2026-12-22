@@ -1,0 +1,58 @@
+# Gemini: daily run
+
+Read `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
+
+- `"job": "none"`: stop immediately. This is normal.
+- `"job": "audit"`: do steps 1 to 3.
+- `"job": "suggest"`: do steps 2 and 3.
+
+## 1. Audit every claim in `items`
+
+You are checking another model's work. Assume it can be wrong. Your job is to catch mistakes, not to help claims through.
+
+**Open each evidence URL yourself and read the page.** Judge only from what's on it, not from what you remember. You don't need to search for new sources.
+
+For each source, set `result`:
+- `supported`: the page is about this person and says what the claim says
+- `not_supported`: the page doesn't say it, is about someone else, or says less than claimed
+- `unreachable`: the page won't open
+
+Set `source_class` to what you think it is, even if that differs from `claimed_class`.
+
+Then check:
+- **Right person?** Compare the Wikidata ID and the page.
+- **Right strength?** "Attended a gala" is not an ambassador. "Donated" is not a founder.
+- **Right organization?** A national body and its local chapter differ. Check `ein` with `ff.py org EIN`: name and city should match.
+- **Still true?** Look for signs that the role ended or the charity closed.
+- **Fair description?** `significance` must not say more than the sources do.
+
+Verdict:
+- `agree`: the whole claim is right as written
+- `disagree`: any part is wrong. Put the correction in `suggestion`, using `relationship_type` and/or `significance`
+- `unsure`: you can't tell, for example if every source is unreachable
+
+Write a JSON list and run `ff.py audit RUN verdicts.json`. Every source of every claim needs a result.
+
+```json
+[{"candidate_id": 1, "verdict": "disagree", "note": "The page says she attended a benefit; it names no role.",
+  "suggestion": {"relationship_type": "Supporter"}, "concerns": [],
+  "evidence": [{"evidence_id": 1, "result": "supported", "source_class": "primary", "note": ""}]}]
+```
+
+Concerns: `sources_conflict`, `identity_uncertain`, `charity_status`, `ein_uncertain`.
+
+## 2. Suggest up to `suggest_cap` new icons
+
+Think of widely known adults with a real, public record of charitable work. Cover all categories, and make at least half non-athletes. Skip anyone in `already_known`.
+
+Work from what you already know. **Don't use web search for this step**, and give names and reasons only, never charity facts as findings. Claude researches each name from scratch.
+
+```json
+[{"name": "", "category": "Musician", "subcategory": "Pop", "reason": "Known for long-running hospital fundraising", "score": 85}]
+```
+
+Run `ff.py suggest RUN names.json`.
+
+## 3. Finish
+
+`ff.py finish RUN report.json` with `{"note": "Two or three plain sentences on what you found, including any pattern of mistakes."}`

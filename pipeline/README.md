@@ -1,0 +1,23 @@
+# Pipeline
+
+Claude researches, Gemini audits, the database decides what publishes, and exceptions go to `/review`.
+
+| File | For |
+|---|---|
+| `RULES.md` | both |
+| `CRAWL.md`, `REFRESH.md` | Claude |
+| `AUDIT.md` | Gemini |
+| `sources.json` | awards and lists that feed the queue |
+| `ff.py` | the only way either model writes to the database |
+
+Both schedules fire daily. The database tells each model whether it has work, which gives a two-day rhythm and recovers from missed days.
+
+**Claude's scheduled prompt**
+> In the IconGallery repo, on the main branch, read pipeline/CRAWL.md and follow it. If the job is "none", stop straight away. Don't change any files in the repo.
+
+**Gemini's scheduled prompt**
+> In the IconGallery repo, on the main branch, read pipeline/AUDIT.md and follow it. If the job is "none", stop straight away. Don't change any files in the repo.
+
+**Dry run:** use `ff.py next --dry` instead of `ff.py next`. It works only while automatic publishing is off, takes six icons, and sends everything to `/review`.
+
+Each platform stores its own key as a network secret: header `x-agent-key`, host `pppgqnaapmqvesoglyvf.supabase.co`. On and off switches are on the Pipeline tab of `/review`.
