@@ -6,7 +6,7 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 // Nested read: each icon with its live charity ties, any fiscal sponsor, and awards.
 const FIGURES = "name,entity_type,annual_revenue,total_expenses,net_assets,grant_expense_ratio,financials_year,propublica_url";
 const SELECT =
-  "id,name,category,subcategory,image_url," +
+  "id,name,category,subcategory,claimed,image_url," +
   "icon_charities(relationship_type,significance,sources," +
   `charities(id,mission_statement,description,donation_url,image_url,${FIGURES},` +
   `fiscal_sponsor:fiscal_sponsor_id(${FIGURES}))),` +

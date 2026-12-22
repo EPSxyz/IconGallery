@@ -48,6 +48,7 @@ type Icon = {
   name: string;
   category: string | null;
   subcategory: string | null;
+  claimed: boolean;
   image_url: string | null;
   charities: Charity[];
   recognitions: Recognition[];
@@ -59,6 +60,7 @@ type RawIconRow = {
   name: string;
   category: string | null;
   subcategory: string | null;
+  claimed: boolean | null;
   image_url: string | null;
   icon_charities: {
     relationship_type: string | null;
@@ -140,6 +142,7 @@ function buildIcons(rows: RawIconRow[]): Icon[] {
     name: r.name,
     category: r.category,
     subcategory: r.subcategory,
+    claimed: !!r.claimed,
     image_url: r.image_url,
     charities: sortCharities(
       (r.icon_charities || []).map((j) => ({
@@ -160,6 +163,7 @@ function fallbackIcons(): Icon[] {
     name: r.icon_name,
     category: r.icon_source ?? null,
     subcategory: r.icon_subcategory ?? null,
+    claimed: false, // the bundled copy's flags were test data
     image_url: r.image_url || null,
     charities: [
       {
@@ -212,14 +216,27 @@ function RelationshipBadge({ label }: { label: string }) {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
+// Shown only when a person or their team has claimed the profile (icons.claimed)
+function ClaimedBadge() {
+  return (
+    <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
+  );
+}
+
 // Card Front
 function CardFront({ icon }: { icon: Icon }) {
   return (
     <div className="card-face rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
       <div className="m-[5px] border border-[#3a2e1e] h-full flex flex-col">
         {/* header band */}
-        <div className="bg-[#3a2e1e] px-2 py-1.5 text-center">
-          <span className="text-[9px] tracking-widest uppercase text-[#c9b98a] font-sans">{iconLabel(icon)}</span>
+        <div className="bg-[#3a2e1e] px-2 py-1.5 flex items-center justify-between">
+          {icon.claimed ? (
+            <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
+          ) : (
+            <span className="w-3.5 h-3.5 flex-shrink-0" />
+          )}
+          <span className="text-[9px] tracking-widest uppercase text-[#c9b98a] font-sans flex-1 text-center mx-1">{iconLabel(icon)}</span>
+          <span className="w-3.5 h-3.5 flex-shrink-0" />
         </div>
 
         {/* card body — icon name always centered, charities listed below */}
@@ -453,6 +470,7 @@ function Modal({
                 >
                   {icon.name}
                 </h2>
+                {icon.claimed && <ClaimedBadge />}
               </div>
             </div>
 
@@ -547,6 +565,7 @@ function Modal({
               </div>
             )}
 
+            {!icon.claimed && (
               <div className="px-6 pb-6 pt-2">
                 <button
                   onClick={() => onClaim(icon.name)}
@@ -556,6 +575,7 @@ function Modal({
                   Claim This Profile
                 </button>
               </div>
+            )}
           </div>
         </div>
       </motion.div>
@@ -723,6 +743,7 @@ function AboutPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
             <p>
               Our data is sourced from public IRS filings, ProPublica Nonprofit Explorer, and
               published reporting, with sources listed on each profile where we have them.
+              Profiles claimed by the person or their team carry a green badge.
               If you represent someone listed here and would like to claim or update a profile,
               we invite you to do so.
             </p>
@@ -828,7 +849,7 @@ function ClaimPage({ prefill, onSuccess }: { prefill: string; onSuccess: () => v
             Is this your profile?
           </h2>
           <p className="text-sm text-[#7a7060] font-sans mb-8">
-            Tell us who you are and what needs updating. We&apos;ll reach out to confirm your identity.
+            Tell us who you are and what needs updating. We&apos;ll confirm your identity, then add a green badge to the profile.
           </p>
 
           {submitted ? (
