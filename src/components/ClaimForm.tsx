@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronDown } from "lucide-react";
 import { FormField, Honeypot } from "@/components/FormField";
+import PrivacyNote from "@/components/PrivacyNote";
 import { checkMessage, RELATIONSHIP_OPTIONS, sendMessage, SEND_FAILED } from "@/lib/messages";
 
 export default function ClaimForm({ prefill }: { prefill: string }) {
@@ -99,6 +100,7 @@ export default function ClaimForm({ prefill }: { prefill: string }) {
       >
         {state === "sending" ? "Sending…" : "Send Request"}
       </button>
+      <PrivacyNote />
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import FramedPage from "@/components/FramedPage";
 import { LEGAL } from "@/lib/legal";
 
 const serif = { fontFamily: "var(--font-playfair), Georgia, serif" };
@@ -25,17 +26,15 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 
 export default function LegalPage({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
-    <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 py-16 sm:py-24">
-      <article
-        className="border border-[#d4c9b0] p-6 sm:p-14 font-sans text-base leading-relaxed text-[#2c2c2c]
+    <FramedPage eyebrow={`Last updated ${LEGAL.updated}`} title={title} wide>
+      <div
+        className="font-sans text-base leading-relaxed text-[#2c2c2c] space-y-10
           [&_a]:underline [&_a]:underline-offset-2 [&_a]:text-[#3a6147] [&_a:hover]:text-[#2c2c2c]
           [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2"
       >
-        <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-3" style={serif}>{title}</h1>
-        <p className="text-sm text-[#7a7060] mb-8">Last updated {LEGAL.updated}</p>
-        <div className="space-y-4 mb-10">{intro}</div>
-        <div className="space-y-10">{children}</div>
-      </article>
-    </div>
+        <div className="space-y-4">{intro}</div>
+        {children}
+      </div>
+    </FramedPage>
   );
 }

@@ -4,8 +4,9 @@ import LegalPage, { ContactEmail, Fact, Section } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Terms of Use — Fan Funds",
+  title: "Terms of Use",
   description: "The terms that apply when you use Fan Funds, including how we source information and how to ask for a correction.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

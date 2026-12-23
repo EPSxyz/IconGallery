@@ -4,8 +4,9 @@ import LegalPage, { ContactEmail, Fact, Section } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Fan Funds",
+  title: "Privacy Policy",
   description: "What Fan Funds collects, why, who can see it, and how to have it corrected or deleted.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
@@ -31,7 +32,8 @@ export default function PrivacyPage() {
           <li><strong>Contact form:</strong> your name, email address and message.</li>
           <li>
             <strong>Profile claims:</strong> the profile you are asking about, your relationship to that person and your
-            email address. You can also choose to give your name, a phone number and a link that helps us confirm who you are.
+            email address. You can also choose to give your name, a phone number, a link that helps us confirm who you are,
+            and the updates you would like.
           </li>
           <li>
             <strong>Technical information:</strong> like most websites, ours receives your IP address, browser type, the
