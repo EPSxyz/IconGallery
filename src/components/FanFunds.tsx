@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-import { CheckCircle2, X, Heart, FileText, UserCheck, Search } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
+import { CheckCircle2, X, Heart, FileText, UserCheck, Search, RotateCw } from "lucide-react";
 import { isPublicCharity, type Charity, type Icon, type Source, type SponsorFigures } from "@/lib/icons";
 
 const PAGE_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
@@ -71,10 +71,10 @@ function ClaimedBadge() {
 }
 
 // Card Front
-function CardFront({ icon }: { icon: Icon }) {
+function CardFront({ icon, hidden, onFlip }: { icon: Icon; hidden: boolean; onFlip: (e: MouseEvent) => void }) {
   return (
-    <div className="card-face rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
-      <div className="m-[5px] border border-[#3a2e1e] h-full flex flex-col">
+    <div inert={hidden} className="card-face card-front rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
+      <div className="m-[5px] border border-[#3a2e1e] flex-1 min-h-0 flex flex-col">
         {/* header band */}
         <div className="bg-[#3a2e1e] px-2 py-1.5 flex items-center justify-between">
           {icon.claimed ? (
@@ -87,44 +87,66 @@ function CardFront({ icon }: { icon: Icon }) {
         </div>
 
         {/* card body — icon name always centered, charities listed below */}
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-3 py-3 gap-0">
-          <h3
-            className="text-xl font-bold text-[#2c2c2c] leading-tight"
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-          >
-            {icon.name}
-          </h3>
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col text-center px-3 max-[374px]:px-2 py-3">
+          <div className="my-auto flex flex-col items-center">
+            <h3
+              className="text-xl max-[374px]:text-base font-bold text-[#2c2c2c] leading-tight"
+              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            >
+              {icon.name}
+            </h3>
 
-          {/* divider */}
-          <div className="w-8 border-t border-[#b8a888] my-2.5" />
+            {/* divider */}
+            <div className="w-8 border-t border-[#b8a888] my-2.5" />
 
-          {/* philanthropy names — sorted top-priority charity first */}
-          <div className="flex flex-col items-center gap-1.5">
-            {icon.charities.map((c) => (
-              <p
-                key={c.id}
-                className="text-[12px] font-semibold text-[#4a3e2e] leading-tight"
-                style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}
-              >
-                {c.name}
-              </p>
-            ))}
+            {/* philanthropy names — sorted top-priority charity first */}
+            <div className="flex flex-col items-center gap-1.5">
+              {icon.charities.map((c) => (
+                <p
+                  key={c.id}
+                  className="text-[12px] max-[374px]:text-[11px] font-semibold text-[#4a3e2e] leading-tight"
+                  style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}
+                >
+                  {c.name}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* footer band — decorative */}
-        <div className="bg-[#3a2e1e] px-2 py-1.5" />
+        {/* footer band — flips the card for touch and keyboard; the hint only shows on touch screens */}
+        <button
+          type="button"
+          onClick={onFlip}
+          aria-label={`Flip card for ${icon.name}`}
+          className="card-button bg-[#3a2e1e] px-2 py-1.5 pointer-coarse:py-2.5 flex items-center justify-center gap-1.5 text-[#c9b98a] text-[10px] leading-none tracking-widest uppercase font-sans cursor-pointer"
+        >
+          <span className="hidden pointer-coarse:flex items-center gap-1.5">
+            <RotateCw className="w-3 h-3" />
+            Tap to flip
+          </span>
+        </button>
       </div>
     </div>
   );
 }
 
 // Card Back
-function CardBack({ icon }: { icon: Icon }) {
+function CardBack({
+  icon,
+  hidden,
+  onFlip,
+  onDetails,
+}: {
+  icon: Icon;
+  hidden: boolean;
+  onFlip: (e: MouseEvent) => void;
+  onDetails: (e: MouseEvent) => void;
+}) {
   const single = icon.charities.length === 1;
   return (
-    <div className="card-face card-back rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
-      <div className="m-[5px] border border-[#3a2e1e] h-full flex flex-col">
+    <div inert={hidden} className="card-face card-back rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
+      <div className="m-[5px] border border-[#3a2e1e] flex-1 min-h-0 flex flex-col">
         {/* header band */}
         <div className="bg-[#3a2e1e] px-2 py-1.5">
           <p className="text-center text-[9px] font-bold tracking-widest uppercase text-[#c9b98a] font-sans leading-tight">
@@ -132,7 +154,7 @@ function CardBack({ icon }: { icon: Icon }) {
           </p>
         </div>
 
-        <div className="flex-1 flex flex-col p-3 gap-2 overflow-y-auto">
+        <div className="flex-1 min-h-0 flex flex-col p-3 pointer-coarse:p-2 gap-2 overflow-y-auto">
           {/* one stat box per charity, each with its own size indicator + donate button */}
           {icon.charities.map((c) => {
             const metric = headlineMetric(c);
@@ -183,31 +205,96 @@ function CardBack({ icon }: { icon: Icon }) {
             );
           })}
         </div>
+
+        {/* footer band — turning the card back and opening the details are separate buttons */}
+        <div className="bg-[#3a2e1e] flex items-stretch text-[#c9b98a] text-[10px] leading-none tracking-widest uppercase font-sans">
+          <button
+            type="button"
+            onClick={onFlip}
+            aria-label={`Flip card back for ${icon.name}`}
+            className="card-button px-3 py-2 pointer-coarse:py-3 border-r border-[#c9b98a]/30 hover:text-white transition-colors cursor-pointer"
+          >
+            <RotateCw className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            data-card-details
+            onClick={onDetails}
+            aria-label={`View details for ${icon.name}`}
+            className="card-button flex-1 uppercase tracking-widest py-2 pointer-coarse:py-3 hover:text-white transition-colors cursor-pointer"
+          >
+            Details
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-
 // Icon Card (flip wrapper)
+// Mouse: hovering flips the card and a click opens the details.
+// Touch: a tap only flips the card; the details open from the button on the back.
+// Keyboard: the buttons on each face do the same two jobs.
+const FLIP_SECONDS = 0.55;
+
 function IconCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
   const [flipped, setFlipped] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const wrapper = useRef<HTMLDivElement>(null);
+  const lastPointer = useRef("mouse");
+  const lastTouchFlip = useRef(-Infinity);
+
+  // Phones have no hover to turn a card back, so flipping another card does it.
+  useEffect(() => {
+    if (!flipped) return;
+    const onDocumentClick = (e: globalThis.MouseEvent) => {
+      const card = (e.target as Element).closest(".card-wrapper");
+      if (card && card !== wrapper.current) setFlipped(false);
+    };
+    document.addEventListener("click", onDocumentClick, true);
+    return () => document.removeEventListener("click", onDocumentClick, true);
+  }, [flipped]);
+
+  function flip(e: MouseEvent) {
+    e.stopPropagation();
+    lastTouchFlip.current = lastPointer.current === "mouse" ? -Infinity : e.timeStamp;
+    setFlipped(!flipped);
+    // A keyboard press has no click count: keep focus on the face now showing.
+    if (e.detail === 0) {
+      const next = flipped ? ".card-front .card-button" : "[data-card-details]";
+      requestAnimationFrame(() => wrapper.current?.querySelector<HTMLElement>(next)?.focus({ preventScroll: true }));
+    }
+  }
+
+  function openDetails(e: MouseEvent) {
+    e.stopPropagation();
+    onClick();
+  }
 
   return (
     <div
-      className="card-wrapper cursor-pointer"
-      style={{ aspectRatio: "3/4" }}
-      onMouseEnter={() => setFlipped(true)}
-      onMouseLeave={() => setFlipped(false)}
-      onClick={onClick}
+      ref={wrapper}
+      className="card-wrapper cursor-pointer aspect-[2/3] sm:aspect-[3/4]"
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") setFlipped(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") setFlipped(false); }}
+      onPointerDownCapture={(e) => { lastPointer.current = e.pointerType; }}
+      onClickCapture={(e) => {
+        // The second tap of a double tap must not land on a button that is still turning into view.
+        if (e.timeStamp - lastTouchFlip.current < FLIP_SECONDS * 1000) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onClick={(e) => (lastPointer.current === "mouse" ? openDetails(e) : flip(e))}
     >
       <motion.div
         className="card-inner"
+        initial={false}
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: 0.55, ease: PAGE_EASE }}
+        transition={{ duration: reduceMotion ? 0 : FLIP_SECONDS, ease: PAGE_EASE }}
       >
-        <CardFront icon={icon} />
-        <CardBack icon={icon} />
+        <CardFront icon={icon} hidden={flipped} onFlip={flip} />
+        <CardBack icon={icon} hidden={!flipped} onFlip={flip} onDetails={openDetails} />
       </motion.div>
     </div>
   );
