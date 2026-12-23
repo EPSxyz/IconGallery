@@ -38,7 +38,7 @@ select t.fails('agent cannot call publish directly','select private.publish(1,tr
 select t.fails('agent cannot review','select ff_review_list()');
 select t.fails('agent cannot change settings','select ff_settings(''{}'')');
 reset role;
-update private.settings set crawl_enabled=true, publish_enabled=true;
+update private.settings set crawl_enabled=true, publish_enabled=true where true;
 update public.icon_charities set relationship_type='Ambassador' where icon_id=(select id from public.icons where name='Lionel Messi');
 insert into private.funnel(name,name_key,category,reason,source) select 'Seed '||g||c, private.key('Seed '||g||c), c, 'test reason', 'award' from generate_series(1,20) g, unnest(array['Athlete','Coach']) c;
 insert into private.funnel(name,name_key,category,reason,source,icon_id) select name,private.key(name),'Athlete','backfill','backfill',id from public.icons on conflict do nothing;
@@ -103,7 +103,7 @@ select t.ok('suggestion added', ff_suggest(:gr,'Brand New Person','Broadcaster',
 select t.ok('known name not re-added', ff_suggest(:gr,'Kylian Mbappe','Athlete',null,'known for giving')->>'result'='already_known');
 select ff_finish(:gr);
 reset role;
-update private.runs set started_at=now()-interval '3 days';
+update private.runs set started_at=now()-interval '3 days' where true;
 set role anon; select t.as_agent('claude'); create temp table j2 as select ff_next_job() x; select x->>'run_id' as r2 from j2 \gset
 select t.ok('claude gets returned claims with the reasons', jsonb_array_length(x->'follow_ups')=9 and x#>>'{follow_ups,0,sent_back_by}'='gemini' and x#>>'{follow_ups,0,evidence,0,result}' is not null, x->>'follow_ups') from j2;
 select t.fails('resubmission needs an answer',format('select ff_submit(%s,''link'',t.link(''Same Outlet'',''News Org'',''Supporter'',null,''{}'',''Q12''),t.ev(''https://a.com/1|news''),''{}'',%s)',:r2,:c3),'what you changed');
@@ -164,7 +164,7 @@ select t.ok('undo keeps shared charity', exists(select 1 from public.charities w
 select ff_spot(:c2,false); select t.ok('spot check wrong removes it', not exists(select 1 from public.icons where name='Two News'));
 reset role;
 
-update private.runs set started_at=now()-interval '3 days';
+update private.runs set started_at=now()-interval '3 days' where true;
 set role anon; select t.as_agent('claude'); drop table j; create temp table j as select ff_next_job() x; select x->>'run_id' as r from j \gset
 select t.ok('needs-research comes back with the note', exists(select 1 from jsonb_array_elements(x->'follow_ups') i where i->>'reviewer_note'='which one?' and i->>'sent_back_by'='owner')) from j;
 select t.ok('rejected claim is not re-raised', ff_submit(:r,'link',t.link('False Claim','Good Org','Founder',null,'{}','Q20'),t.ev('https://good.org/z|primary'))->>'result'='already_decided');
@@ -174,13 +174,13 @@ select ff_finish(:r);
 reset role;
 select private.apply_financials(1,'{"filings_with_data":[{"tax_prd":202312,"formtype":0,"totrevenue":1},{"tax_prd":202412,"tax_prd_yr":2024,"formtype":2,"totrevenue":100,"totfuncexpns":50,"totassetsend":900,"totliabend":100,"contrpdpbks":25}]}');
 select t.ok('financials from filing', (select net_assets=800 and entity_type='990-PF' and annual_revenue=100 and financials_year=2024 and grant_expense_ratio=0.5 from public.charities where id=1));
-update private.settings set refresh_enabled=true;
-update private.runs set started_at=now()-interval '30 hours';
+update private.settings set refresh_enabled=true where true;
+update private.runs set started_at=now()-interval '30 hours' where true;
 set role anon; select t.as_agent('claude'); drop table j; create temp table j as select ff_next_job() x;
 select t.ok('monthly refresh on or after the 15th', case when extract(day from now())>=15 then x->>'job'='refresh' and jsonb_array_length(x->'items')=35 else x->>'why'='rest day' end, x->>'job') from j;
 reset role;
 update private.runs set status='done' where status='running';
-update private.settings set sprint=true, refresh_enabled=false;
+update private.settings set sprint=true, refresh_enabled=false where true;
 select count(*) bf from private.funnel where source='backfill' and status='pending' \gset
 set role anon; drop table j; create temp table j as select ff_next_job() x; select x->>'run_id' as r from j \gset
 select t.ok('sprint: 15 existing entries, nothing new', jsonb_array_length(x->'items')=15 and not exists(select 1 from jsonb_array_elements(x->'items') i where i->>'source'<>'backfill')) from j;
@@ -191,7 +191,7 @@ select t.ok('sprint runs back to back', x->>'job'='crawl' and jsonb_array_length
 select ff_submit(:r,'link',t.link('Clean Coach','Good Org','Supporter',null,'{}','Q77'),t.ev('https://good.org/cc|primary'))->>'candidate_id' cc \gset
 select ff_submit(:r,'link',t.link('Flagged Coach','Good Org','Founder',null,'{}','Q78'),t.ev('https://a.com/fc|news'))->>'candidate_id' cf \gset
 select ff_finish(:r); reset role;
-update private.settings set publish_enabled=false;
+update private.settings set publish_enabled=false where true;
 set role anon; select t.as_agent('gemini'); drop table g; create temp table g as select ff_next_job() x; select x->>'run_id' gr from g \gset
 select t.ok('no suggestions during the sprint', x->>'suggest_cap'='0') from g;
 select t.ok('dry run: clean waits, flagged returns', t.audit(:gr,:cc,'agree','supported')='in_review' and t.audit(:gr,:cf,'agree','supported')='returned');
