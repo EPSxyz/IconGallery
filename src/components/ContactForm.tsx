@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FormField, Honeypot } from "@/components/FormField";
+import PrivacyNote from "@/components/PrivacyNote";
 import { checkMessage, sendMessage, SEND_FAILED } from "@/lib/messages";
 
 export default function ContactForm() {
@@ -52,6 +53,7 @@ export default function ContactForm() {
       >
         {state === "sending" ? "Sending…" : "Send Message"}
       </button>
+      <PrivacyNote />
     </form>
   );
 }

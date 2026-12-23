@@ -7,6 +7,11 @@ const QUICK_LINKS = [
   { label: "Claim a Profile", href: "/claim" },
 ];
 
+const LEGAL_LINKS = [
+  { label: "Terms of Use", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+];
+
 export function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-[#fdfbf7] border-b border-[#d4c9b0]">
@@ -74,6 +79,13 @@ export function Footer() {
         </div>
 
         <div className="border-t border-[#d4c9b0] mt-10 pt-6 text-center">
+          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-6 mb-2">
+            {LEGAL_LINKS.map(({ label, href }) => (
+              <Link key={href} href={href} className="py-1.5 text-xs text-[#6b6252] hover:text-[#2c2c2c] underline underline-offset-2 font-sans transition-colors">
+                {label}
+              </Link>
+            ))}
+          </nav>
           <p className="text-[11px] text-[#6b6252] font-sans leading-relaxed">
             Fan Funds is an independent project. We are not affiliated with or endorsed by the people, teams, leagues or charities listed here.
           </p>
