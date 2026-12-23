@@ -1,29 +1,150 @@
 {
   "about": "Where to find names. Search for the current season's official announcement from each body, and use the exact award name below.",
   "awards": [
-    {"name": "Walter Payton NFL Man of the Year", "organization": "NFL", "category": "Athlete", "when": "32 nominees in December, winner in February", "start": "https://www.profootballhof.com/news/nfl-announces-32-nominees-for-2026-walter-payton-nfl-man-of-the-year-award"},
-    {"name": "My Cause My Cleats", "organization": "NFL", "kind": "campaign", "category": "Athlete", "when": "November to December; each team publishes players with their charities", "start": "https://operations.nfl.com/inside-football-ops/community-impact/my-cause-my-cleats",
-     "team_lists": ["https://www.commanders.com/news/full-list-of-commanders-causes-for-my-cause-my-cleats-game", "https://www.raiders.com/news/playing-with-passion-30-raiders-participating-in-nfl-2026-my-cause-my-cleats-campaign"]},
-    {"name": "NBA Cares Community Assist Award", "organization": "NBA", "category": "Athlete"},
-    {"name": "J. Walter Kennedy Citizenship Award", "organization": "Pro Basketball Writers Association", "category": "Athlete"},
-    {"name": "Kareem Abdul-Jabbar Social Justice Champion", "organization": "NBA", "category": "Athlete"},
-    {"name": "WNBA Community Assist Award", "organization": "WNBA", "category": "Athlete"},
-    {"name": "Roberto Clemente Award", "organization": "MLB", "category": "Athlete", "when": "30 nominees in September"},
-    {"name": "King Clancy Memorial Trophy", "organization": "NHL", "category": "Athlete"},
-    {"name": "MLS Humanitarian of the Year", "organization": "MLS", "category": "Athlete"},
-    {"name": "Lauren Holiday Impact Award", "organization": "NWSL", "category": "Athlete"},
-    {"name": "Payne Stewart Award", "organization": "PGA TOUR", "category": "Athlete"},
-    {"name": "Arthur Ashe Humanitarian Award", "organization": "ATP", "category": "Athlete"},
-    {"name": "Betty Jane France Humanitarian Award", "organization": "The NASCAR Foundation", "category": "Athlete"},
-    {"name": "Muhammad Ali Sports Humanitarian Award", "organization": "ESPN", "category": "Athlete"},
-    {"name": "Jean Hersholt Humanitarian Award", "organization": "Academy of Motion Picture Arts and Sciences", "category": "Actor/Entertainer"},
-    {"name": "Bob Hope Humanitarian Award", "organization": "Television Academy", "category": "Actor/Entertainer"},
-    {"name": "MusiCares Person of the Year", "organization": "MusiCares", "category": "Musician"},
-    {"name": "BET Humanitarian Award", "organization": "BET", "category": "Musician"}
+    {
+      "name": "Walter Payton NFL Man of the Year",
+      "organization": "NFL",
+      "category": "Athlete",
+      "when": "32 nominees in December, winner in February",
+      "start": "https://www.profootballhof.com/news/nfl-announces-32-nominees-for-2026-walter-payton-nfl-man-of-the-year-award"
+    },
+    {
+      "name": "My Cause My Cleats",
+      "organization": "NFL",
+      "kind": "campaign",
+      "category": "Athlete",
+      "when": "November to December; each team publishes players with their charities",
+      "start": "https://operations.nfl.com/inside-football-ops/community-impact/my-cause-my-cleats",
+      "team_lists": [
+        "https://www.commanders.com/news/full-list-of-commanders-causes-for-my-cause-my-cleats-game",
+        "https://www.raiders.com/news/playing-with-passion-30-raiders-participating-in-nfl-2026-my-cause-my-cleats-campaign"
+      ]
+    },
+    {
+      "name": "NBA Cares Community Assist Award",
+      "organization": "NBA",
+      "category": "Athlete"
+    },
+    {
+      "name": "J. Walter Kennedy Citizenship Award",
+      "organization": "Pro Basketball Writers Association",
+      "category": "Athlete"
+    },
+    {
+      "name": "Kareem Abdul-Jabbar Social Justice Champion",
+      "organization": "NBA",
+      "category": "Athlete"
+    },
+    {
+      "name": "WNBA Cares Community Assist Award",
+      "organization": "WNBA",
+      "category": "Athlete",
+      "start": "https://www.wnba.com/news/kayla-mcbride-2026-seasonlong-wnba-cares-community-assist-award"
+    },
+    {
+      "name": "Roberto Clemente Award",
+      "organization": "MLB",
+      "category": "Athlete",
+      "when": "30 nominees in September"
+    },
+    {
+      "name": "King Clancy Memorial Trophy",
+      "organization": "NHL",
+      "category": "Athlete"
+    },
+    {
+      "name": "MLS Humanitarian of the Year",
+      "organization": "MLS",
+      "category": "Athlete"
+    },
+    {
+      "name": "Lauren Holiday Impact Award",
+      "organization": "NWSL",
+      "category": "Athlete"
+    },
+    {
+      "name": "Payne Stewart Award",
+      "organization": "PGA TOUR",
+      "category": "Athlete"
+    },
+    {
+      "name": "Arthur Ashe Humanitarian Award",
+      "organization": "ATP",
+      "category": "Athlete"
+    },
+    {
+      "name": "Betty Jane France Humanitarian Award",
+      "organization": "The NASCAR Foundation",
+      "category": "Athlete"
+    },
+    {
+      "name": "Muhammad Ali Sports Humanitarian Award",
+      "organization": "ESPN",
+      "category": "Athlete"
+    },
+    {
+      "name": "NFLPA Alan Page Community Award",
+      "organization": "NFLPA",
+      "category": "Athlete",
+      "when": "five finalists, winner in Super Bowl week",
+      "start": "https://nflpa.com/press/finalists-named-for-2026-nflpa-alan-page-community-award"
+    },
+    {
+      "name": "NFLPA Community MVP",
+      "organization": "NFLPA",
+      "category": "Athlete",
+      "when": "weekly during the season",
+      "start": "https://nflpa.com/community-mvp"
+    },
+    {
+      "name": "Marvin Miller Man of the Year Award",
+      "organization": "MLBPA",
+      "category": "Athlete",
+      "when": "October, with the Players Choice Awards",
+      "start": "https://www.mlb.com/awards/players-choice"
+    },
+    {
+      "name": "Dawn Staley Community Leadership Award",
+      "organization": "WNBA",
+      "category": "Athlete",
+      "when": "November",
+      "start": "https://www.wnba.com/news/paige-bueckers-2026-dawn-staley-community-leadership-award"
+    },
+    {
+      "name": "Heisman Humanitarian Award",
+      "organization": "Heisman Trophy Trust",
+      "category": "Athlete",
+      "when": "December; has honored coaches as well as athletes"
+    },
+    {
+      "name": "Allstate Wuerffel Trophy",
+      "organization": "Wuerffel Foundation",
+      "category": "Athlete",
+      "when": "three finalists in November (NCAA football)",
+      "start": "https://wuerffeltrophy.org/category/trophy-news/"
+    },
+    {
+      "name": "Allstate AFCA Good Works Team",
+      "organization": "AFCA",
+      "category": "Athlete",
+      "when": "September; 22 NCAA football players and an honorary coach. Queue only those with substantial charitable work",
+      "start": "https://www.afca.com/"
+    }
   ],
   "charity_lists": [
-    "UNICEF goodwill ambassadors", "UNICEF USA ambassadors", "UNHCR goodwill ambassadors", "Special Olympics global ambassadors",
-    "St. Jude celebrity supporters", "Make-A-Wish celebrity wish granters", "Save the Children ambassadors", "Stand Up To Cancer ambassadors", "Boys & Girls Clubs of America alumni hall of fame"
+    "Special Olympics global ambassadors",
+    "Make-A-Wish athlete wish granters",
+    "St. Jude athlete supporters",
+    "Boys & Girls Clubs of America alumni hall of fame (athletes)",
+    "team foundation and community pages for each league",
+    "Laureus ambassadors (athletes in scope only)"
   ],
-  "prominence": ["current-season All-Star and All-Pro teams", "recent Grammy, Oscar, Emmy and Tony winners", "top touring artists of the year", "most-followed creators with a known charity campaign"]
+  "prominence": [
+    "current-season All-Star, All-Pro and All-Star Game teams in the core leagues",
+    "Hall of Fame inductees with active foundations",
+    "Formula 1, golf, tennis and NASCAR champions",
+    "US and Canadian Olympic and Paralympic medalists",
+    "championship-winning and long-serving head coaches",
+    "lead national sports broadcasters and studio analysts"
+  ]
 }

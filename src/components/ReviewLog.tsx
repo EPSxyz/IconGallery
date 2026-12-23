@@ -14,6 +14,9 @@ type Entry = {
   verdict: string | null;
   audit_note: string | null;
   suggestion: Json | null;
+  round: number;
+  response: string | null;
+  previous: { payload: Json; verdict: string | null; audit_note: string | null } | null;
   current: Json | null;
   evidence: Evidence[];
   question: string;
@@ -22,8 +25,9 @@ type OpenItem = Entry & { id: number; reasons: string[]; recommendation: string;
 type Decided = { id: number; question: string; status: string; note: string | null; decided_at: string; can_undo: boolean };
 type Spot = Entry & { spot_result: "ok" | "wrong" | null };
 type Run = { id: number; agent: string; job: string; status: string; started_at: string; note: string | null; stats: Json | null };
-type Settings = { crawl_enabled: boolean; publish_enabled: boolean; refresh_enabled: boolean; batch_size: number; refresh_size: number };
-type Data = { open: OpenItem[]; decided: Decided[]; spot: Spot[]; runs: Run[]; settings: Settings; funnel: Record<string, number> };
+type Settings = { crawl_enabled: boolean; publish_enabled: boolean; refresh_enabled: boolean; batch_size: number; refresh_size: number; sprint: boolean };
+type Figures = { last_ok: string | null; last_error: string | null; missing: string[]; mismatches: { charity: string; note: string }[] };
+type Data = { open: OpenItem[]; decided: Decided[]; spot: Spot[]; runs: Run[]; settings: Settings; funnel: Record<string, number>; with_claude: number; with_gemini: number; existing: { total: number; left: number }; figures: Figures | null };
 
 const REASONS: Record<string, string> = {
   few_sources: "Only one news source, or none that held up",
@@ -34,7 +38,8 @@ const REASONS: Record<string, string> = {
   charity_status: "Charity may be closed, renamed or revoked",
   changes_live: "Changes something already on the site",
   ein_uncertain: "Not sure the tax ID is the right organization",
-  dry_run: "Dry run: would have published automatically",
+  unverified: "Neither model could verify this live entry",
+  dry_run: "Passed. Publishes when automatic publishing is on",
 };
 const RELATIONSHIPS = ["Founder", "Fiscally sponsored program", "Ambassador", "Supporter"];
 const RESULT: Record<string, string> = {
@@ -179,6 +184,20 @@ function ItemCard({ item, onDecide }: { item: OpenItem; onDecide: (id: number, d
 
       <EvidenceList items={item.evidence} />
 
+      {(item.previous || item.response) && (
+        <div className="text-sm bg-[#faf6ec] border border-[#d4c9b0] rounded-sm p-3 space-y-1">
+          <p className="text-xs font-semibold text-[#7a7060]">What happened first</p>
+          {item.previous && (
+            <p>
+              Claude proposed {get(item.previous.payload, "relationship_type") || "this"}
+              {get(item.previous.payload, "significance") && `: "${get(item.previous.payload, "significance")}"`}.{" "}
+              {item.previous.audit_note && `Gemini said: ${item.previous.audit_note}`}
+            </p>
+          )}
+          {item.response && <p>Claude answered: {item.response}</p>}
+        </div>
+      )}
+
       <p className="text-sm"><span className="text-[#7a7060]">Recommended:</span> <strong>{item.recommendation}</strong> <span className="text-[#7a7060]">· flagged {day(item.created_at)}</span></p>
 
       {editing && (
@@ -306,7 +325,7 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
 
           {tab === "To review" && (
             <div className="space-y-5">
-              {data.open.length === 0 && <p className="text-sm text-[#7a7060]">Nothing waiting for you.</p>}
+              {data.open.length === 0 && <p className="text-sm text-[#7a7060]">Nothing waiting for you.{data.with_claude > 0 && ` ${data.with_claude} with Claude for a second look.`}</p>}
               {data.open.map((it) => (
                 <ItemCard key={it.id} item={it} onDecide={(id, decision, note, changes) =>
                   run("ff_review_decide", { p_item: id, p_decision: decision, p_note: note || null, p_changes: changes ?? null })} />
@@ -354,6 +373,7 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
                 {([
                   ["crawl_enabled", "Daily runs", "Claude and Gemini work when their schedules fire"],
                   ["publish_enabled", "Automatic publishing", "Off means everything comes to you first"],
+                  ["sprint", "Sprint", "Works through existing entries back to back, with no waiting days"],
                   ["refresh_enabled", "Monthly full audit", "Runs on Claude's first rest day on or after the 15th"],
                 ] as const).map(([k, label, help]) => (
                   <label key={k} className="flex items-start gap-3">
@@ -362,7 +382,25 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
                   </label>
                 ))}
               </div>
-              <p>Icons waiting to be researched: <strong>{data.funnel.pending ?? 0}</strong></p>
+              <ul className="space-y-1">
+                <li>Existing entries checked: <strong>{data.existing.total - data.existing.left} of {data.existing.total}</strong></li>
+                <li>Waiting for Gemini: <strong>{data.with_gemini}</strong></li>
+                <li>Sent back to Claude: <strong>{data.with_claude}</strong></li>
+                <li>Icons waiting to be researched: <strong>{data.funnel.pending ?? 0}</strong></li>
+              </ul>
+              {data.figures && (
+                <div>
+                  <h2 className="font-semibold mb-2">IRS figures</h2>
+                  <p>Last updated: {data.figures.last_ok ? new Date(data.figures.last_ok).toLocaleString() : "not yet"}</p>
+                  {data.figures.last_error && <p className="text-[#c0392b]">Last problem: {data.figures.last_error}</p>}
+                  {data.figures.missing.length > 0 && <p>US charities with no figures: {data.figures.missing.join(", ")}</p>}
+                  {data.figures.mismatches.length > 0 && (
+                    <ul className="mt-2 list-disc pl-5">
+                      {data.figures.mismatches.map((m) => <li key={m.charity}>{m.charity}: {m.note}</li>)}
+                    </ul>
+                  )}
+                </div>
+              )}
               <div>
                 <h2 className="font-semibold mb-2">Recent runs</h2>
                 <ul className="divide-y divide-[#d4c9b0]">

@@ -2,16 +2,19 @@
 """FanFunds pipeline helper. Needs only Python 3 and curl.
 
   ff.py next [--dry]              get today's job (prints JSON; job "none" means stop)
+  ff.py quotes claims.json        Claude: check every quote really is on its page (do this before submit)
   ff.py submit RUN claims.json    Claude: submit a list of claims
+  ff.py withdraw RUN drops.json   Claude: drop claims that were sent back and can't be supported
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
   ff.py suggest RUN names.json    either: add names to the research queue
   ff.py finish RUN report.json    close the run
   ff.py org "name" | ff.py org EIN    look up a US nonprofit on ProPublica
+  ff.py figures RUN               Gemini: compare stored financial figures with ProPublica
   ff.py links urls.json           check whether a list of URLs loads
 
 The agent key is normally added to requests by the platform's network secret (header x-agent-key).
 FF_AGENT_KEY is only for local testing."""
-import concurrent.futures as F, json, os, subprocess, sys, urllib.parse as U
+import concurrent.futures as F, html, json, os, re, subprocess, sys, urllib.parse as U
 
 BASE = os.environ.get("FF_URL", "https://pppgqnaapmqvesoglyvf.supabase.co")
 PUBLIC = "sb_publishable_bA6yLlgsdOk9p_Vca9FhNA_tuEMbeqm"  # public by design
@@ -69,6 +72,54 @@ def link(u):
     return {"url": u, "state": state, "code": code, "final": final, "error": err[:120] or None}
 
 
+def plain(t):
+    return re.sub(r"[\W_]+", " ", html.unescape(t).replace("\u2019", "'")).lower().strip()
+
+
+def quotes(claims):
+    """Match every quote against its page. 'blocked' pages need checking by eye with a page reader."""
+    def page(u):
+        out, _ = curl("-L", "-m", "20", "-A", BROWSER, "-w", "\n%{http_code}", "--", u)
+        body, _, code = out.rpartition("\n")
+        body = re.sub(r"(?s)<(script|style|noscript).*?</\1>", " ", body)
+        return u, code, plain(re.sub(r"<[^>]+>", " ", body))
+    ev = [(c["payload"].get("icon", {}).get("name") or c["payload"].get("label"), e) for c in claims for e in c.get("evidence", [])]
+    with F.ThreadPoolExecutor(10) as p: pages = {u: (code, t) for u, code, t in p.map(page, {e["url"] for _, e in ev})}
+    bad = 0
+    for who, e in ev:
+        code, text = pages[e["url"]]
+        if plain(e["quote"]) in text: continue
+        bad += 1; print(f"{'NOT ON PAGE' if code.startswith('2') else 'blocked ' + code}: {who} | {e['url']} | {e['quote'][:80]}")
+    print(f"{len(ev) - bad} of {len(ev)} quotes found on their pages")
+    return 1 if bad else 0
+
+
+def figures(run):
+    """Compare every stored figure with ProPublica's latest filing and record the differences."""
+    out, _ = curl("-m", "30", "-H", f"apikey: {PUBLIC}", f"{BASE}/rest/v1/charities?select=id,name,ein,entity_type,annual_revenue,net_assets,financials_year&ein=not.is.null&order=id")
+    kinds = {0: "990", 1: "990-EZ", 2: "990-PF"}
+    def check(c):
+        try: d = json.loads(curl("-m", "20", f"{PP}organizations/{int(c['ein'])}.json")[0])
+        except ValueError: return c, "couldn't read ProPublica"
+        fs = d.get("filings_with_data") or []
+        if not fs: return c, None if c["annual_revenue"] is None or (d.get("organization") or {}).get("revenue_amount") == c["annual_revenue"] else "figure stored but no filing found"
+        f = max(fs, key=lambda x: x["tax_prd"]); net = f["totassetsend"] - (f["totliabend"] or 0); diff = []
+        if c["entity_type"] is None: return c, "no figures loaded yet"
+        if c["entity_type"] != kinds[f["formtype"]]: diff.append(f"type {c['entity_type']}, filed {kinds[f['formtype']]}")
+        if c["financials_year"] != f["tax_prd_yr"]: diff.append(f"year {c['financials_year']}, latest {f['tax_prd_yr']}")
+        elif (c["annual_revenue"], c["net_assets"]) != (f["totrevenue"], net): diff.append(f"revenue {c['annual_revenue']} / net assets {c['net_assets']}, filed {f['totrevenue']} / {net}")
+        return c, "; ".join(diff) or None
+    cs = json.loads(out)
+    with F.ThreadPoolExecutor(6) as p: res = list(p.map(check, cs))
+    bad = [{"charity_id": c["id"], "note": n} for c, n in res if n and n != "couldn't read ProPublica"]
+    skipped = sum(n == "couldn't read ProPublica" for _, n in res)
+    for c, n in res:
+        if n: print(f"{c['name']}: {n}")
+    rpc("ff_report_figures", p_run=run, p_mismatches=bad)
+    print(f"{len(cs)} checked, {len(bad)} differ, {skipped} couldn't be read. Recorded for the owner.")
+    return 0
+
+
 def main(a):
     if not a or a[0] in ("-h", "--help"): print(__doc__); return 0
     cmd, load = a[0], lambda p: json.load(open(p, encoding="utf-8"))
@@ -77,7 +128,12 @@ def main(a):
     elif cmd == "submit":
         return each(load(a[2]), lambda c: c.get("payload", {}).get("icon", {}).get("name") or c.get("kind"), lambda c: rpc(
             "ff_submit", p_run=int(a[1]), p_kind=c["kind"], p_payload=c["payload"], p_evidence=c["evidence"],
-            p_concerns=c.get("concerns", []), p_replaces=c.get("replaces")))
+            p_concerns=c.get("concerns", []), p_replaces=c.get("replaces"), p_response=c.get("response")))
+    elif cmd == "quotes": return quotes(load(a[1]))
+    elif cmd == "withdraw":
+        return each(load(a[2]), lambda c: c.get("candidate_id"), lambda c: rpc(
+            "ff_withdraw", p_run=int(a[1]), p_candidate=c["candidate_id"], p_reason=c["reason"]))
+    elif cmd == "figures": return figures(int(a[1]))
     elif cmd == "audit":
         return each(load(a[2]), lambda c: c.get("candidate_id"), lambda c: rpc(
             "ff_audit", p_run=int(a[1]), p_candidate=c["candidate_id"], p_verdict=c["verdict"], p_evidence=c["evidence"],
