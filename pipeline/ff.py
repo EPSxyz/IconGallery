@@ -23,7 +23,7 @@ BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko
 
 
 def curl(*args, stdin=None):
-    r = subprocess.run(["curl", "-sS", *args], input=stdin, capture_output=True, text=True)
+    r = subprocess.run(["curl", "-sS", *args], input=stdin, capture_output=True, text=True, errors="replace")
     return r.stdout, r.stderr.strip()
 
 
