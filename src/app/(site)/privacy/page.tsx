@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             This policy covers fanfunds.org, which is run by{" "}
-            <Fact value={LEGAL.operator} open="legal name of the person or company that runs Fan Funds" /> (&ldquo;Fan
+            <Fact value={LEGAL.operator} open="legal name of the person or company that runs Fan Funds" />{" "}(&ldquo;Fan
             Funds,&rdquo; &ldquo;we&rdquo; or &ldquo;us&rdquo;). It explains what we do collect, why, and the choices you have.
           </p>
         </>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
             page you asked for and the time. Our hosting provider processes this to deliver the site and keep it secure.
           </li>
           <li>
-            <strong>Reviewer sign-in:</strong> the people who help us check entries sign in with an email address. We keep
+            <strong>Reviewer sign-in:</strong>{" "}the people who help us check entries sign in with an email address. We keep
             that address and a record of their sign-ins and decisions. Visitors don&apos;t need to sign in.
           </li>
         </ul>
