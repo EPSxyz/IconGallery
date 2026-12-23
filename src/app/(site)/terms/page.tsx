@@ -21,7 +21,7 @@ export default function TermsPage() {
           </p>
           <p>
             They are an agreement between you and <Fact value={LEGAL.operator} open="legal name of the person or company that runs Fan Funds" />,
-            which operates fanfunds.org (&ldquo;Fan Funds,&rdquo; &ldquo;we&rdquo; or &ldquo;us&rdquo;). By using the site, you accept these
+            the operator of fanfunds.org (&ldquo;Fan Funds,&rdquo; &ldquo;we&rdquo; or &ldquo;us&rdquo;). By using the site, you accept these
             terms. If you don&apos;t agree with them, please don&apos;t use the site.
           </p>
         </>
