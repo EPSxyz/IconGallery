@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display } from "next/font/google";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -7,9 +8,16 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
 });
 
+const title = "Fan Funds: The Charities Your Sports Heroes Support";
+const description =
+  "Discover the charities that athletes, coaches and sports broadcasters care about, see how they are involved, and find out how to support them.";
+
 export const metadata: Metadata = {
-  title: "Fan Funds — The Charities Your Icons Champion",
-  description: "Discover and support the charities and causes championed by the athletes, coaches and broadcasters you know.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s | ${SITE_NAME}` },
+  description,
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
