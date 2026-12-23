@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Fan Funds: the charities your sports heroes support";
+export const alt = "Fan Funds: the charities your favorite athletes champion";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,7 +16,7 @@ export default function Image() {
         >
           <div style={{ fontSize: 112, fontWeight: 700 }}>Fan Funds</div>
           <div style={{ width: 120, height: 3, background: "#4a7c59", margin: "28px 0" }} />
-          <div style={{ fontSize: 40, color: "#4a3e2e" }}>The charities your sports heroes support</div>
+          <div style={{ fontSize: 40, color: "#4a3e2e" }}>The charities your favorite athletes champion</div>
         </div>
       </div>
     ),
