@@ -8,7 +8,7 @@ export const LEGAL: {
   updated: string;
 } = {
   /** Who runs the site: a person's name or a company, e.g. "Example LLC". */
-  operator: null,
+  operator: "Ethan Silverman",
   /** The US state whose law and courts apply, e.g. "Oregon". */
   state: "California",
   /** An address people can write to about corrections, privacy and legal matters. */
