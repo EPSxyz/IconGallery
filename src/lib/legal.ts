@@ -10,9 +10,9 @@ export const LEGAL: {
   /** Who runs the site: a person's name or a company, e.g. "Example LLC". */
   operator: null,
   /** The US state whose law and courts apply, e.g. "Oregon". */
-  state: null,
+  state: "California",
   /** An address people can write to about corrections, privacy and legal matters. */
-  contactEmail: null,
+  contactEmail: "esilverman13@gmail.com",
   /** Change this whenever either page changes in substance. */
   updated: "December 23, 2026",
 };
