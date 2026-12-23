@@ -4,7 +4,8 @@ Claude researches, Gemini audits, the database decides what publishes, and excep
 
 | File | For |
 |---|---|
-| `RULES.md` | both |
+| `PROJECT.md` | both: what the site is and who belongs on it |
+| `RULES.md` | both: evidence and wording rules |
 | `CRAWL.md`, `REFRESH.md` | Claude |
 | `AUDIT.md` | Gemini |
 | `sources.json` | awards and lists that feed the queue |

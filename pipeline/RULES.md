@@ -21,6 +21,13 @@ If two fit, use the higher one.
 - `news`: an independent newsroom reporting it. Reprints of one wire story are one source
 - `other`: databases, blogs, fan sites, Wikipedia, and pages that only repeat other sites. Fine for leads; doesn't count towards publishing
 
+## Icons who have died
+
+- Keep them while their charity still operates. Write about them in the past tense.
+- Don't suggest or queue anyone who has died.
+- Treat a death as fact only when a `primary` source or two `news` sources report it. Until then, change nothing and mention it in your run report.
+- If someone in your batch has died, research them as usual and say so in your report.
+
 ## Never include
 
 - people under 18, or people who aren't public figures

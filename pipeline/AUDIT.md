@@ -1,6 +1,6 @@
 # Gemini: daily run
 
-Read `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop immediately. This is normal.
 - `"job": "audit"`: do steps 1 to 3.
@@ -43,12 +43,18 @@ Concerns: `sources_conflict`, `identity_uncertain`, `charity_status`, `ein_uncer
 
 ## 2. Suggest up to `suggest_cap` new icons
 
-Think of widely known adults with a real, public record of charitable work. Cover all categories, and make at least half non-athletes. Skip anyone in `already_known`.
+Use "Who is worth adding" and "The balance we want" in `PROJECT.md`.
+
+1. Look through `already_known` for gaps: which sports, art forms, causes or groups of people are thin?
+2. Suggest living, widely known adults who fill those gaps. At least half should be non-athletes.
+3. Skip anyone in `already_known`. Fewer strong names beat a full list.
+
+Each `reason` must name the cause or the kind of work the person is known for. "Known for being charitable" isn't enough.
 
 Work from what you already know. **Don't use web search for this step**, and give names and reasons only, never charity facts as findings. Claude researches each name from scratch.
 
 ```json
-[{"name": "", "category": "Musician", "subcategory": "Pop", "reason": "Known for long-running hospital fundraising", "score": 85}]
+[{"name": "", "category": "Musician", "subcategory": "Pop", "reason": "Known for long-running children's hospital fundraising; few pop artists on the site", "score": 85}]
 ```
 
 Run `ff.py suggest RUN names.json`.

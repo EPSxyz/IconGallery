@@ -1,6 +1,6 @@
 # Claude: daily run
 
-Read `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop immediately. This is normal on rest days.
 - `"job": "refresh"`: follow `pipeline/REFRESH.md`.
@@ -55,7 +55,7 @@ Fix and resend anything marked `ERROR`. `duplicate` and `already_decided` need n
 
 ## 4. Refill the queue
 
-`funnel_pending` counts waiting names by category. If any of Athlete, Musician or Actor/Entertainer is below 30, open one or two pages from `sources.json` and add names with `ff.py suggest RUN names.json`:
+`funnel_pending` counts waiting names by category. If any of Athlete, Musician or Actor/Entertainer is below 30, use "Who is worth adding" in `PROJECT.md` as your guide and open one or two pages from `sources.json` and add names with `ff.py suggest RUN names.json`:
 
 ```json
 [{"name": "", "category": "Athlete", "subcategory": "Football", "reason": "2026 Walter Payton nominee", "score": 80, "source_url": "https://"}]
