@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import MessageCard, { type Message } from "@/components/MessageCard";
 
 // Private page. Access is enforced in the database: every ff_* call checks the signed-in email.
 
@@ -267,12 +268,14 @@ function SignIn({ db }: { db: SupabaseClient }) {
   );
 }
 
-const TABS = ["To review", "Spot check", "Decided", "Pipeline"] as const;
+const TABS = ["To review", "Messages", "Spot check", "Decided", "Pipeline"] as const;
 
 export default function ReviewLog({ url, anonKey }: { url: string; anonKey: string }) {
   const db = useMemo(() => (url && anonKey ? createClient(url, anonKey) : null), [url, anonKey]);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [data, setData] = useState<Data | null>(null);
+  const [messages, setMessages] = useState<Message[] | null>(null);
+  const [messagesError, setMessagesError] = useState("");
   const [error, setError] = useState("");
   const [tab, setTab] = useState<(typeof TABS)[number]>("To review");
 
@@ -288,17 +291,26 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
     return out;
   }, [db]);
 
+  // Kept apart from the review list so a problem here can't hide the review queue.
+  const loadMessages = useCallback(() =>
+    call("ff_messages").then((d) => { setMessages(d as Message[]); setMessagesError(""); }, (e: Error) => setMessagesError(e.message)), [call]);
+
   const load = useCallback(() =>
     call("ff_review_list").then((d) => setData(d as Data), (e: Error) =>
       setError(e.message === "not a reviewer" ? "This email isn't on the reviewer list." : e.message)), [call]);
 
   const userId = session?.user.id;
-  useEffect(() => { if (userId) void load(); }, [userId, load]);
+  useEffect(() => { if (userId) { void load(); void loadMessages(); } }, [userId, load, loadMessages]);
 
   const run = async (fn: string, args: Json) => {
     setError("");
     try { await call(fn, args); await load(); } catch (e) { setError((e as Error).message); }
   };
+
+  const setMessage = async (id: number, action: string) => {
+    try { await call("ff_message_set", { p_id: id, p_action: action }); await loadMessages(); } catch (e) { setMessagesError((e as Error).message); }
+  };
+  const waiting = messages?.filter((m) => !m.done).length ?? 0;
 
   if (!db) return <p className="p-10">The database settings are missing on this deployment.</p>;
   if (session === undefined) return <p className="p-10">Loading…</p>;
@@ -318,7 +330,7 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
             {TABS.map((t) => (
               <button key={t} aria-current={tab === t} onClick={() => setTab(t)}
                 className={`pb-2 text-sm border-b-2 -mb-px ${tab === t ? "border-[#2c2c2c] font-semibold" : "border-transparent text-[#7a7060]"}`}>
-                {t}{t === "To review" && ` (${data.open.length})`}
+                {t}{t === "To review" && ` (${data.open.length})`}{t === "Messages" && waiting > 0 && ` (${waiting})`}
               </button>
             ))}
           </nav>
@@ -330,6 +342,15 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
                 <ItemCard key={it.id} item={it} onDecide={(id, decision, note, changes) =>
                   run("ff_review_decide", { p_item: id, p_decision: decision, p_note: note || null, p_changes: changes ?? null })} />
               ))}
+            </div>
+          )}
+
+          {tab === "Messages" && (
+            <div className="space-y-5">
+              <p className="text-sm text-[#7a7060]">From the contact and claim forms. Only you can see these.</p>
+              {messagesError && <p role="alert" className="text-sm text-[#c0392b]">Something went wrong with messages: {messagesError}</p>}
+              {messages?.length === 0 && <p className="text-sm">No messages yet.</p>}
+              {messages?.map((m) => <MessageCard key={m.id} m={m} onSet={(action) => void setMessage(m.id, action)} />)}
             </div>
           )}
 

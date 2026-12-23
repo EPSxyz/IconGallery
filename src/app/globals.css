@@ -13,6 +13,14 @@ body {
 /* Card flip */
 .card-wrapper {
   perspective: 1200px;
+  /* no double-tap zoom or grey flash when a card is tapped */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-button:focus-visible {
+  outline: 2px solid #c9b98a;
+  outline-offset: -4px;
 }
 
 .card-inner {
