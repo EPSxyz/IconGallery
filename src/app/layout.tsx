@@ -9,7 +9,7 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: "Fan Funds — The Charities Your Icons Champion",
-  description: "Discover and support the charities and causes championed by the names you know.",
+  description: "Discover and support the charities and causes championed by the athletes, coaches and broadcasters you know.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

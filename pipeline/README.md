@@ -1,10 +1,11 @@
 # Pipeline
 
-Claude researches, Gemini audits, the database decides what publishes, and exceptions go to `/review`.
+Athletes, coaches and sports broadcasters only. Claude researches and Gemini audits. Problems go back to Claude once, then Gemini checks again. The database decides what publishes, and only what still fails goes to `/review`.
 
 | File | For |
 |---|---|
-| `RULES.md` | both |
+| `PROJECT.md` | both: what the site is and who belongs on it |
+| `RULES.md` | both: evidence and wording rules |
 | `CRAWL.md`, `REFRESH.md` | Claude |
 | `AUDIT.md` | Gemini |
 | `sources.json` | awards and lists that feed the queue |
@@ -18,6 +19,8 @@ Both schedules fire daily. The database tells each model whether it has work, wh
 **Gemini's scheduled prompt**
 > In the IconGallery repo, on the main branch, read pipeline/AUDIT.md and follow it. If the job is "none", stop straight away. Don't change any files in the repo.
 
-**Dry run:** use `ff.py next --dry` instead of `ff.py next`. It works only while automatic publishing is off, takes six icons, and sends everything to `/review`.
+**Dry run:** use `ff.py next --dry` instead of `ff.py next`. It works only while automatic publishing is off, takes six new icons, and holds what passes until publishing is switched on.
+
+**Sprint:** the sprint switch on the Pipeline tab removes the wait between runs and works through the existing entries that have no sources. Both models keep running `ff.py next` until it says `none`.
 
 Each platform stores its own key as a network secret: header `x-agent-key`, host `pppgqnaapmqvesoglyvf.supabase.co`. On and off switches are on the Pipeline tab of `/review`.

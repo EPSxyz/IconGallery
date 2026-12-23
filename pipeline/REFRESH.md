@@ -17,7 +17,7 @@ If there's no working page, set it to `null` and cite whatever shows that. You m
 - `icons`: name, category, subcategory, wikidata_id
 - `icon_charities` (use `link_id`): relationship_type, significance, status (`live`, `ended`)
 
-Financials refresh themselves. Don't look them up.
+Financials refresh themselves. Don't look them up. For charities whose latest filing is over three years old, check whether they still operate.
 
 ## 2. Icons
 

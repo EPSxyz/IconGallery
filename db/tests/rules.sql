@@ -16,7 +16,7 @@ create function t.fails(n text, q text, want text default null) returns void lan
 create function t.ev(variadic u text[]) returns jsonb language sql as $$
   select jsonb_agg(jsonb_build_object('url',split_part(x,'|',1),'source_class',split_part(x,'|',2),'quote','A long enough supporting quote.','publisher','P')) from unnest(u) x $$;
 create function t.link(who text, org text, rel text, sig text default null, extra jsonb default '{}', wd text default 'Q1') returns jsonb language sql as $$
-  select jsonb_build_object('icon',jsonb_build_object('name',who,'category','Musician','wikidata_id',wd),'charity',jsonb_build_object('name',org)||extra,'relationship_type',rel,'significance',sig) $$;
+  select jsonb_build_object('icon',jsonb_build_object('name',who,'category','Coach','wikidata_id',wd),'charity',jsonb_build_object('name',org)||extra,'relationship_type',rel,'significance',sig) $$;
 create view t.evs as select * from private.evidence; grant select on t.evs to anon;
 create view t.cand as select * from private.candidates; grant select on t.cand to anon, authenticated;
 create view t.items as select * from private.review_items; grant select on t.items to anon, authenticated;
@@ -40,19 +40,23 @@ select t.fails('agent cannot change settings','select ff_settings(''{}'')');
 reset role;
 update private.settings set crawl_enabled=true, publish_enabled=true;
 update public.icon_charities set relationship_type='Ambassador' where icon_id=(select id from public.icons where name='Lionel Messi');
-insert into private.funnel(name,name_key,category,reason,source) select 'Seed '||g||c, private.key('Seed '||g||c), c, 'test reason', 'award' from generate_series(1,20) g, unnest(array['Athlete','Musician']) c;
+insert into private.funnel(name,name_key,category,reason,source) select 'Seed '||g||c, private.key('Seed '||g||c), c, 'test reason', 'award' from generate_series(1,20) g, unnest(array['Athlete','Coach']) c;
 insert into private.funnel(name,name_key,category,reason,source,icon_id) select name,private.key(name),'Athlete','backfill','backfill',id from public.icons on conflict do nothing;
 
 set role anon; select t.as_agent('claude');
 create temp table j as select ff_next_job() x;
 select x->>'run_id' as r from j \gset
 select t.ok('crawl batch of 12', jsonb_array_length(x->'items')=12 and x->>'job'='crawl') from j;
-select t.ok('batch is a third each', (select count(*)=4 from jsonb_array_elements(x->'items') i where i->>'source'='backfill') and (select count(*)=4 from jsonb_array_elements(x->'items') i where i->>'category'='Musician')) from j;
+select t.ok('daily batch: existing entries first, room for two new', (select count(*)=10 from jsonb_array_elements(x->'items') i where i->>'source'='backfill')) from j;
+select t.ok('items carry the live text', x#>>'{items,0,known_ties,0,link_id}' is not null) from j;
+select t.fails('out-of-scope category refused',format('select ff_submit(%s,''link'',jsonb_set(t.link(''Pop Star'',''Good Org'',''Supporter''),''{icon,category}'',''"Musician"''),t.ev(''https://a.org/1|primary''))',(select x->>'run_id' from j)),'category');
 select t.ok('second run blocked while open', ff_next_job()->>'job'='none');
 select t.fails('no evidence refused',format('select ff_submit(%s,''link'',t.link(''A'||'B'',''Org'',''Supporter''),''[]'')',:r),'evidence');
 select t.fails('slash-joined charity refused',format('select ff_submit(%s,''link'',t.link(''Ann B'',''X / Y'',''Supporter''),t.ev(''https://a.org/1|primary''))',:r),'one charity');
 select t.fails('old relationship refused',format('select ff_submit(%s,''link'',t.link(''Ann B'',''Some Org'',''Affiliated''),t.ev(''https://a.org/1|primary''))',:r),'relationship');
 select t.fails('financials cannot be edited',format('select ff_submit(%s,''update'',''{"table":"charities","id":1,"changes":{"annual_revenue":5}}'',t.ev(''https://a.org/1|primary''))',:r),'cannot be changed');
+select t.fails('unverified needs a live tie',format('select ff_submit(%s,''link'',t.link(''Ann B'',''Some Org'',''Supporter''),''[]'',''{unverified}'')',:r),'unverified');
+select ff_submit(:r,'update',jsonb_build_object('table','icon_charities','id',(select l.id from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='Nick Bosa'),'label','Nick Bosa','changes','{"status":"ended"}'::jsonb),'[]','{unverified}')->>'candidate_id' c15 \gset
 select t.fails('claude cannot audit',format('select ff_audit(%s,1,''agree'',''[]'')',:r),'only gemini');
 create function pg_temp.s(k text, p jsonb, e jsonb, c text[] default '{}') returns text language sql as $$ select ff_submit((select (x->>'run_id')::bigint from j),k,p,e,c)->>'candidate_id' $$;
 select pg_temp.s('link',t.link('Clean Pass','Good Org','Ambassador','Named role','{"ein":"111111111"}','Q10'),t.ev('https://good.org/a|primary')) c1 \gset
@@ -67,33 +71,65 @@ select pg_temp.s('link',jsonb_set(t.link('LeBron James','LeBron James Family Fou
 select pg_temp.s('link',t.link('Ein Unsure','Mystery Org','Supporter',null,'{"ein":"222222222"}','Q18'),t.ev('https://m.org/d|primary'),'{ein_uncertain}') c10 \gset
 select pg_temp.s('link',t.link('No Sponsor','Program X','Fiscally sponsored program',null,'{}','Q19'),t.ev('https://x.org/d|primary')) c11 \gset
 select pg_temp.s('link',t.link('False Claim','Good Org','Founder',null,'{}','Q20'),t.ev('https://good.org/z|primary')) c12 \gset
-select pg_temp.s('recognition','{"icon":{"name":"Clean Pass","category":"Musician","wikidata_id":"Q10"},"recognition":{"name":"Test Award"},"year":2025,"level":"winner"}',t.ev('https://league.com/a|primary')) c13 \gset
+select pg_temp.s('recognition','{"icon":{"name":"Clean Pass","category":"Coach","wikidata_id":"Q10"},"recognition":{"name":"Test Award"},"year":2025,"level":"winner"}',t.ev('https://league.com/a|primary')) c13 \gset
 select pg_temp.s('link',jsonb_set(t.link('Lionel Messi','UNICEF','Affil','Goodwill Ambassador','{}','Q615'),'{relationship_type}','"Ambassador"'),t.ev('https://unicef.org/m|primary')) c14 \gset
 select t.ok('same claim twice is a duplicate', ff_submit(:r,'link',t.link('Clean Pass','Good Org','Ambassador',null,'{"ein":"111111111"}','Q10'),t.ev('https://good.org/a|primary'))->>'result'='duplicate');
 select ff_finish(:r,'done');
 select t.ok('claude rests next day', ff_next_job()->>'why'='rest day');
 select t.as_agent('gemini');
 create temp table g as select ff_next_job() x; select x->>'run_id' as gr from g \gset
-select t.ok('gemini gets the audit with quotes', x->>'job'='audit' and jsonb_array_length(x->'items')=14 and x#>>'{items,0,evidence,0,quote}' is not null) from g;
+select t.ok('gemini gets the audit with quotes', x->>'job'='audit' and jsonb_array_length(x->'items')=15 and exists(select 1 from jsonb_array_elements(x->'items') i where i#>>'{evidence,0,quote}' is not null)) from g;
 select t.fails('gemini cannot submit',format('select ff_submit(%s,''link'',t.link(''Z Z'',''Q'',''Supporter''),t.ev(''https://a.org/1|primary''))',:gr),'only claude');
 select t.fails('audit must cover every source',format('select ff_audit(%s,%s,''agree'',''[]'')',:gr,:c1),'not checked');
 select t.ok('clean primary publishes', t.audit(:gr,:c1,'agree','supported')='published');
 select t.ok('two news outlets publish', t.audit(:gr,:c2,'agree','supported')='published');
-create function pg_temp.why(c bigint) returns text[] language sql as $$ select reasons from t.items where candidate_id=c and status='open' $$;
+create function pg_temp.why(c bigint) returns text[] language sql as $$ select flags from t.cand where id=c and status='returned' $$;
 select t.audit(:gr,:c3,'agree','supported'); select t.ok('same outlet twice = few_sources', pg_temp.why(:c3)='{few_sources}', pg_temp.why(:c3)::text);
 select t.audit(:gr,:c4,'disagree','supported','{}','{"relationship_type":"Supporter"}'); select t.ok('models_disagree', pg_temp.why(:c4)='{models_disagree}', pg_temp.why(:c4)::text);
 select t.audit(:gr,:c5,'agree','mixed'); select t.ok('sources_conflict', pg_temp.why(:c5)='{sources_conflict}', pg_temp.why(:c5)::text);
 select t.audit(:gr,:c6,'agree','supported'); select t.ok('identity_uncertain', pg_temp.why(:c6)='{identity_uncertain}', pg_temp.why(:c6)::text);
 select t.audit(:gr,:c7,'agree','supported'); select t.ok('needs_primary', pg_temp.why(:c7)='{needs_primary}', pg_temp.why(:c7)::text);
 select t.audit(:gr,:c8,'agree','supported'); select t.ok('charity_status', pg_temp.why(:c8)='{charity_status}', pg_temp.why(:c8)::text);
-select t.audit(:gr,:c9,'agree','supported'); select t.ok('changes_live', 'changes_live'=any(pg_temp.why(:c9)), pg_temp.why(:c9)::text);
+select t.ok('agreed correction to an unsourced live entry publishes', t.audit(:gr,:c9,'agree','supported')='published');
 select t.audit(:gr,:c10,'agree','supported'); select t.ok('ein_uncertain', pg_temp.why(:c10)='{ein_uncertain}', pg_temp.why(:c10)::text);
 select t.audit(:gr,:c11,'agree','supported'); select t.ok('unnamed sponsor held', pg_temp.why(:c11)='{needs_primary}', pg_temp.why(:c11)::text);
-select t.audit(:gr,:c12,'disagree','not_supported'); select t.ok('false claim held, recommends reject', (select recommendation='Reject' from t.items where candidate_id=:c12));
+select t.audit(:gr,:c12,'disagree','not_supported'); select t.ok('false claim goes back to Claude', pg_temp.why(:c12) is not null);
+select t.ok('unverifiable live tie goes to the owner', t.audit(:gr,:c15,'agree','supported')='in_review');
+select t.ok('and stays live', (select l.status='live' from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='Nick Bosa'));
+select t.ok('returned claims are not in the owner''s log', (select count(*) from t.items where status='open')=1, (select count(*)::text from t.items where status='open'));
 select t.ok('award publishes', t.audit(:gr,:c13,'agree','supported')='published');
 select t.ok('existing tie gets its source', t.audit(:gr,:c14,'agree','supported') = 'published', pg_temp.why(:c14)::text);
-select t.ok('suggestion added', ff_suggest(:gr,'Brand New Person','Creator',null,'known for giving')->>'result'='added');
+select t.ok('suggestion added', ff_suggest(:gr,'Brand New Person','Broadcaster',null,'known for giving')->>'result'='added');
 select t.ok('known name not re-added', ff_suggest(:gr,'Kylian Mbappe','Athlete',null,'known for giving')->>'result'='already_known');
+select ff_finish(:gr);
+reset role;
+update private.runs set started_at=now()-interval '3 days';
+set role anon; select t.as_agent('claude'); create temp table j2 as select ff_next_job() x; select x->>'run_id' as r2 from j2 \gset
+select t.ok('claude gets returned claims with the reasons', jsonb_array_length(x->'follow_ups')=9 and x#>>'{follow_ups,0,sent_back_by}'='gemini' and x#>>'{follow_ups,0,evidence,0,result}' is not null, x->>'follow_ups') from j2;
+select t.fails('resubmission needs an answer',format('select ff_submit(%s,''link'',t.link(''Same Outlet'',''News Org'',''Supporter'',null,''{}'',''Q12''),t.ev(''https://a.com/1|news''),''{}'',%s)',:r2,:c3),'what you changed');
+create function pg_temp.re(old bigint, p jsonb, e jsonb) returns text language sql as $$ select ff_submit((select (x->>'run_id')::bigint from j2),'link',p,e,'{}',old,'I stand by this claim.')->>'candidate_id' $$;
+select pg_temp.re(:c3,t.link('Same Outlet','News Org','Supporter',null,'{}','Q12'),t.ev('https://a.com/1|news')) c3 \gset
+select pg_temp.re(:c4,t.link('Disagree Me','Good Org','Ambassador',null,'{}','Q13'),t.ev('https://good.org/b|primary')) c4 \gset
+select pg_temp.re(:c5,t.link('Conflict Me','Good Org','Supporter',null,'{}','Q14'),t.ev('https://good.org/c|primary')) c5 \gset
+select pg_temp.re(:c6,t.link('No Wikidata','Good Org','Supporter',null,'{}',null),t.ev('https://good.org/d|primary')) c6 \gset
+select pg_temp.re(:c11,t.link('No Sponsor','Program X','Fiscally sponsored program',null,'{}','Q19'),t.ev('https://x.org/d|primary')) c11 \gset
+select pg_temp.re(:c12,t.link('False Claim','Good Org','Founder',null,'{}','Q20'),t.ev('https://good.org/z|primary')) c12 \gset
+select t.ok('claude can drop a claim', ff_withdraw(:r2,:c7,'No official source for the amount.')->>'result'='withdrawn');
+select t.fails('only returned claims can be dropped',format('select ff_withdraw(%s,%s,''long enough reason'')',:r2,:c1),'not sent back');
+select t.ok('dropped claim stays dropped', ff_submit(:r2,'link',t.link('Big Money','Good Org','Supporter',null,'{}','Q16'),t.ev('https://a.com/3|news'))->>'result'='already_decided');
+select pg_temp.re(:c8,t.link('Closed Org','Gone Org','Supporter',null,'{}','Q17'),t.ev('https://gone.org/d|primary')) c8 \gset
+select ff_submit(:r2,'link',jsonb_set(t.link('LeBron James','LeBron James Family Foundation','Founder','Changed text','{}','Q36159'),'{icon,category}','"Athlete"'),t.ev('https://lebron.org/e|primary'))->>'candidate_id' c9 \gset
+select ff_finish(:r2);
+select t.as_agent('gemini'); create temp table g2 as select ff_next_job() x; select x->>'run_id' as gr from g2 \gset
+select t.ok('gemini sees claude''s answer and its own last note', exists(select 1 from g2, jsonb_array_elements(x->'items') i where i->>'claude_response' like 'I stand%' and i#>>'{last_round,your_verdict}'='disagree'));
+select t.ok('fixed claim publishes without the owner', t.audit(:gr,:c5,'agree','supported')='published');
+select t.audit(:gr,:c8,'agree','supported');
+select t.ok('second failure goes to the owner, not back to claude', t.audit(:gr,:c3,'agree','supported')='in_review' and t.audit(:gr,:c4,'disagree','supported','{}','{"relationship_type":"Supporter"}')='in_review'
+  and t.audit(:gr,:c6,'agree','supported')='in_review' and t.audit(:gr,:c11,'agree','supported')='in_review' and t.audit(:gr,:c12,'disagree','not_supported')='in_review');
+select t.audit(:gr,:c9,'agree','supported');
+select t.ok('sourced live entry cannot change without the owner', (select reasons from t.items where candidate_id=:c9)='{changes_live}');
+select t.ok('unsupported claim recommends reject', (select recommendation='Reject' from t.items where candidate_id=:c12));
+select t.ok('script can report figures', ff_report_figures(:gr,'[{"charity_id":1,"note":"stored 1, filed 2"}]')->>'recorded'='1');
 select ff_finish(:gr);
 reset role;
 select t.ok('published icon is live with source', (select l.sources#>>'{0,url}'='https://good.org/a' from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='Clean Pass'));
@@ -119,9 +155,10 @@ select ff_review_decide(:i9,'approved');
 select t.fails('sponsor needed before approval',format('select ff_review_decide(%s,''approved'')',:i11),'sponsor');
 select t.ok('approve publishes', exists(select 1 from public.icons where name='Same Outlet'));
 select t.ok('edit applied', (select relationship_type='Supporter' from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='Disagree Me'));
-select t.ok('live change applied', (select relationship_type='Supporter' from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='LeBron James'));
+select t.ok('owner sees both rounds', exists(select 1 from jsonb_array_elements(ff_review_list()->'open') o where o#>>'{previous,verdict}' is not null and o->>'response' is not null));
+select t.ok('live change applied', (select relationship_type='Founder' and significance='Changed text' from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='LeBron James'));
 select ff_review_undo(:i9); select ff_review_undo(:i3);
-select t.ok('undo restores the old value', (select relationship_type from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='LeBron James')<>'Supporter');
+select t.ok('undo restores the old value', (select relationship_type from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='LeBron James')='Supporter');
 select t.ok('undo removes the new icon', not exists(select 1 from public.icons where name='Same Outlet'));
 select t.ok('undo keeps shared charity', exists(select 1 from public.charities where name='News Org'));
 select ff_spot(:c2,false); select t.ok('spot check wrong removes it', not exists(select 1 from public.icons where name='Two News'));
@@ -129,10 +166,10 @@ reset role;
 
 update private.runs set started_at=now()-interval '3 days';
 set role anon; select t.as_agent('claude'); drop table j; create temp table j as select ff_next_job() x; select x->>'run_id' as r from j \gset
-select t.ok('needs-research comes back with the note', x#>>'{follow_ups,0,reviewer_note}'='which one?') from j;
+select t.ok('needs-research comes back with the note', exists(select 1 from jsonb_array_elements(x->'follow_ups') i where i->>'reviewer_note'='which one?' and i->>'sent_back_by'='owner')) from j;
 select t.ok('rejected claim is not re-raised', ff_submit(:r,'link',t.link('False Claim','Good Org','Founder',null,'{}','Q20'),t.ev('https://good.org/z|primary'))->>'result'='already_decided');
 select t.ok('new source reopens it', ff_submit(:r,'link',t.link('False Claim','Good Org','Founder',null,'{}','Q20'),t.ev('https://other.org/z|primary'))->>'result'='submitted');
-select t.ok('follow-up can be resubmitted', ff_submit(:r,'link',t.link('No Wikidata','Good Org','Supporter',null,'{}','Q15'),t.ev('https://good.org/d|primary'),'{}',:c6)->>'result'='submitted');
+select t.ok('follow-up can be resubmitted', ff_submit(:r,'link',t.link('No Wikidata','Good Org','Supporter',null,'{}','Q15'),t.ev('https://good.org/d|primary'),'{}',:c6,'Added the Wikidata ID.')->>'result'='submitted');
 select ff_finish(:r);
 reset role;
 select private.apply_financials(1,'{"filings_with_data":[{"tax_prd":202312,"formtype":0,"totrevenue":1},{"tax_prd":202412,"tax_prd_yr":2024,"formtype":2,"totrevenue":100,"totfuncexpns":50,"totassetsend":900,"totliabend":100,"contrpdpbks":25}]}');
@@ -142,6 +179,27 @@ update private.runs set started_at=now()-interval '30 hours';
 set role anon; select t.as_agent('claude'); drop table j; create temp table j as select ff_next_job() x;
 select t.ok('monthly refresh on or after the 15th', case when extract(day from now())>=15 then x->>'job'='refresh' and jsonb_array_length(x->'items')=35 else x->>'why'='rest day' end, x->>'job') from j;
 reset role;
+update private.runs set status='done' where status='running';
+update private.settings set sprint=true, refresh_enabled=false;
+select count(*) bf from private.funnel where source='backfill' and status='pending' \gset
+set role anon; drop table j; create temp table j as select ff_next_job() x; select x->>'run_id' as r from j \gset
+select t.ok('sprint: 15 existing entries, nothing new', jsonb_array_length(x->'items')=15 and not exists(select 1 from jsonb_array_elements(x->'items') i where i->>'source'<>'backfill')) from j;
+select ff_finish(:r,null,(select jsonb_agg(jsonb_build_object('funnel_id',i->'funnel_id','outcome','researched')) from j, jsonb_array_elements(x->'items') with ordinality z(i,n) where n<=10));
+reset role; select t.ok('interrupted work returns to the queue', (select count(*) from private.funnel where source='backfill' and status='pending')=:bf-10); set role anon;
+drop table j; create temp table j as select ff_next_job() x; select x->>'run_id' as r from j \gset
+select t.ok('sprint runs back to back', x->>'job'='crawl' and jsonb_array_length(x->'items')=15) from j;
+select ff_submit(:r,'link',t.link('Clean Coach','Good Org','Supporter',null,'{}','Q77'),t.ev('https://good.org/cc|primary'))->>'candidate_id' cc \gset
+select ff_submit(:r,'link',t.link('Flagged Coach','Good Org','Founder',null,'{}','Q78'),t.ev('https://a.com/fc|news'))->>'candidate_id' cf \gset
+select ff_finish(:r); reset role;
+update private.settings set publish_enabled=false;
+set role anon; select t.as_agent('gemini'); drop table g; create temp table g as select ff_next_job() x; select x->>'run_id' gr from g \gset
+select t.ok('no suggestions during the sprint', x->>'suggest_cap'='0') from g;
+select t.ok('dry run: clean waits, flagged returns', t.audit(:gr,:cc,'agree','supported')='in_review' and t.audit(:gr,:cf,'agree','supported')='returned');
+select ff_finish(:gr); reset role;
+set role authenticated; select ff_settings('{"publish_enabled":true}');
+select t.ok('switching publishing on releases only clean claims', exists(select 1 from public.icons where name='Clean Coach') and not exists(select 1 from public.icons where name='Flagged Coach') and not exists(select 1 from t.items where candidate_id=:cc and status='open'));
+reset role;
+select t.ok('summary record used when no filing', private.apply_financials(2,'{"organization":{"revenue_amount":500,"asset_amount":90,"tax_period":"2025-12-01","pf_filing_requirement_code":0}}')='summary only');
 \pset tuples_only on
 select case when ok then 'pass ' else 'FAIL ' end || name || case when ok then '' else '  -> '||coalesce(detail,'') end from t.log;
 select count(*) filter (where ok)||' passed, '||count(*) filter (where not ok)||' failed' from t.log;

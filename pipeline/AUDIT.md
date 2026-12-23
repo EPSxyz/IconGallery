@@ -1,10 +1,10 @@
 # Gemini: daily run
 
-Read `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop immediately. This is normal.
-- `"job": "audit"`: do steps 1 to 3.
-- `"job": "suggest"`: do steps 2 and 3.
+- `"job": "audit"`: do steps 1 to 4.
+- `"job": "suggest"`: do steps 2 to 4.
 
 ## 1. Audit every claim in `items`
 
@@ -26,6 +26,12 @@ Then check:
 - **Still true?** Look for signs that the role ended or the charity closed.
 - **Fair description?** `significance` must not say more than the sources do.
 
+**What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim.
+
+**Second round:** when `round` is 2, `claude_response` says what changed and `last_round` is your earlier verdict. Judge the claim fresh. Agree if it's now right. If it's still wrong, say so plainly, because the owner reads it next.
+
+**Unverified entries:** if `concerns` includes `unverified`, Claude couldn't find support for something already on the site and there is no evidence to open. Use an empty `evidence` list. `agree` means you know of nothing that supports it either. If you know an official page that does, use `disagree` and put its address in the note.
+
 Verdict:
 - `agree`: the whole claim is right as written
 - `disagree`: any part is wrong. Put the correction in `suggestion`, using `relationship_type` and/or `significance`
@@ -41,18 +47,30 @@ Write a JSON list and run `ff.py audit RUN verdicts.json`. Every source of every
 
 Concerns: `sources_conflict`, `identity_uncertain`, `charity_status`, `ein_uncertain`.
 
-## 2. Suggest up to `suggest_cap` new icons
+## 2. Check the financial figures
 
-Think of widely known adults with a real, public record of charitable work. Cover all categories, and make at least half non-athletes. Skip anyone in `already_known`.
+Run `ff.py figures RUN`. The script compares every stored figure with ProPublica's copy of the IRS filing and records differences for the owner. Don't correct anything yourself. Mention the result in your report.
+
+## 3. Suggest up to `suggest_cap` new icons
+
+If `suggest_cap` is 0, skip this step.
+
+Use "Who is in scope", "Who is worth adding" and "The balance we want" in `PROJECT.md`.
+
+1. Look through `already_known` for gaps: which sports, teams, eras, causes or groups of people are thin?
+2. Suggest living, widely known athletes, coaches and broadcasters who fill those gaps. No other kinds of celebrity.
+3. Skip anyone in `already_known`. Fewer strong names beat a full list.
+
+Each `reason` must name the cause or the kind of work the person is known for. "Known for being charitable" isn't enough.
 
 Work from what you already know. **Don't use web search for this step**, and give names and reasons only, never charity facts as findings. Claude researches each name from scratch.
 
 ```json
-[{"name": "", "category": "Musician", "subcategory": "Pop", "reason": "Known for long-running hospital fundraising", "score": 85}]
+[{"name": "", "category": "Coach", "subcategory": "Basketball", "reason": "Known for long-running cancer research fundraising; few coaches on the site", "score": 85}]
 ```
 
 Run `ff.py suggest RUN names.json`.
 
-## 3. Finish
+## 4. Finish
 
 `ff.py finish RUN report.json` with `{"note": "Two or three plain sentences on what you found, including any pattern of mistakes."}`

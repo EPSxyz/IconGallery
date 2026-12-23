@@ -120,6 +120,11 @@ function headlineMetric(c: Figures): { label: string; value: string } | null {
   return raw === null || raw === undefined ? null : { label: label as string, value: formatMoney(raw) };
 }
 
+// Filings run a year or two behind, so only flag ones well past that.
+function isOldFiling(year: number): boolean {
+  return new Date().getFullYear() - year > 3;
+}
+
 function relationshipLabel(c: Charity): string {
   return c.relationship_type === "Fiscally sponsored program" ? "Sponsored program" : c.relationship_type || "Supporter";
 }
@@ -302,7 +307,11 @@ function CardBack({ icon }: { icon: Icon }) {
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <RelationshipBadge label={relationshipLabel(c)} />
-                  {metric && <span className="text-[8px] uppercase tracking-wider text-[#4a3e2e] font-sans">{metric.label}</span>}
+                  {metric && (
+                    <span className="text-[8px] uppercase tracking-wider text-[#4a3e2e] font-sans">
+                      {metric.label}{c.financials_year && isOldFiling(c.financials_year) ? ` · ${c.financials_year}` : ""}
+                    </span>
+                  )}
                 </div>
                 {c.fiscal_sponsor && (
                   <p className="text-[9px] text-[#4a3e2e] font-sans leading-snug mt-0.5">Program of {c.fiscal_sponsor.name}</p>
@@ -383,7 +392,7 @@ function FigureRows({ c }: { c: SponsorFigures }) {
     <>
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
         <span className="text-[10px] uppercase tracking-widest text-[#7a7060] font-sans">
-          {metric.label}{c.financials_year ? ` · ${c.financials_year}` : ""}
+          {metric.label}{c.financials_year ? ` · ${isOldFiling(c.financials_year) ? "last filed " : ""}${c.financials_year}` : ""}
         </span>
         <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
       </div>
@@ -666,7 +675,7 @@ function DirectoryPage({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7a7060]" />
           <input
             type="text"
-            placeholder="Search icons, charities…"
+            placeholder="Search athletes, charities…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-white border border-[#d4c9b0] rounded-sm pl-10 pr-4 py-2.5 text-sm text-[#2c2c2c] font-sans placeholder-[#bdb3a0] focus:outline-none focus:border-[#2c2c2c] transition-colors"
@@ -730,12 +739,12 @@ function AboutPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
 
           <div className="space-y-6 text-[#2c2c2c] font-sans text-base leading-relaxed">
             <p>
-              Fan Funds is a curated directory of the charities that athletes, artists and other public figures champion —
+              Fan Funds is a curated directory of the charities that athletes, coaches and sports broadcasters champion —
               built to make it easy for fans, journalists, and partners to discover, understand,
-              and support the causes that matter to public figures they admire.
+              and support the causes that matter to the sports figures they admire.
             </p>
             <p>
-              The landscape of celebrity giving is vast and often opaque. Foundations are formed,
+              The landscape of athlete giving is vast and often opaque. Foundations are formed,
               campaigns are launched, and meaningful work happens — but it&apos;s rarely surfaced in one
               place. Fan Funds changes that. We aggregate publicly available nonprofit data, verify
               organizational claims, and present each philanthropy in a clear, accessible format.
@@ -1025,7 +1034,7 @@ function Footer({ onNavigate }: { onNavigate: (page: Page) => void }) {
               Fan Funds
             </p>
             <p className="text-[11px] text-[#7a7060] font-sans leading-relaxed">
-              A curated directory of the charities public figures champion. Making
+              A curated directory of the charities athletes champion. Making
               impact visible, one profile at a time.
             </p>
           </div>

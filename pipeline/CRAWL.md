@@ -1,14 +1,24 @@
 # Claude: daily run
 
-Read `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop immediately. This is normal on rest days.
 - `"job": "refresh"`: follow `pipeline/REFRESH.md`.
 - `"job": "crawl"`: continue below. Keep the `run_id`.
 
-## 1. Follow-ups
+## 1. Follow-ups first
 
-`follow_ups` are claims the reviewer sent back. Read `reviewer_note`, research that point, and resubmit with `"replaces": <id>`.
+`follow_ups` are claims that came back. `sent_back_by` is `gemini` (see `problems`, `verdict`, `note`, `suggestion` and the `result` for each source) or `owner` (see `reviewer_note`). You get **one** more try, so settle each one:
+
+- **Fix it.** Gemini is right, or a better source exists. Correct the claim and resubmit.
+- **Stand by it.** You checked again and the claim is right as written. Resubmit with stronger evidence.
+- **Drop it.** It can't be properly supported. Don't resubmit a weak claim in the hope the owner approves it.
+
+To resubmit, add `"replaces": <id>` and `"response": "what you changed, or why it stands"` to the claim. Gemini and the owner both read the response. To drop, run `ff.py withdraw RUN drops.json`:
+
+```json
+[{"candidate_id": 14, "reason": "Only one gossip site reports it, and the charity's site doesn't mention him."}]
+```
 
 ## 2. Research each icon in `items`
 
@@ -18,22 +28,37 @@ For each icon:
 1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the description matches. If you can't tell two people apart, add the concern `identity_uncertain`.
 2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA.
 3. **Find the official source.** If news reports a tie, check the charity's or icon's own site too. One `primary` source, or two `news` sources from different outlets, is the bar for publishing automatically.
-4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If unsure, leave `ein` out and add `ein_uncertain`.
+4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If you give an `ein` but aren't sure, add `ein_uncertain`. If you can't find one for a US charity, leave it out and say so in your run report. Never skip this step silently: without a tax ID the site can't show the charity's size.
 5. **Find the donate page** on the charity's own site.
 6. **Note awards** from `pipeline/sources.json` that you come across, as `recognition` claims.
 
-`known_ties` are already on the site. Where `has_sources` is false, find sources for them and submit them again. If one looks wrong, submit what the sources support; the reviewer will see both.
+### Entries already on the site (`source` is `backfill`)
+
+`known_ties` holds the live text from July 2026. It has never been checked. **Trust it as a starting point, then verify it.** For each tie where `has_sources` is false, check every fact: role, amounts, dates, and whether it's still true.
+
+- **Confirmed:** submit it as a `link` with sources. Use the charity name exactly as it appears and keep the wording.
+- **Partly right:** submit it with the corrected type or `significance`, and sources. For a wrong charity name, description, mission, donate link, website or missing tax ID, also submit one `update` for that charity, using `charity_id`, with all its corrections together (format in `REFRESH.md`).
+- **Can't be verified** after a real search: submit this, with no evidence. It stays live until the owner decides.
+
+```json
+{"kind": "update", "concerns": ["unverified"], "evidence": [],
+ "payload": {"table": "icon_charities", "id": 57, "label": "Name, Supporter of Charity. Searched: where you looked.", "changes": {"status": "ended"}}}
+```
+
+Descriptions must be neutral and sourced. Replace promotional wording ("massive", "unprecedented") and any number you can't find. If `financials_year` is older than three years, check whether the charity still operates.
+
+Then look for what July missed: other ties and awards.
 
 Finding nothing solid is a valid result: record `no_ties`.
 
 ## 3. Submit
 
-Write a JSON list and run `ff.py submit RUN claims.json`. One organization per claim.
+Write a JSON list. Run `ff.py quotes claims.json` and fix every quote that isn't on its page; for `blocked` pages, confirm the quote with a page reader. Then run `ff.py submit RUN claims.json`. One organization per claim.
 
 ```json
 [{"kind": "link",
   "payload": {
-    "icon": {"name": "", "category": "Musician", "subcategory": "Country", "wikidata_id": "Q123"},
+    "icon": {"name": "", "category": "Athlete", "subcategory": "Basketball", "wikidata_id": "Q123"},
     "charity": {"name": "", "ein": "123456789", "website": "https://", "donation_url": "https://", "country": "US",
                 "mission_statement": "one sentence", "description": "two or three neutral sentences",
                 "fiscal_sponsor": {"name": "", "ein": ""}},
@@ -49,13 +74,13 @@ Write a JSON list and run `ff.py submit RUN claims.json`. One organization per c
   "evidence": [{"url": "https://", "publisher": "NFL", "source_class": "primary", "quote": ""}]}]
 ```
 
-Leave out anything you don't know. Categories: Athlete, Musician, Actor/Entertainer, Creator, Author/Journalist, Business, Other public figure. Concerns: `sources_conflict`, `identity_uncertain`, `charity_status`, `ein_uncertain`. For awards, `year` is the season's starting year.
+Leave out anything you don't know. Categories: `Athlete`, `Coach`, `Broadcaster`. `subcategory` is the sport. Concerns: `sources_conflict`, `identity_uncertain`, `charity_status`, `ein_uncertain`. For awards, `year` is the season's starting year.
 
 Fix and resend anything marked `ERROR`. `duplicate` and `already_decided` need no action.
 
 ## 4. Refill the queue
 
-`funnel_pending` counts waiting names by category. If any of Athlete, Musician or Actor/Entertainer is below 30, open one or two pages from `sources.json` and add names with `ff.py suggest RUN names.json`:
+Skip this step if every item in your batch was `backfill`. Otherwise, `funnel_pending` counts waiting names by category. If fewer than 40 are waiting, use "Who is worth adding" in `PROJECT.md` as your guide and open one or two pages from `sources.json` and add names with `ff.py suggest RUN names.json`:
 
 ```json
 [{"name": "", "category": "Athlete", "subcategory": "Football", "reason": "2026 Walter Payton nominee", "score": 80, "source_url": "https://"}]
