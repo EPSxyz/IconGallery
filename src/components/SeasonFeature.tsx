@@ -51,8 +51,8 @@ export default function SeasonFeature({ seasons, icons }: { seasons: Featured[];
           <p className="mt-2 max-w-xl leading-relaxed">{season.intro}</p>
         </div>
 
-        {/* one row to swipe on phones, so the full directory stays close */}
-        <div className="mt-5 sm:mt-6 grid gap-3 sm:gap-4 max-sm:-mx-4 max-sm:px-4 max-sm:pb-2 max-sm:overflow-x-auto max-sm:snap-x max-sm:scroll-px-4 max-sm:grid-flow-col max-sm:auto-cols-[42%] max-sm:*:snap-start sm:grid-cols-3 xl:grid-cols-6">
+        {/* one row, with cards as wide as the directory's (2, 3, 4 or 5 to a row); it slides sideways when they don't all fit */}
+        <div className="mt-3 sm:mt-4 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2 grid grid-flow-col gap-3 sm:gap-5 auto-cols-[calc((100%-1.25rem)/2)] sm:auto-cols-[calc((100%-2.5rem)/3)] lg:auto-cols-[calc((100%-3.75rem)/4)] xl:auto-cols-[calc((100%-5rem)/5)] overflow-x-auto xl:overflow-visible snap-x scroll-px-4 sm:scroll-px-6 lg:scroll-px-8 *:snap-start">
           {people.map(({ icon, tag }) => (
             <IconCard key={`${season.id}-${icon.id}`} icon={icon} tag={tag} />
           ))}
