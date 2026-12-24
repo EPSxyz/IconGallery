@@ -21,6 +21,4 @@ Both schedules fire daily. The database tells each model whether it has work, wh
 
 **Dry run:** use `ff.py next --dry` instead of `ff.py next`. It works only while automatic publishing is off, takes six new icons, and holds what passes until publishing is switched on.
 
-**Sprint:** the sprint switch on the Pipeline tab removes the wait between runs and works through the existing entries that have no sources. Both models keep running `ff.py next` until it says `none`.
-
 Each platform stores its own key as a network secret: header `x-agent-key`, host `pppgqnaapmqvesoglyvf.supabase.co`. On and off switches are on the Pipeline tab of `/review`.

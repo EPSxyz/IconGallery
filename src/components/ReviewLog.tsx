@@ -26,7 +26,7 @@ type OpenItem = Entry & { id: number; reasons: string[]; recommendation: string;
 type Decided = { id: number; question: string; status: string; note: string | null; decided_at: string; can_undo: boolean };
 type Spot = Entry & { spot_result: "ok" | "wrong" | null };
 type Run = { id: number; agent: string; job: string; status: string; started_at: string; note: string | null; stats: Json | null };
-type Settings = { crawl_enabled: boolean; publish_enabled: boolean; refresh_enabled: boolean; batch_size: number; refresh_size: number; sprint: boolean };
+type Settings = { crawl_enabled: boolean; publish_enabled: boolean; refresh_enabled: boolean; batch_size: number; refresh_size: number };
 type Figures = { last_ok: string | null; last_error: string | null; missing: string[]; mismatches: { charity: string; note: string }[] };
 type Data = { open: OpenItem[]; decided: Decided[]; spot: Spot[]; runs: Run[]; settings: Settings; funnel: Record<string, number>; with_claude: number; with_gemini: number; existing: { total: number; left: number }; figures: Figures | null };
 
@@ -394,7 +394,6 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
                 {([
                   ["crawl_enabled", "Daily runs", "Claude and Gemini work when their schedules fire"],
                   ["publish_enabled", "Automatic publishing", "Off means everything comes to you first"],
-                  ["sprint", "Sprint", "Works through existing entries back to back, with no waiting days"],
                   ["refresh_enabled", "Monthly full audit", "Runs on Claude's first rest day on or after the 15th"],
                 ] as const).map(([k, label, help]) => (
                   <label key={k} className="flex items-start gap-3">
