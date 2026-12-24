@@ -21,7 +21,7 @@ Financials refresh themselves. Don't look them up. For charities whose latest fi
 
 ## 2. Icons
 
-For each icon, search for what has changed: new charities or roles, partnerships that ended, renamed or closed foundations, new awards. Compare with `known_ties`.
+Items marked `in_season` come first, because the home page features them now or soon. For each icon, search for what has changed: new charities or roles, partnerships that ended, renamed or closed foundations, new awards. Compare with `known_ties`.
 
 - **Something new**: submit it as a normal `link` or `recognition` claim, following `CRAWL.md`.
 - **Conflicts with the site**: submit an `update` with the source and `label` set to the icon and charity. The reviewer decides.

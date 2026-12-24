@@ -15,7 +15,9 @@ export const metadata = pageMetadata({
 export const revalidate = 300;
 
 export default async function CharitiesPage() {
-  const charities = buildCharities(await getIcons()).map(({ charity, supporters }) => ({
+  const charities = buildCharities(await getIcons())
+    .sort((a, b) => b.supporters.length - a.supporters.length) // most supporters first; ties stay alphabetical
+    .map(({ charity, supporters }) => ({
     id: charity.id,
     slug: charity.slug,
     name: charity.name,

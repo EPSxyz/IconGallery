@@ -9,6 +9,7 @@ import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
 import SourceLinks from "@/components/SourceLinks";
 import { getIcons } from "@/lib/directory";
+import { donationForm } from "@/lib/donations";
 import { countPeople, iconLabel, listNames, relationshipLabel } from "@/lib/format";
 import { buildCharities, type Icon } from "@/lib/icons";
 import { pageMetadata, SERIF } from "@/lib/site";
@@ -38,6 +39,7 @@ export default async function ProfilePage({ params }: Props) {
   const icon = icons.find((i) => i.slug === slug);
   if (!icon) notFound();
 
+  const donations = await donationForm();
   const supportersOf = new Map(buildCharities(icons).map((e) => [e.charity.id, e.supporters.map((s) => s.icon)]));
 
   return (
@@ -75,7 +77,7 @@ export default async function ProfilePage({ params }: Props) {
             <CharityFacts c={c}>
               {c.significance && <Fact label="How They're Involved">{c.significance}</Fact>}
             </CharityFacts>
-            <CharityActions c={c} />
+            <CharityActions c={c} donor={donations === "closed" ? undefined : { to: icon.name, trial: donations === "trial" }} />
             <SourceLinks sources={c.sources} />
             <AlsoSupporting charity={c} others={(supportersOf.get(c.id) ?? []).filter((i) => i.id !== icon.id)} />
           </section>

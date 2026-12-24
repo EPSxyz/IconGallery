@@ -1,0 +1,622 @@
+{
+ "about": "The featured sports calendar. The home page and pipeline/ff.py both read it. pipeline/SEASONS.md explains every field.",
+ "types": {
+  "fantasy": {
+   "title": "Fantasy football finals",
+   "intro": "They carried your lineup. Say thank you by giving to a cause they champion.",
+   "sport": "Football",
+   "groups": [
+    {"key": "qb", "label": "Quarterback", "who": "The season's top 12 in PPR points at quarterback, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
+    {"key": "rb", "label": "Running back", "who": "The season's top 12 in PPR points at running back, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
+    {"key": "wr", "label": "Wide receiver", "who": "The season's top 12 in PPR points at wide receiver, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
+    {"key": "te", "label": "Tight end", "who": "The season's top 12 in PPR points at tight end, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true}
+   ],
+   "fallback": null,
+   "refresh_days": 3,
+   "sources": ["https://www.fantasypros.com/nfl/reports/leaders/qb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-rb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-wr.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-te.php"],
+   "see_all": {"label": "See all football", "href": "/#sport=Football"}
+  },
+  "fantasy-draft": {
+   "title": "Fantasy draft season",
+   "intro": "Drafting this month? Get to know the causes behind the names on your board.",
+   "sport": "Football",
+   "groups": [
+    {"key": "qb", "label": "Quarterback", "who": "The top 12 in expert PPR draft rankings at quarterback, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
+    {"key": "rb", "label": "Running back", "who": "The top 12 in expert PPR draft rankings at running back, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
+    {"key": "wr", "label": "Wide receiver", "who": "The top 12 in expert PPR draft rankings at wide receiver, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
+    {"key": "te", "label": "Tight end", "who": "The top 12 in expert PPR draft rankings at tight end, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true}
+   ],
+   "fallback": null,
+   "refresh_days": 7,
+   "sources": ["https://www.fantasypros.com/nfl/rankings/ppr-cheatsheets.php"],
+   "see_all": {"label": "See all football", "href": "/#sport=Football"}
+  },
+  "nfl-playoffs": {
+   "title": "The NFL playoffs",
+   "intro": "Playoff stars, and the players honored for what they do off the field.",
+   "sport": "Football",
+   "groups": [
+    {"key": "playing", "label": "In the playoffs", "who": "Players and head coaches on teams still alive, quarterbacks and biggest names first. Remove a team's people once it is out."},
+    {"key": "moy", "label": "Man of the Year nominee", "who": "This season's Walter Payton nominees. Fills itself from the awards on the site.", "award": {"name": "Walter Payton NFL Man of the Year", "season_year": true}}
+   ],
+   "fallback": {"sports": ["Football"]},
+   "refresh_days": 3,
+   "sources": ["https://www.nfl.com/standings/playoff-picture", "https://www.nfl.com/honors/man-of-the-year/"],
+   "see_all": {"label": "See all football", "href": "/#sport=Football"}
+  },
+  "super-bowl": {
+   "title": "Super Bowl season",
+   "intro": "The players in the big game, and past winners of the Walter Payton NFL Man of the Year award.",
+   "sport": "Football",
+   "groups": [
+    {"key": "playing", "label": "In the Super Bowl", "who": "Players and head coaches on the two Super Bowl teams."},
+    {"key": "moy", "label": "Man of the Year nominee", "who": "This season's Walter Payton nominees. Fills itself from the awards on the site.", "award": {"name": "Walter Payton NFL Man of the Year", "season_year": true}},
+    {"key": "moy-winner", "label": "Man of the Year winner", "who": "Past winners. Fills itself from the awards on the site.", "award": {"name": "Walter Payton NFL Man of the Year", "level": "winner"}}
+   ],
+   "fallback": {"sports": ["Football"]},
+   "refresh_days": 3,
+   "sources": ["https://www.nfl.com/super-bowl/", "https://www.nfl.com/honors/man-of-the-year/"],
+   "see_all": {"label": "See all football", "href": "/#sport=Football"}
+  },
+  "nfl-kickoff": {
+   "title": "NFL kickoff",
+   "intro": "A new season is here. Meet the players, and the causes they play for.",
+   "sport": "Football",
+   "groups": [
+    {"key": "captains", "label": "Kickoff week", "who": "Starters and head coaches in the opening-night game and the Sunday and Monday night games."}
+   ],
+   "fallback": {"sports": ["Football"]},
+   "refresh_days": 7,
+   "sources": ["https://www.nfl.com/schedules/"],
+   "see_all": {"label": "See all football", "href": "/#sport=Football"}
+  },
+  "my-cause": {
+   "title": "My Cause My Cleats",
+   "intro": "Each December, NFL players wear their causes on their cleats. Here are some of the people behind them.",
+   "sport": "Football",
+   "groups": [
+    {"key": "moy", "label": "Man of the Year nominee", "who": "This season's Walter Payton nominees, announced in early December. Fills itself from the awards on the site.", "award": {"name": "Walter Payton NFL Man of the Year", "season_year": true}},
+    {"key": "cleats", "label": "My Cause My Cleats", "who": "Players on this season's My Cause My Cleats lists whose cleats match a charity on their profile."}
+   ],
+   "fallback": {"sports": ["Football"]},
+   "refresh_days": 7,
+   "sources": ["https://www.nfl.com/causes/my-cause-my-cleats/"],
+   "see_all": {"label": "See all football", "href": "/#sport=Football"}
+  },
+  "australian-open": {
+   "title": "The Australian Open",
+   "intro": "Tennis champions, past and present, and the causes close to their hearts.",
+   "sport": "Tennis",
+   "groups": [
+    {"key": "playing", "label": "Still in the draw", "who": "Singles players still in the draw, men's and women's in equal number, highest seeds first. Remove players when they lose."},
+    {"key": "champion", "label": "Past champion", "who": "Past singles champions of the Australian Open, men's and women's in equal number."}
+   ],
+   "fallback": {"sports": ["Tennis"]},
+   "refresh_days": 3,
+   "sources": ["https://ausopen.com/"],
+   "see_all": {"label": "See all tennis", "href": "/#sport=Tennis"}
+  },
+  "french-open": {
+   "title": "The French Open",
+   "intro": "Tennis champions, past and present, and the causes close to their hearts.",
+   "sport": "Tennis",
+   "groups": [
+    {"key": "playing", "label": "Still in the draw", "who": "Singles players still in the draw, men's and women's in equal number, highest seeds first. Remove players when they lose."},
+    {"key": "champion", "label": "Past champion", "who": "Past singles champions of the French Open, men's and women's in equal number."}
+   ],
+   "fallback": {"sports": ["Tennis"]},
+   "refresh_days": 3,
+   "sources": ["https://www.rolandgarros.com/en-us/"],
+   "see_all": {"label": "See all tennis", "href": "/#sport=Tennis"}
+  },
+  "wimbledon": {
+   "title": "Wimbledon",
+   "intro": "Tennis champions, past and present, and the causes close to their hearts.",
+   "sport": "Tennis",
+   "groups": [
+    {"key": "playing", "label": "Still in the draw", "who": "Singles players still in the draw, men's and women's in equal number, highest seeds first. Remove players when they lose."},
+    {"key": "champion", "label": "Past champion", "who": "Past singles champions of Wimbledon, men's and women's in equal number."}
+   ],
+   "fallback": {"sports": ["Tennis"]},
+   "refresh_days": 3,
+   "sources": ["https://www.wimbledon.com/"],
+   "see_all": {"label": "See all tennis", "href": "/#sport=Tennis"}
+  },
+  "us-open-tennis": {
+   "title": "The US Open",
+   "intro": "Tennis champions, past and present, and the causes close to their hearts.",
+   "sport": "Tennis",
+   "groups": [
+    {"key": "playing", "label": "Still in the draw", "who": "Singles players still in the draw, men's and women's in equal number, highest seeds first. Remove players when they lose."},
+    {"key": "champion", "label": "Past champion", "who": "Past singles champions of the US Open, men's and women's in equal number."}
+   ],
+   "fallback": {"sports": ["Tennis"]},
+   "refresh_days": 3,
+   "sources": ["https://www.usopen.org/"],
+   "see_all": {"label": "See all tennis", "href": "/#sport=Tennis"}
+  },
+  "masters": {
+   "title": "The Masters",
+   "intro": "Golfers who give back, and the charities they champion.",
+   "sport": "Golf",
+   "groups": [
+    {"key": "playing", "label": "In the field", "who": "Players in this year's field for the Masters, contenders and biggest names first. After the cut, only those who made it."},
+    {"key": "champion", "label": "Past champion", "who": "Past winners of the Masters."}
+   ],
+   "fallback": {"sports": ["Golf"]},
+   "refresh_days": 3,
+   "sources": ["https://www.masters.com/"],
+   "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
+  },
+  "pga-championship": {
+   "title": "The PGA Championship",
+   "intro": "Golfers who give back, and the charities they champion.",
+   "sport": "Golf",
+   "groups": [
+    {"key": "playing", "label": "In the field", "who": "Players in this year's field for the PGA Championship, contenders and biggest names first. After the cut, only those who made it."},
+    {"key": "champion", "label": "Past champion", "who": "Past winners of the PGA Championship."}
+   ],
+   "fallback": {"sports": ["Golf"]},
+   "refresh_days": 3,
+   "sources": ["https://www.pgachampionship.com/"],
+   "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
+  },
+  "us-open-golf": {
+   "title": "The U.S. Open",
+   "intro": "Golfers who give back, and the charities they champion.",
+   "sport": "Golf",
+   "groups": [
+    {"key": "playing", "label": "In the field", "who": "Players in this year's field for the U.S. Open, contenders and biggest names first. After the cut, only those who made it."},
+    {"key": "champion", "label": "Past champion", "who": "Past winners of the U.S. Open."}
+   ],
+   "fallback": {"sports": ["Golf"]},
+   "refresh_days": 3,
+   "sources": ["https://www.usopen.com/"],
+   "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
+  },
+  "the-open": {
+   "title": "The Open Championship",
+   "intro": "Golfers who give back, and the charities they champion.",
+   "sport": "Golf",
+   "groups": [
+    {"key": "playing", "label": "In the field", "who": "Players in this year's field for The Open, contenders and biggest names first. After the cut, only those who made it."},
+    {"key": "champion", "label": "Past champion", "who": "Past winners of The Open."}
+   ],
+   "fallback": {"sports": ["Golf"]},
+   "refresh_days": 3,
+   "sources": ["https://www.theopen.com/"],
+   "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
+  },
+  "womens-golf-major": {
+   "title": "A women's golf major",
+   "intro": "The women of golf, and the charities they champion.",
+   "sport": "Golf",
+   "groups": [
+    {"key": "playing", "label": "In the field", "who": "Players in this week's major, contenders and biggest names first."},
+    {"key": "champion", "label": "Major champion", "who": "Past winners of any of the five women's majors."}
+   ],
+   "fallback": null,
+   "refresh_days": 3,
+   "sources": ["https://www.lpga.com/tournaments"],
+   "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
+  },
+  "ryder-cup": {
+   "title": "The Ryder Cup",
+   "intro": "Golfers from both sides of the Atlantic, and the charities they champion.",
+   "sport": "Golf",
+   "groups": [
+    {"key": "playing", "label": "Ryder Cup team", "who": "Players and captains on both teams."},
+    {"key": "past", "label": "Past Ryder Cup player", "who": "Past players and captains."}
+   ],
+   "fallback": {"sports": ["Golf"]},
+   "refresh_days": 7,
+   "sources": ["https://www.rydercup.com/"],
+   "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
+  },
+  "solheim-cup": {
+   "title": "The Solheim Cup",
+   "intro": "The women of golf, and the charities they champion.",
+   "sport": "Golf",
+   "groups": [
+    {"key": "playing", "label": "Solheim Cup team", "who": "Players and captains on both teams."},
+    {"key": "past", "label": "Past Solheim Cup player", "who": "Past players and captains."}
+   ],
+   "fallback": null,
+   "refresh_days": 7,
+   "sources": ["https://www.solheimcupusa.com/"],
+   "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
+  },
+  "nba-all-star": {
+   "title": "NBA All-Star weekend",
+   "intro": "Basketball stars, and the communities they lift up.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "playing", "label": "All-Star", "who": "This season's NBA All-Stars, starters first."}
+   ],
+   "fallback": {"sports": ["Basketball"]},
+   "refresh_days": 7,
+   "sources": ["https://www.nba.com/allstar"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "nba-playoffs": {
+   "title": "The NBA playoffs",
+   "intro": "Playoff basketball, and players honored for their work off the court.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "playing", "label": "In the playoffs", "who": "Players and head coaches on teams still alive, biggest names first. Remove a team's people once it is out."},
+    {"key": "citizen", "label": "Citizenship Award winner", "who": "Winners of the J. Walter Kennedy Citizenship Award. Fills itself from the awards on the site.", "award": {"name": "J. Walter Kennedy Citizenship Award", "level": "winner"}}
+   ],
+   "fallback": {"sports": ["Basketball"]},
+   "refresh_days": 3,
+   "sources": ["https://www.nba.com/playoffs"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "nba-finals": {
+   "title": "The NBA Finals",
+   "intro": "Finals basketball, and the causes the stars have chosen.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "playing", "label": "In the Finals", "who": "Players and head coaches on the two Finals teams."},
+    {"key": "champion", "label": "Past NBA champion", "who": "Players and coaches who have won an NBA title, most recent first."}
+   ],
+   "fallback": {"sports": ["Basketball"]},
+   "refresh_days": 3,
+   "sources": ["https://www.nba.com/playoffs"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "nba-opens": {
+   "title": "NBA tip-off",
+   "intro": "A new season tips off. Meet the players, and the causes they play for.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "champion", "label": "Defending champion", "who": "Players and the head coach of last season's NBA champions."},
+    {"key": "citizen", "label": "Citizenship Award winner", "who": "Winners of the J. Walter Kennedy Citizenship Award. Fills itself from the awards on the site.", "award": {"name": "J. Walter Kennedy Citizenship Award", "level": "winner"}}
+   ],
+   "fallback": {"sports": ["Basketball"]},
+   "refresh_days": 7,
+   "sources": ["https://www.nba.com/news/key-dates"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "wnba-opens": {
+   "title": "WNBA tip-off",
+   "intro": "The women of the WNBA, and the causes they play for.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "playing", "label": "WNBA player", "who": "Current WNBA players, last season's award winners and All-Stars first."},
+    {"key": "legend", "label": "WNBA legend", "who": "Retired WNBA players."}
+   ],
+   "fallback": null,
+   "refresh_days": 7,
+   "sources": ["https://www.wnba.com/"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "wnba-playoffs": {
+   "title": "The WNBA playoffs",
+   "intro": "The women of the WNBA, and the causes they play for.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "playing", "label": "In the playoffs", "who": "Players and head coaches on teams still alive. Remove a team's people once it is out."},
+    {"key": "legend", "label": "WNBA legend", "who": "Retired WNBA players."}
+   ],
+   "fallback": null,
+   "refresh_days": 3,
+   "sources": ["https://www.wnba.com/"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "march-madness": {
+   "title": "March Madness",
+   "intro": "Did they save your bracket? Say thank you by giving to a cause they champion.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "coach", "label": "Coach in the tournament", "who": "Head coaches in this year's men's and women's tournaments, in equal number where possible. Remove them when their team loses, but keep the Final Four."},
+    {"key": "playing", "label": "Playing this March", "who": "Players aged 18 or over in this year's tournaments with their own foundation or a national service award."},
+    {"key": "alum", "label": "Played in college", "who": "Pros who played college basketball. Put those whose school is still in the tournament first."}
+   ],
+   "fallback": null,
+   "refresh_days": 2,
+   "sources": ["https://www.ncaa.com/march-madness-live/bracket", "https://www.ncaa.com/brackets/basketball-women/d1"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "college-tip-off": {
+   "title": "College basketball tips off",
+   "intro": "Coaches and former college stars, and the causes they stand behind.",
+   "sport": "Basketball",
+   "groups": [
+    {"key": "coach", "label": "College coach", "who": "Current and retired head coaches, men's and women's, whose charity work is on the site."},
+    {"key": "alum", "label": "Played in college", "who": "Pros who played college basketball."}
+   ],
+   "fallback": null,
+   "refresh_days": 14,
+   "sources": ["https://www.ncaa.com/sports/basketball-men/d1"],
+   "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
+  },
+  "mlb-opens": {
+   "title": "Baseball is back",
+   "intro": "A new season begins. Meet the players, and the causes they play for.",
+   "sport": "Baseball",
+   "groups": [
+    {"key": "champion", "label": "Defending champion", "who": "Players and the manager of last season's World Series champions."}
+   ],
+   "fallback": {"sports": ["Baseball"]},
+   "refresh_days": 7,
+   "sources": ["https://www.mlb.com/schedule"],
+   "see_all": {"label": "See all baseball", "href": "/#sport=Baseball"}
+  },
+  "mlb-all-star": {
+   "title": "Baseball's All-Star week",
+   "intro": "Baseball's best, and the causes they play for.",
+   "sport": "Baseball",
+   "groups": [
+    {"key": "playing", "label": "All-Star", "who": "This season's MLB All-Stars, starters first."}
+   ],
+   "fallback": {"sports": ["Baseball"]},
+   "refresh_days": 3,
+   "sources": ["https://www.mlb.com/all-star"],
+   "see_all": {"label": "See all baseball", "href": "/#sport=Baseball"}
+  },
+  "mlb-postseason": {
+   "title": "Baseball's postseason",
+   "intro": "October baseball, and players honored with the Roberto Clemente Award for giving back.",
+   "sport": "Baseball",
+   "groups": [
+    {"key": "playing", "label": "In the postseason", "who": "Players and managers on teams still alive. Remove a team's people once it is out."},
+    {"key": "clemente", "label": "Clemente Award nominee", "who": "This season's Roberto Clemente Award nominees. Fills itself from the awards on the site.", "award": {"name": "Roberto Clemente Award", "season_year": true}},
+    {"key": "clemente-winner", "label": "Clemente Award winner", "who": "Past winners. Fills itself from the awards on the site.", "award": {"name": "Roberto Clemente Award", "level": "winner"}}
+   ],
+   "fallback": {"sports": ["Baseball"]},
+   "refresh_days": 3,
+   "sources": ["https://www.mlb.com/postseason", "https://www.mlb.com/community/roberto-clemente-award"],
+   "see_all": {"label": "See all baseball", "href": "/#sport=Baseball"}
+  },
+  "world-series": {
+   "title": "The World Series",
+   "intro": "The players on baseball's biggest stage, and winners of the Roberto Clemente Award.",
+   "sport": "Baseball",
+   "groups": [
+    {"key": "playing", "label": "In the World Series", "who": "Players and managers on the two World Series teams."},
+    {"key": "clemente-winner", "label": "Clemente Award winner", "who": "Past winners. Fills itself from the awards on the site.", "award": {"name": "Roberto Clemente Award", "level": "winner"}},
+    {"key": "clemente", "label": "Clemente Award nominee", "who": "This season's Roberto Clemente Award nominees. Fills itself from the awards on the site.", "award": {"name": "Roberto Clemente Award", "season_year": true}}
+   ],
+   "fallback": {"sports": ["Baseball"]},
+   "refresh_days": 2,
+   "sources": ["https://www.mlb.com/postseason", "https://www.mlb.com/community/roberto-clemente-award"],
+   "see_all": {"label": "See all baseball", "href": "/#sport=Baseball"}
+  },
+  "stanley-cup": {
+   "title": "The Stanley Cup playoffs",
+   "intro": "Hockey's best, and the causes they skate for.",
+   "sport": "Hockey",
+   "groups": [
+    {"key": "playing", "label": "In the playoffs", "who": "Players and head coaches on teams still alive. Remove a team's people once it is out."},
+    {"key": "champion", "label": "Stanley Cup champion", "who": "Past Stanley Cup winners, most recent first."}
+   ],
+   "fallback": {"sports": ["Hockey"]},
+   "refresh_days": 3,
+   "sources": ["https://www.nhl.com/playoffs"],
+   "see_all": {"label": "See all hockey", "href": "/#sport=Hockey"}
+  },
+  "nhl-opens": {
+   "title": "Hockey is back",
+   "intro": "A new season begins. Meet the players, and the causes they skate for.",
+   "sport": "Hockey",
+   "groups": [
+    {"key": "champion", "label": "Defending champion", "who": "Players and the head coach of last season's Stanley Cup champions."},
+    {"key": "clancy", "label": "King Clancy honoree", "who": "Winners and nominees of the King Clancy Memorial Trophy, for leadership and community work. Fills itself from the awards on the site.", "award": {"name": "King Clancy Memorial Trophy"}}
+   ],
+   "fallback": {"sports": ["Hockey"]},
+   "refresh_days": 7,
+   "sources": ["https://www.nhl.com/schedule"],
+   "see_all": {"label": "See all hockey", "href": "/#sport=Hockey"}
+  },
+  "world-cup-of-hockey": {
+   "title": "The World Cup of Hockey",
+   "intro": "Hockey's best play for their countries. Here are the causes they skate for.",
+   "sport": "Hockey",
+   "groups": [
+    {"key": "playing", "label": "World Cup player", "who": "Players and head coaches on the eight national teams."}
+   ],
+   "fallback": {"sports": ["Hockey"]},
+   "refresh_days": 3,
+   "sources": ["https://www.nhl.com/news/world-cup-of-hockey-2028-to-be-played-in-calgary-edmonton-prague"],
+   "see_all": {"label": "See all hockey", "href": "/#sport=Hockey"}
+  },
+  "soccer-opens": {
+   "title": "Soccer season",
+   "intro": "Soccer stars, and the communities they support.",
+   "sport": "Soccer",
+   "groups": [
+    {"key": "playing", "label": "MLS or NWSL player", "who": "Current MLS and NWSL players and head coaches, in equal number where possible."}
+   ],
+   "fallback": {"sports": ["Soccer"]},
+   "refresh_days": 7,
+   "sources": ["https://www.nwslsoccer.com/", "https://www.mlssoccer.com/"],
+   "see_all": {"label": "See all soccer", "href": "/#sport=Soccer"}
+  },
+  "womens-world-cup": {
+   "title": "The Women's World Cup",
+   "intro": "The women of the World Cup, and the causes they champion.",
+   "sport": "Soccer",
+   "groups": [
+    {"key": "playing", "label": "World Cup player", "who": "Players and coaches at this World Cup, US and Canada first. Remove a team's people once it is out."},
+    {"key": "champion", "label": "World Cup champion", "who": "Past winners of the Women's World Cup."}
+   ],
+   "fallback": null,
+   "refresh_days": 3,
+   "sources": ["https://www.fifa.com/en/tournaments/womens/womensworldcup/brazil-2027"],
+   "see_all": {"label": "See all soccer", "href": "/#sport=Soccer"}
+  },
+  "daytona": {
+   "title": "The Daytona 500",
+   "intro": "Racing drivers, and the causes they drive for.",
+   "sport": "Motorsport",
+   "groups": [
+    {"key": "playing", "label": "In the race", "who": "Drivers entered in the race, contenders and biggest names first."},
+    {"key": "champion", "label": "Past winner", "who": "Past winners of the race or of the series."}
+   ],
+   "fallback": {"sports": ["Motorsport"]},
+   "refresh_days": 3,
+   "sources": ["https://www.nascar.com/"],
+   "see_all": {"label": "See all motorsport", "href": "/#sport=Motorsport"}
+  },
+  "indy-500": {
+   "title": "The Indianapolis 500",
+   "intro": "Racing drivers, and the causes they drive for.",
+   "sport": "Motorsport",
+   "groups": [
+    {"key": "playing", "label": "In the race", "who": "Drivers entered in the race, contenders and biggest names first."},
+    {"key": "champion", "label": "Past winner", "who": "Past winners of the race or of the series."}
+   ],
+   "fallback": {"sports": ["Motorsport"]},
+   "refresh_days": 3,
+   "sources": ["https://www.indycar.com/"],
+   "see_all": {"label": "See all motorsport", "href": "/#sport=Motorsport"}
+  },
+  "racing-finish": {
+   "title": "Racing's title run",
+   "intro": "Racing drivers, and the causes they drive for.",
+   "sport": "Motorsport",
+   "groups": [
+    {"key": "playing", "label": "In the title race", "who": "Drivers still able to win this year's Formula 1 or NASCAR Cup title."},
+    {"key": "champion", "label": "Series champion", "who": "Past Formula 1 and NASCAR Cup champions."}
+   ],
+   "fallback": {"sports": ["Motorsport"]},
+   "refresh_days": 7,
+   "sources": ["https://www.formula1.com/en/results", "https://www.nascar.com/standings/"],
+   "see_all": {"label": "See all motorsport", "href": "/#sport=Motorsport"}
+  },
+  "road-to-la": {
+   "title": "The road to Los Angeles",
+   "intro": "The Olympics are almost here. Meet Olympians, and the causes they champion.",
+   "sport": "Gymnastics",
+   "groups": [
+    {"key": "playing", "label": "Going for LA28", "who": "Americans and Canadians named to, or competing for, the 2028 teams."},
+    {"key": "olympian", "label": "Olympian", "who": "Past Summer Olympians and Paralympians, a mix of sports."}
+   ],
+   "fallback": null,
+   "refresh_days": 7,
+   "sources": ["https://www.teamusa.com/", "https://olympic.ca/"],
+   "see_all": {"label": "See everyone", "href": "/#directory"}
+  },
+  "olympics": {
+   "title": "The Olympics in Los Angeles",
+   "intro": "The Games are on home soil. Meet Olympians, and the causes they champion.",
+   "sport": "Gymnastics",
+   "groups": [
+    {"key": "playing", "label": "At the Games", "who": "Athletes aged 18 or over competing in Los Angeles. Put that week's sports and new medalists first."},
+    {"key": "olympian", "label": "Olympian", "who": "Past Summer Olympians, a mix of sports."}
+   ],
+   "fallback": null,
+   "refresh_days": 1,
+   "sources": ["https://www.olympics.com/en/olympic-games/los-angeles-2028", "https://www.teamusa.com/"],
+   "see_all": {"label": "See everyone", "href": "/#directory"}
+  },
+  "paralympics": {
+   "title": "The Paralympics in Los Angeles",
+   "intro": "Meet Paralympians, and the causes they champion.",
+   "sport": "Swimming",
+   "groups": [
+    {"key": "playing", "label": "At the Games", "who": "Athletes aged 18 or over competing in Los Angeles, new medalists first."},
+    {"key": "paralympian", "label": "Paralympian", "who": "Past Paralympians."}
+   ],
+   "fallback": null,
+   "refresh_days": 2,
+   "sources": ["https://www.paralympic.org/los-angeles-2028", "https://www.teamusa.com/"],
+   "see_all": {"label": "See everyone", "href": "/#directory"}
+  },
+  "giving-tuesday": {
+   "title": "Giving Tuesday",
+   "intro": "Athletes who started something of their own, and how you can help it grow.",
+   "sport": "Basketball",
+   "groups": [],
+   "fallback": {"mix": true, "founders": true},
+   "refresh_days": 30,
+   "sources": ["https://www.givingtuesday.org/"],
+   "see_all": {"label": "See everyone", "href": "/#directory"}
+  }
+ },
+ "seasons": [
+  {"id": "fantasy-2026", "type": "fantasy", "event": ["2026-12-15", "2027-01-04"], "confirmed": true, "note": "Weeks 15 to 17", "lead": [["2026-12-15", "2027-01-04"]], "shown": ["2026-12-15", "2027-01-04"], "dates_from": "https://en.wikipedia.org/wiki/2026_NFL_season"},
+  {"id": "nfl-playoffs-2027", "type": "nfl-playoffs", "event": ["2027-01-16", "2027-01-31"], "confirmed": true, "lead": [["2027-01-05", "2027-01-24"]], "shown": ["2027-01-05", "2027-01-31"], "award_year": 2026, "dates_from": "https://en.wikipedia.org/wiki/2026_NFL_season"},
+  {"id": "australian-open-2027", "type": "australian-open", "event": ["2027-01-17", "2027-01-31"], "confirmed": true, "lead": [["2027-01-25", "2027-01-31"]], "shown": ["2027-01-15", "2027-01-31"], "dates_from": "https://en.wikipedia.org/wiki/2027_Australian_Open"},
+  {"id": "super-bowl-2027", "type": "super-bowl", "event": ["2027-02-14", "2027-02-14"], "confirmed": true, "lead": [["2027-02-01", "2027-02-15"]], "shown": ["2027-02-01", "2027-02-15"], "award_year": 2026, "dates_from": "https://en.wikipedia.org/wiki/Super_Bowl_LXI"},
+  {"id": "soccer-opens-2027", "type": "soccer-opens", "event": ["2027-02-11", "2027-02-19"], "confirmed": true, "note": "NWSL opens Feb 11, MLS Feb 19", "lead": [["2027-02-24", "2027-03-09"]], "shown": ["2027-02-11", "2027-03-09"], "dates_from": "https://deadspin.com/nwsl-season-to-start-earlier-than-ever-in-2027/"},
+  {"id": "nba-all-star-2027", "type": "nba-all-star", "event": ["2027-02-19", "2027-02-21"], "confirmed": true, "lead": [["2027-02-16", "2027-02-20"]], "shown": ["2027-02-12", "2027-02-22"], "dates_from": "https://www.nba.com/news/key-dates"},
+  {"id": "daytona-2027", "type": "daytona", "event": ["2027-02-21", "2027-02-21"], "confirmed": true, "lead": [["2027-02-21", "2027-02-23"]], "shown": ["2027-02-13", "2027-02-23"], "dates_from": "https://www.nascar.com/news-media/2026/08/12/2027-nascar-schedule-confirmed-dates-tracks-for-all-three-national-series/"},
+  {"id": "march-madness-2027", "type": "march-madness", "event": ["2027-03-14", "2027-04-05"], "confirmed": true, "note": "Finals: women April 4, men April 5", "lead": [["2027-03-10", "2027-04-06"]], "shown": ["2027-03-10", "2027-04-06"], "dates_from": "https://www.ncaa.com/news/basketball-men/article/2026-05-07/2027-march-madness-mens-ncaa-tournament-schedule-dates"},
+  {"id": "mlb-opens-2027", "type": "mlb-opens", "event": ["2027-03-24", "2027-03-25"], "confirmed": false, "note": "Players have been locked out since December 2, 2026. Skip this season if there are no games.", "lead": [["2027-04-13", "2027-04-16"]], "shown": ["2027-03-22", "2027-04-16"], "dates_from": "https://www.mlb.com/news/mlb-2027-schedule-released"},
+  {"id": "masters-2027", "type": "masters", "event": ["2027-04-08", "2027-04-11"], "confirmed": true, "lead": [["2027-04-07", "2027-04-12"]], "shown": ["2027-04-05", "2027-04-12"], "dates_from": "https://en.wikipedia.org/wiki/2027_Masters_Tournament"},
+  {"id": "stanley-cup-2027", "type": "stanley-cup", "event": ["2027-04-14", "2027-06-20"], "confirmed": false, "lead": [["2027-05-11", "2027-05-17"]], "shown": ["2027-04-14", "2027-06-20"]},
+  {"id": "nba-playoffs-2027", "type": "nba-playoffs", "event": ["2027-04-17", "2027-06-02"], "confirmed": true, "note": "Start confirmed, end expected", "lead": [["2027-04-17", "2027-05-03"]], "shown": ["2027-04-17", "2027-06-02"], "dates_from": "https://www.nba.com/news/key-dates"},
+  {"id": "chevron-2027", "type": "womens-golf-major", "title": "The Chevron Championship", "event": ["2027-04-22", "2027-04-25"], "confirmed": true, "lead": [], "shown": ["2027-04-20", "2027-04-26"], "dates_from": "https://en.wikipedia.org/wiki/2027_LPGA_Tour"},
+  {"id": "wnba-opens-2027", "type": "wnba-opens", "event": ["2027-05-07", "2027-05-07"], "confirmed": false, "lead": [["2027-05-04", "2027-05-10"]], "shown": ["2027-05-04", "2027-05-10"], "dates_from": "https://en.wikipedia.org/wiki/2027_WNBA_season"},
+  {"id": "pga-championship-2027", "type": "pga-championship", "event": ["2027-05-20", "2027-05-23"], "confirmed": true, "lead": [["2027-05-18", "2027-05-24"]], "shown": ["2027-05-18", "2027-05-24"], "dates_from": "https://en.wikipedia.org/wiki/2027_PGA_Tour"},
+  {"id": "french-open-2027", "type": "french-open", "event": ["2027-05-23", "2027-06-06"], "confirmed": true, "lead": [["2027-06-01", "2027-06-06"]], "shown": ["2027-05-21", "2027-06-06"], "dates_from": "https://www.lta.org.uk/major-tennis-events/?tab=grand-slams"},
+  {"id": "indy-500-2027", "type": "indy-500", "event": ["2027-05-30", "2027-05-30"], "confirmed": true, "lead": [["2027-05-25", "2027-05-31"]], "shown": ["2027-05-25", "2027-05-31"], "dates_from": "https://en.wikipedia.org/wiki/2027_Indianapolis_500"},
+  {"id": "us-womens-open-2027", "type": "womens-golf-major", "title": "The U.S. Women's Open", "event": ["2027-06-03", "2027-06-06"], "confirmed": true, "lead": [], "shown": ["2027-06-01", "2027-06-07"], "dates_from": "https://en.wikipedia.org/wiki/2027_LPGA_Tour"},
+  {"id": "nba-finals-2027", "type": "nba-finals", "event": ["2027-06-03", "2027-06-20"], "confirmed": false, "lead": [["2027-06-07", "2027-06-14"]], "shown": ["2027-06-03", "2027-06-20"]},
+  {"id": "us-open-golf-2027", "type": "us-open-golf", "event": ["2027-06-17", "2027-06-20"], "confirmed": true, "lead": [["2027-06-15", "2027-06-21"]], "shown": ["2027-06-15", "2027-06-21"], "dates_from": "https://en.wikipedia.org/wiki/2027_PGA_Tour"},
+  {"id": "womens-pga-2027", "type": "womens-golf-major", "title": "The Women's PGA Championship", "event": ["2027-06-24", "2027-06-27"], "confirmed": true, "lead": [], "shown": ["2027-06-22", "2027-06-28"], "dates_from": "https://en.wikipedia.org/wiki/2027_LPGA_Tour"},
+  {"id": "womens-world-cup-2027", "type": "womens-world-cup", "event": ["2027-06-24", "2027-07-25"], "confirmed": true, "lead": [["2027-06-22", "2027-07-04"], ["2027-07-20", "2027-07-26"]], "shown": ["2027-06-22", "2027-07-26"], "dates_from": "https://www.foxsports.com/stories/soccer/2027-womens-world-cup-in-brazil-will-run-from-june-24-to-july-25"},
+  {"id": "wimbledon-2027", "type": "wimbledon", "event": ["2027-06-28", "2027-07-11"], "confirmed": true, "lead": [["2027-07-05", "2027-07-11"]], "shown": ["2027-06-28", "2027-07-12"], "dates_from": "https://www.lta.org.uk/major-tennis-events/?tab=grand-slams"},
+  {"id": "evian-2027", "type": "womens-golf-major", "title": "The Evian Championship", "event": ["2027-07-08", "2027-07-11"], "confirmed": true, "lead": [], "shown": ["2027-07-06", "2027-07-12"], "dates_from": "https://en.wikipedia.org/wiki/2027_LPGA_Tour"},
+  {"id": "mlb-all-star-2027", "type": "mlb-all-star", "event": ["2027-07-12", "2027-07-13"], "confirmed": false, "note": "Depends on the lockout ending", "lead": [["2027-07-12", "2027-07-13"]], "shown": ["2027-07-09", "2027-07-14"], "dates_from": "https://www.mlb.com/news/mlb-2027-schedule-released"},
+  {"id": "the-open-2027", "type": "the-open", "event": ["2027-07-15", "2027-07-18"], "confirmed": true, "lead": [["2027-07-14", "2027-07-19"]], "shown": ["2027-07-13", "2027-07-19"], "dates_from": "https://en.wikipedia.org/wiki/2027_PGA_Tour"},
+  {"id": "womens-open-2027", "type": "womens-golf-major", "title": "The AIG Women's Open", "event": ["2027-07-29", "2027-08-01"], "confirmed": true, "lead": [["2027-07-27", "2027-08-02"]], "shown": ["2027-07-27", "2027-08-02"], "dates_from": "https://en.wikipedia.org/wiki/2027_LPGA_Tour"},
+  {"id": "fantasy-draft-2027", "type": "fantasy-draft", "event": ["2027-08-03", "2027-09-06"], "confirmed": false, "note": "Most leagues draft in these weeks", "lead": [["2027-08-03", "2027-08-27"]], "shown": ["2027-08-03", "2027-09-06"]},
+  {"id": "us-open-tennis-2027", "type": "us-open-tennis", "event": ["2027-08-30", "2027-09-12"], "confirmed": false, "note": "Sources differ on an August 29 or 30 start", "lead": [["2027-08-28", "2027-09-06"], ["2027-09-11", "2027-09-13"]], "shown": ["2027-08-28", "2027-09-13"], "dates_from": "https://allsportdb.com/Competitions/Grand-Slam-316"},
+  {"id": "nfl-kickoff-2027", "type": "nfl-kickoff", "event": ["2027-09-08", "2027-09-13"], "confirmed": false, "lead": [["2027-09-07", "2027-09-10"]], "shown": ["2027-09-07", "2027-09-13"], "dates_from": "https://en.wikipedia.org/wiki/2027_NFL_season"},
+  {"id": "ryder-cup-2027", "type": "ryder-cup", "event": ["2027-09-17", "2027-09-19"], "confirmed": true, "lead": [["2027-09-14", "2027-09-20"]], "shown": ["2027-09-14", "2027-09-20"], "dates_from": "https://en.wikipedia.org/wiki/2027_Ryder_Cup"},
+  {"id": "wnba-playoffs-2027", "type": "wnba-playoffs", "event": ["2027-09-19", "2027-10-17"], "confirmed": false, "lead": [["2027-09-21", "2027-09-27"]], "shown": ["2027-09-19", "2027-10-17"]},
+  {"id": "mlb-postseason-2027", "type": "mlb-postseason", "event": ["2027-09-28", "2027-10-21"], "confirmed": false, "note": "Depends on the lockout ending", "lead": [["2027-09-28", "2027-10-11"]], "shown": ["2027-09-28", "2027-10-21"], "award_year": 2027, "dates_from": "https://en.wikipedia.org/wiki/2027_Major_League_Baseball_season"},
+  {"id": "nhl-opens-2027", "type": "nhl-opens", "event": ["2027-10-05", "2027-10-18"], "confirmed": false, "lead": [["2027-10-12", "2027-10-17"]], "shown": ["2027-10-01", "2027-10-18"]},
+  {"id": "nba-opens-2027", "type": "nba-opens", "event": ["2027-10-19", "2027-10-19"], "confirmed": false, "lead": [["2027-10-18", "2027-10-21"]], "shown": ["2027-10-15", "2027-10-28"]},
+  {"id": "racing-finish-2027", "type": "racing-finish", "event": ["2027-10-24", "2027-12-12"], "confirmed": true, "note": "F1 races in Austin October 24 and Las Vegas November 20", "lead": [["2027-11-02", "2027-11-08"]], "shown": ["2027-10-20", "2027-12-13"], "dates_from": "https://en.wikipedia.org/wiki/2027_Formula_One_World_Championship"},
+  {"id": "world-series-2027", "type": "world-series", "event": ["2027-10-22", "2027-10-30"], "confirmed": false, "note": "Depends on the lockout ending", "lead": [["2027-10-22", "2027-11-01"]], "shown": ["2027-10-22", "2027-11-01"], "award_year": 2027, "dates_from": "https://en.wikipedia.org/wiki/2027_Major_League_Baseball_season"},
+  {"id": "soccer-finals-2027", "type": "soccer-opens", "title": "The NWSL playoffs", "event": ["2027-11-05", "2027-11-20"], "confirmed": false, "note": "Sources differ on the final's date", "lead": [["2027-11-16", "2027-11-21"]], "shown": ["2027-11-05", "2027-11-21"], "dates_from": "https://newsletter.justwomenssports.com/p/nwsl-drops-2027-calendar-footprint"},
+  {"id": "college-tip-off-2027", "type": "college-tip-off", "event": ["2027-11-08", "2027-11-15"], "confirmed": false, "lead": [["2027-11-09", "2027-11-15"]], "shown": ["2027-11-09", "2027-11-15"]},
+  {"id": "giving-tuesday-2027", "type": "giving-tuesday", "event": ["2027-11-30", "2027-11-30"], "confirmed": true, "note": "Always the Tuesday after Thanksgiving", "lead": [["2027-11-22", "2027-12-01"]], "shown": ["2027-11-22", "2027-12-01"]},
+  {"id": "my-cause-2027", "type": "my-cause", "event": ["2027-12-02", "2027-12-13"], "confirmed": false, "lead": [["2027-12-02", "2027-12-13"]], "shown": ["2027-12-02", "2027-12-13"], "award_year": 2027},
+  {"id": "fantasy-2027", "type": "fantasy", "event": ["2027-12-14", "2028-01-03"], "confirmed": true, "note": "Weeks 15 to 17", "lead": [["2027-12-14", "2028-01-03"]], "shown": ["2027-12-14", "2028-01-03"], "dates_from": "https://en.wikipedia.org/wiki/2027_NFL_season"},
+  {"id": "nfl-playoffs-2028", "type": "nfl-playoffs", "event": ["2028-01-15", "2028-01-30"], "confirmed": false, "lead": [["2028-01-04", "2028-01-23"]], "shown": ["2028-01-04", "2028-01-30"], "award_year": 2027, "dates_from": "https://en.wikipedia.org/wiki/2027_NFL_season"},
+  {"id": "australian-open-2028", "type": "australian-open", "event": ["2028-01-17", "2028-01-30"], "confirmed": false, "lead": [["2028-01-24", "2028-01-30"]], "shown": ["2028-01-14", "2028-01-30"]},
+  {"id": "super-bowl-2028", "type": "super-bowl", "event": ["2028-02-13", "2028-02-13"], "confirmed": true, "lead": [["2028-01-31", "2028-02-14"]], "shown": ["2028-01-31", "2028-02-14"], "award_year": 2027, "dates_from": "https://en.wikipedia.org/wiki/Super_Bowl_LXII"},
+  {"id": "world-cup-of-hockey-2028", "type": "world-cup-of-hockey", "event": ["2028-02-01", "2028-02-29"], "confirmed": false, "note": "February is confirmed, exact dates are not", "lead": [["2028-02-22", "2028-02-29"]], "shown": ["2028-02-01", "2028-02-29"], "dates_from": "https://www.nhl.com/news/world-cup-of-hockey-2028-to-be-played-in-calgary-edmonton-prague"},
+  {"id": "nba-all-star-2028", "type": "nba-all-star", "event": ["2028-02-18", "2028-02-20"], "confirmed": false, "lead": [["2028-02-15", "2028-02-18"]], "shown": ["2028-02-11", "2028-02-21"]},
+  {"id": "daytona-2028", "type": "daytona", "event": ["2028-02-20", "2028-02-20"], "confirmed": false, "lead": [["2028-02-19", "2028-02-21"]], "shown": ["2028-02-12", "2028-02-22"]},
+  {"id": "soccer-opens-2028", "type": "soccer-opens", "event": ["2028-03-01", "2028-03-15"], "confirmed": false, "lead": [["2028-03-01", "2028-03-07"]], "shown": ["2028-03-01", "2028-03-15"]},
+  {"id": "march-madness-2028", "type": "march-madness", "event": ["2028-03-12", "2028-04-03"], "confirmed": true, "note": "Men's Final Four April 1 and 3 confirmed. Selection Sunday and the women's dates are expected.", "lead": [["2028-03-08", "2028-04-04"]], "shown": ["2028-03-08", "2028-04-04"], "dates_from": "https://www.ncaa.org/championships/future-division-i-mens-basketball-championship-sites"},
+  {"id": "mlb-opens-2028", "type": "mlb-opens", "event": ["2028-03-30", "2028-03-30"], "confirmed": false, "lead": [["2028-04-11", "2028-04-14"]], "shown": ["2028-03-28", "2028-04-14"]},
+  {"id": "masters-2028", "type": "masters", "event": ["2028-04-06", "2028-04-09"], "confirmed": false, "lead": [["2028-04-05", "2028-04-10"]], "shown": ["2028-04-03", "2028-04-10"]},
+  {"id": "stanley-cup-2028", "type": "stanley-cup", "event": ["2028-04-12", "2028-06-18"], "confirmed": false, "lead": [["2028-05-10", "2028-05-15"]], "shown": ["2028-04-12", "2028-06-18"]},
+  {"id": "nba-playoffs-2028", "type": "nba-playoffs", "event": ["2028-04-15", "2028-05-31"], "confirmed": false, "lead": [["2028-04-15", "2028-05-02"]], "shown": ["2028-04-15", "2028-05-31"]},
+  {"id": "chevron-2028", "type": "womens-golf-major", "title": "The Chevron Championship", "event": ["2028-04-20", "2028-04-23"], "confirmed": false, "lead": [], "shown": ["2028-04-18", "2028-04-24"]},
+  {"id": "wnba-opens-2028", "type": "wnba-opens", "event": ["2028-05-05", "2028-05-05"], "confirmed": false, "lead": [["2028-05-03", "2028-05-09"]], "shown": ["2028-05-03", "2028-05-09"]},
+  {"id": "pga-championship-2028", "type": "pga-championship", "event": ["2028-05-18", "2028-05-21"], "confirmed": true, "lead": [["2028-05-16", "2028-05-22"]], "shown": ["2028-05-16", "2028-05-22"], "dates_from": "https://www.golfcompendium.com/2024/05/2028-pga-championship.html"},
+  {"id": "indy-500-2028", "type": "indy-500", "event": ["2028-05-28", "2028-05-28"], "confirmed": false, "note": "Always the Sunday before Memorial Day", "lead": [["2028-05-23", "2028-05-29"]], "shown": ["2028-05-23", "2028-05-29"]},
+  {"id": "french-open-2028", "type": "french-open", "event": ["2028-05-28", "2028-06-11"], "confirmed": false, "lead": [["2028-05-30", "2028-06-06"]], "shown": ["2028-05-26", "2028-06-12"]},
+  {"id": "us-womens-open-2028", "type": "womens-golf-major", "title": "The U.S. Women's Open", "event": ["2028-06-01", "2028-06-04"], "confirmed": false, "lead": [], "shown": ["2028-05-30", "2028-06-05"]},
+  {"id": "nba-finals-2028", "type": "nba-finals", "event": ["2028-06-01", "2028-06-18"], "confirmed": false, "lead": [["2028-06-07", "2028-06-12"]], "shown": ["2028-06-01", "2028-06-18"]},
+  {"id": "road-to-la-2028", "type": "road-to-la", "event": ["2028-06-10", "2028-07-09"], "confirmed": false, "note": "US team trials", "lead": [["2028-06-20", "2028-07-02"]], "shown": ["2028-06-10", "2028-07-11"]},
+  {"id": "us-open-golf-2028", "type": "us-open-golf", "event": ["2028-06-15", "2028-06-18"], "confirmed": true, "lead": [["2028-06-13", "2028-06-19"]], "shown": ["2028-06-13", "2028-06-19"], "dates_from": "https://www.golfcompendium.com/2024/06/2028-us-open.html"},
+  {"id": "wimbledon-2028", "type": "wimbledon", "event": ["2028-07-03", "2028-07-16"], "confirmed": false, "lead": [["2028-07-03", "2028-07-11"]], "shown": ["2028-07-01", "2028-07-17"], "dates_from": "https://www.puntodebreak.com/en/2026/07/25/angeles-2028-puts-tennis-against-the-ropes-wimbledon-the-games-and-an-impossible-calendar"},
+  {"id": "olympics-2028", "type": "olympics", "event": ["2028-07-14", "2028-07-30"], "confirmed": true, "lead": [["2028-07-12", "2028-07-31"]], "shown": ["2028-07-12", "2028-07-31"], "dates_from": "https://olympics.com/ioc/news/la28-countdown-begins-as-olympic-games-dates-confirmed-for-14-to-30-july"},
+  {"id": "the-open-2028", "type": "the-open", "event": ["2028-08-03", "2028-08-06"], "confirmed": true, "note": "Moved to August because of the Olympics", "lead": [["2028-08-01", "2028-08-07"]], "shown": ["2028-08-01", "2028-08-07"], "dates_from": "https://www.si.com/golf/major-championships-rescheduled-2028-summer-olympics"},
+  {"id": "fantasy-draft-2028", "type": "fantasy-draft", "event": ["2028-08-01", "2028-09-04"], "confirmed": false, "note": "Most leagues draft in these weeks", "lead": [["2028-08-08", "2028-08-13"]], "shown": ["2028-08-01", "2028-09-04"]},
+  {"id": "paralympics-2028", "type": "paralympics", "event": ["2028-08-15", "2028-08-27"], "confirmed": true, "lead": [["2028-08-14", "2028-08-28"]], "shown": ["2028-08-14", "2028-08-28"], "dates_from": "https://olympics.com/en/news/la-2028-olympic-paralympic-games-dates-confirmed"},
+  {"id": "womens-open-2028", "type": "womens-golf-major", "title": "The AIG Women's Open", "event": ["2028-08-17", "2028-08-20"], "confirmed": true, "lead": [], "shown": ["2028-08-15", "2028-08-21"], "dates_from": "https://www.si.com/golf/major-championships-rescheduled-2028-summer-olympics"},
+  {"id": "us-open-tennis-2028", "type": "us-open-tennis", "event": ["2028-08-28", "2028-09-10"], "confirmed": false, "lead": [["2028-08-29", "2028-09-04"]], "shown": ["2028-08-26", "2028-09-11"]},
+  {"id": "nfl-kickoff-2028", "type": "nfl-kickoff", "event": ["2028-09-07", "2028-09-11"], "confirmed": false, "lead": [["2028-09-05", "2028-09-07"]], "shown": ["2028-09-05", "2028-09-11"]},
+  {"id": "solheim-cup-2028", "type": "solheim-cup", "event": ["2028-09-08", "2028-09-10"], "confirmed": true, "lead": [["2028-09-08", "2028-09-11"]], "shown": ["2028-09-06", "2028-09-11"], "dates_from": "https://www.yardbarker.com/golf/articles/solheim_cup_dates_set_for_2028_at_valhalla/s1_17063_42829938"},
+  {"id": "wnba-playoffs-2028", "type": "wnba-playoffs", "event": ["2028-09-17", "2028-10-15"], "confirmed": false, "lead": [["2028-09-12", "2028-09-25"]], "shown": ["2028-09-12", "2028-10-15"]},
+  {"id": "mlb-postseason-2028", "type": "mlb-postseason", "event": ["2028-10-03", "2028-10-24"], "confirmed": false, "lead": [["2028-09-26", "2028-10-09"]], "shown": ["2028-09-26", "2028-10-24"], "award_year": 2028},
+  {"id": "nhl-opens-2028", "type": "nhl-opens", "event": ["2028-10-03", "2028-10-16"], "confirmed": false, "lead": [["2028-10-10", "2028-10-15"]], "shown": ["2028-10-01", "2028-10-16"]},
+  {"id": "nba-opens-2028", "type": "nba-opens", "event": ["2028-10-17", "2028-10-17"], "confirmed": false, "lead": [["2028-10-16", "2028-10-23"]], "shown": ["2028-10-14", "2028-10-28"]},
+  {"id": "racing-finish-2028", "type": "racing-finish", "event": ["2028-10-22", "2028-12-10"], "confirmed": false, "lead": [["2028-11-06", "2028-11-09"]], "shown": ["2028-10-18", "2028-12-11"]},
+  {"id": "world-series-2028", "type": "world-series", "event": ["2028-10-27", "2028-11-04"], "confirmed": false, "lead": [["2028-10-24", "2028-11-05"]], "shown": ["2028-10-24", "2028-11-05"], "award_year": 2028},
+  {"id": "soccer-finals-2028", "type": "soccer-opens", "title": "The NWSL playoffs", "event": ["2028-11-03", "2028-11-18"], "confirmed": false, "lead": [["2028-11-16", "2028-11-20"]], "shown": ["2028-11-03", "2028-11-20"]},
+  {"id": "college-tip-off-2028", "type": "college-tip-off", "event": ["2028-11-06", "2028-11-15"], "confirmed": false, "lead": [["2028-11-10", "2028-11-15"]], "shown": ["2028-11-06", "2028-11-15"]},
+  {"id": "giving-tuesday-2028", "type": "giving-tuesday", "event": ["2028-11-28", "2028-11-28"], "confirmed": true, "note": "Always the Tuesday after Thanksgiving", "lead": [["2028-11-21", "2028-11-29"]], "shown": ["2028-11-21", "2028-11-29"]},
+  {"id": "my-cause-2028", "type": "my-cause", "event": ["2028-11-30", "2028-12-11"], "confirmed": false, "lead": [["2028-11-30", "2028-12-11"]], "shown": ["2028-11-30", "2028-12-11"], "award_year": 2028},
+  {"id": "fantasy-2028", "type": "fantasy", "event": ["2028-12-12", "2028-12-31"], "confirmed": false, "note": "Weeks 15 to 17, ending in early January 2029", "lead": [["2028-12-12", "2028-12-31"]], "shown": ["2028-12-12", "2028-12-31"]}
+ ]
+}

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { DONATIONS_TRIAL } from "@/lib/donations";
 import { checkMessage, isMessageKind } from "@/lib/messages";
 
-// Saves a contact or claim form to the database, where only the reviewer can read it.
+// Saves a contact, claim or donation form to the database, where only the reviewer can read it.
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
   try {
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
 
   const { fields, errors } = checkMessage(body.kind, body);
   if (Object.keys(errors).length) return NextResponse.json({ errors }, { status: 422 });
+  if (body.kind === "donation" && DONATIONS_TRIAL) return NextResponse.json({ ok: true });
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;

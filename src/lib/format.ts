@@ -44,6 +44,17 @@ export function formatMoney(n: number | null | undefined): string {
   return `$${n.toLocaleString()}`;
 }
 
+// "2026-12-24" becomes "December 24, 2026", without shifting a day in western time zones
+export function formatDay(day: string): string {
+  return new Date(day).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
+}
+
+// The exact amount of a gift: "$25" or "$1,250.50"
+export function formatGift(amount: string): string {
+  const n = Number(amount);
+  return n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: n % 1 ? 2 : 0 });
+}
+
 const LEVELS = { winner: "Winner", nominee: "Nominee", participant: "Participant" };
 
 export function levelLabel(level: keyof typeof LEVELS): string {
