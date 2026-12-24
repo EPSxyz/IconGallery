@@ -1,8 +1,14 @@
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 
+const MAIN_LINKS = [
+  { label: "Athletes", href: "/" },
+  { label: "Charities", href: "/charities" },
+  { label: "Awards", href: "/awards" },
+];
+
 const QUICK_LINKS = [
-  { label: "Directory", href: "/" },
+  ...MAIN_LINKS,
   { label: "About Us", href: "/about" },
   { label: "Claim a Profile", href: "/claim" },
 ];
@@ -15,14 +21,21 @@ const LEGAL_LINKS = [
 export function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-[#fdfbf7] border-b border-[#d4c9b0]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="text-2xl font-bold text-[#2c2c2c] tracking-tight"
+          className="text-xl sm:text-2xl whitespace-nowrap font-bold text-[#2c2c2c] tracking-tight"
           style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
         >
           Fan Funds
         </Link>
+        <nav aria-label="Main" className="flex gap-4 sm:gap-8">
+          {MAIN_LINKS.map(({ label, href }) => (
+            <Link key={href} href={href} className="py-3 text-xs sm:text-sm text-[#6b6252] hover:text-[#2c2c2c] font-sans transition-colors">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </header>
   );

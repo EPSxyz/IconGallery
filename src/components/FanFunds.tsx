@@ -1,57 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { CheckCircle2, X, Heart, FileText, UserCheck, Search, RotateCw } from "lucide-react";
-import { charityNavigatorUrl } from "@/lib/charityNavigator";
-import { isPublicCharity, type Charity, type Icon, type Source, type SponsorFigures } from "@/lib/icons";
+import { useRouter } from "next/navigation";
+import { motion, MotionConfig, useReducedMotion } from "framer-motion";
+import { CheckCircle2, Heart, RotateCw } from "lucide-react";
+import SearchBox from "@/components/SearchBox";
+import { headlineMetric, iconLabel, isOldFiling, plain, relationshipLabel, safeUrl } from "@/lib/format";
+import { useHashFilters } from "@/lib/useHashFilters";
+import type { Icon } from "@/lib/icons";
 
 const PAGE_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// The one figure that best shows an organization's size: revenue for public charities,
-// net assets for private foundations. Every figure is stored; only the choice lives here.
-type Figures = Pick<Charity, "entity_type" | "annual_revenue" | "net_assets">;
-function headlineMetric(c: Figures): { label: string; value: string } | null {
-  const [label, raw] = isPublicCharity(c)
-    ? ["Annual Revenue", c.annual_revenue]
-    : c.entity_type === "990-PF"
-      ? ["Net Assets", c.net_assets]
-      : ["", null];
-  return raw === null || raw === undefined ? null : { label: label as string, value: formatMoney(raw) };
-}
-
-// Filings run a year or two behind, so only flag ones well past that.
-function isOldFiling(year: number): boolean {
-  return new Date().getFullYear() - year > 3;
-}
-
-function relationshipLabel(c: Charity): string {
-  return c.relationship_type === "Fiscally sponsored program" ? "Sponsored program" : c.relationship_type || "Supporter";
-}
-
-function iconLabel(icon: Icon): string {
-  return icon.subcategory || icon.category || "Icon";
-}
-
-function safeUrl(u: string | null | undefined): string | null {
-  return u && /^https?:\/\//i.test(u) ? u : null;
-}
-
-function filingLabel(c: Pick<Charity, "entity_type">): string {
-  return `View ${c.entity_type ?? "990"} Filing`;
-}
-
-function formatMoney(n: number | null | undefined): string {
-  if (n === null || n === undefined) return "Not reported";
-  if (n < 0) return `-${formatMoney(-n)}`;
-  if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(1)}B`;
-  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
-  return `$${n.toLocaleString()}`;
-}
 
 // How the icon is connected to the charity
 function RelationshipBadge({ label }: { label: string }) {
@@ -63,13 +22,6 @@ function RelationshipBadge({ label }: { label: string }) {
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-
-// Shown only when a person or their team has claimed the profile (icons.claimed)
-function ClaimedBadge() {
-  return (
-    <CheckCircle2 className="w-5 h-5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
-  );
-}
 
 // Card Front
 function CardFront({ icon, hidden, onFlip }: { icon: Icon; hidden: boolean; onFlip: (e: MouseEvent) => void }) {
@@ -137,12 +89,10 @@ function CardBack({
   icon,
   hidden,
   onFlip,
-  onDetails,
 }: {
   icon: Icon;
   hidden: boolean;
   onFlip: (e: MouseEvent) => void;
-  onDetails: (e: MouseEvent) => void;
 }) {
   const single = icon.charities.length === 1;
   return (
@@ -207,7 +157,7 @@ function CardBack({
           })}
         </div>
 
-        {/* footer band — turning the card back and opening the details are separate buttons */}
+        {/* footer band — turning the card back and opening the profile are separate controls */}
         <div className="bg-[#3a2e1e] flex items-stretch text-[#c9b98a] text-[10px] leading-none tracking-widest uppercase font-sans">
           <button
             type="button"
@@ -217,15 +167,16 @@ function CardBack({
           >
             <RotateCw className="w-3 h-3" />
           </button>
-          <button
-            type="button"
+          <Link
+            href={`/profiles/${icon.slug}`}
+            prefetch={false}
             data-card-details
-            onClick={onDetails}
+            onClick={(e) => e.stopPropagation()}
             aria-label={`View details for ${icon.name}`}
-            className="card-button flex-1 uppercase tracking-widest py-2 pointer-coarse:py-3 hover:text-white transition-colors cursor-pointer"
+            className="card-button flex-1 text-center py-2 pointer-coarse:py-3 hover:text-white transition-colors"
           >
             Details
-          </button>
+          </Link>
         </div>
       </div>
     </div>
@@ -233,12 +184,14 @@ function CardBack({
 }
 
 // Icon Card (flip wrapper)
-// Mouse: hovering flips the card and a click opens the details.
-// Touch: a tap only flips the card; the details open from the button on the back.
-// Keyboard: the buttons on each face do the same two jobs.
+// Mouse: hovering flips the card and a click opens the profile page.
+// Touch: a tap only flips the card; the profile opens from the link on the back.
+// Keyboard: the controls on each face do the same two jobs.
 const FLIP_SECONDS = 0.55;
 
-function IconCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
+function IconCard({ icon }: { icon: Icon }) {
+  const router = useRouter();
+  const href = `/profiles/${icon.slug}`;
   const [flipped, setFlipped] = useState(false);
   const reduceMotion = useReducedMotion();
   const wrapper = useRef<HTMLDivElement>(null);
@@ -267,16 +220,16 @@ function IconCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
     }
   }
 
-  function openDetails(e: MouseEvent) {
-    e.stopPropagation();
-    onClick();
+  function openProfile(e: MouseEvent) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(href, "_blank");
+    else router.push(href);
   }
 
   return (
     <div
       ref={wrapper}
       className="card-wrapper cursor-pointer aspect-[2/3] sm:aspect-[3/4]"
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") setFlipped(true); }}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") { setFlipped(true); router.prefetch(href); } }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setFlipped(false); }}
       onPointerDownCapture={(e) => { lastPointer.current = e.pointerType; }}
       onClickCapture={(e) => {
@@ -286,7 +239,7 @@ function IconCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
           e.stopPropagation();
         }
       }}
-      onClick={(e) => (lastPointer.current === "mouse" ? openDetails(e) : flip(e))}
+      onClick={(e) => (lastPointer.current === "mouse" ? openProfile(e) : flip(e))}
     >
       <motion.div
         className="card-inner"
@@ -295,267 +248,9 @@ function IconCard({ icon, onClick }: { icon: Icon; onClick: () => void }) {
         transition={{ duration: reduceMotion ? 0 : FLIP_SECONDS, ease: PAGE_EASE }}
       >
         <CardFront icon={icon} hidden={flipped} onFlip={flip} />
-        <CardBack icon={icon} hidden={!flipped} onFlip={flip} onDetails={openDetails} />
+        <CardBack icon={icon} hidden={!flipped} onFlip={flip} />
       </motion.div>
     </div>
-  );
-}
-
-// Financial rows for the detail view
-function FigureRows({ c }: { c: SponsorFigures }) {
-  const metric = headlineMetric(c);
-  if (!metric) {
-    return (
-      <div className="px-4 py-2.5 border-b border-[#d4c9b0]">
-        <p className="text-[11px] text-[#6b6252] font-sans">US tax filing figures aren&apos;t available for this organization.</p>
-      </div>
-    );
-  }
-  const rows: [string, string][] = isPublicCharity(c)
-    ? [
-        ["Total Expenses", formatMoney(c.total_expenses)],
-        ["Net Assets", formatMoney(c.net_assets)],
-      ]
-    : [];
-  return (
-    <>
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
-        <span className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans">
-          {metric.label}{c.financials_year ? ` · ${isOldFiling(c.financials_year) ? "last filed " : ""}${c.financials_year}` : ""}
-        </span>
-        <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
-      </div>
-      {rows.map(([label, value]) => (
-        <div key={label} className="flex items-center justify-between px-4 py-2.5 border-b border-[#d4c9b0]">
-          <span className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans">{label}</span>
-          <span className="font-mono text-sm font-bold text-[#2c2c2c]">{value}</span>
-        </div>
-      ))}
-    </>
-  );
-}
-
-function SourceLinks({ sources }: { sources: Source[] }) {
-  const ok = (sources ?? []).filter((x) => safeUrl(x.url));
-  if (ok.length === 0) return null;
-  return (
-    <p className="text-[11px] text-[#6b6252] font-sans">
-      Sources:{" "}
-      {ok.map((x, i) => (
-        <span key={x.url}>
-          {i > 0 && ", "}
-          <a href={x.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#2c2c2c]">
-            {x.publisher || new URL(x.url).hostname}
-          </a>
-        </span>
-      ))}
-    </p>
-  );
-}
-
-// ─── Modal ────────────────────────────────────────────────────────────────────
-
-function Modal({
-  icon,
-  onClose,
-}: {
-  icon: Icon;
-  onClose: () => void;
-}) {
-  const panel = useRef<HTMLDivElement>(null);
-
-  // Behave as a dialog: hold focus inside, close on Escape, keep the page behind still,
-  // and hand focus back afterwards.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    panel.current?.focus();
-
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return onClose();
-      if (e.key !== "Tab" || !panel.current) return;
-      const stops = panel.current.querySelectorAll<HTMLElement>("a[href], button");
-      const first = stops[0];
-      const last = stops[stops.length - 1];
-      const at = document.activeElement;
-      if (e.shiftKey ? at === first || at === panel.current : at === last) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      }
-    };
-    document.addEventListener("keydown", handler);
-    return () => {
-      document.removeEventListener("keydown", handler);
-      document.body.style.overflow = overflow;
-      opener?.focus({ preventScroll: true });
-    };
-  }, [onClose]);
-
-  return (
-    <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      <motion.div className="absolute inset-0 bg-[#2c2c2c]/50 backdrop-blur-sm" onClick={onClose} />
-
-      <motion.div
-        ref={panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="profile-name"
-        tabIndex={-1}
-        className="relative z-10 flex flex-col bg-[#fdfbf7] w-full max-w-2xl max-h-[90dvh] rounded-sm shadow-2xl outline-none"
-        initial={{ scale: 0.95, opacity: 0, y: 12 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.95, opacity: 0, y: 12 }}
-        transition={{ duration: 0.3, ease: PAGE_EASE }}
-      >
-        {/* outside the scrolling area, so it stays in reach on long profiles */}
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-6 right-6 z-10 p-2 bg-[#fdfbf7] rounded-sm text-[#6b6252] hover:text-[#2c2c2c] transition-colors"
-        >
-          <X className="w-5 h-5" aria-hidden="true" />
-        </button>
-        <div className="overflow-y-auto overscroll-contain">
-        <div className="m-4 border border-[#d4c9b0]">
-          <div className="m-[3px] border border-[#d4c9b0]">
-
-            {/* header */}
-            <div className="border-b border-[#d4c9b0] px-10 py-6 text-center">
-              <span className="text-[11px] tracking-widest uppercase text-[#6b6252] font-sans border border-[#d4c9b0] px-2 py-0.5 rounded-sm">
-                {iconLabel(icon)}
-              </span>
-              <div className="mt-3 flex items-center justify-center gap-2">
-                <h2
-                  id="profile-name"
-                  className="text-3xl font-bold text-[#2c2c2c]"
-                  style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-                >
-                  {icon.name}
-                </h2>
-                {icon.claimed && <ClaimedBadge />}
-              </div>
-            </div>
-
-            {/* one section per charity, sorted top-priority first */}
-            <div className="divide-y divide-[#d4c9b0]">
-              {icon.charities.map((c) => {
-                const donate = safeUrl(c.donation_url);
-                const filing = safeUrl(c.propublica_url);
-                const ratingPage = charityNavigatorUrl(c.ein);
-                return (
-                <div key={c.id} className="p-6 space-y-4">
-                  {/* charity name */}
-                  <h3
-                    className="text-xl font-semibold text-[#3a2e1e]"
-                    style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}
-                  >
-                    {c.name}
-                      <span className="ml-2 text-[11px] not-italic tracking-widest uppercase text-[#4a7c59] font-sans align-middle">
-                        {relationshipLabel(c)}
-                      </span>
-                  </h3>
-
-                  {c.description && (
-                    <p className="text-[#2c2c2c] font-sans text-sm leading-relaxed">
-                      {c.description}
-                    </p>
-                  )}
-
-                  <div className="border border-[#d4c9b0] rounded-sm">
-                    {c.fiscal_sponsor && (
-                      <div className="px-4 py-3 border-b border-[#d4c9b0]">
-                        <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">
-                          Program of <strong>{c.fiscal_sponsor.name}</strong>, the nonprofit that receives donations on its behalf.
-                          The figures below cover the sponsor as a whole, not this program.
-                        </p>
-                      </div>
-                    )}
-                    <FigureRows c={c.fiscal_sponsor ?? c} />
-                    {c.mission_statement && (
-                      <div className="px-4 py-3">
-                        <p className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans mb-1">Mission</p>
-                        <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{c.mission_statement}</p>
-                      </div>
-                    )}
-                    {c.significance && (
-                      <div className="px-4 py-3 border-t border-[#d4c9b0]">
-                        <p className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans mb-1">How They&apos;re Involved</p>
-                        <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{c.significance}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    {filing && c.entity_type && (
-                      <a href={filing} target="_blank" rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 border border-[#d4c9b0] text-[#6b6252] hover:text-[#2c2c2c] hover:border-[#2c2c2c] text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
-                        <FileText className="w-3.5 h-3.5" />
-                        {filingLabel(c)}
-                      </a>
-                    )}
-                    {donate && (
-                      <a href={donate} target="_blank" rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 bg-[#4a7c59] hover:bg-[#3a6147] text-white text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
-                        <Heart className="w-3.5 h-3.5" />
-                        Donate
-                      </a>
-                    )}
-                  </div>
-                  {!donate && (
-                    <p className="text-xs text-[#6b6252] font-sans">We haven&apos;t found a donation page for this organization yet.</p>
-                  )}
-                  {ratingPage && (
-                    <p className="text-[11px] text-[#6b6252] font-sans">
-                      <a href={ratingPage} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#2c2c2c]">
-                        See this charity on Charity Navigator
-                      </a>
-                    </p>
-                  )}
-                  <SourceLinks sources={c.sources} />
-                </div>
-                );
-              })}
-            </div>
-
-            {icon.recognitions.length > 0 && (
-              <div className="border-t border-[#d4c9b0] p-6">
-                <p className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans mb-3">Honored for giving back</p>
-                <ul className="space-y-2">
-                  {icon.recognitions.map((a) => (
-                    <li key={a.id} className="text-sm text-[#2c2c2c] font-sans leading-snug">
-                      <span className="font-mono font-bold mr-2">{a.year}</span>
-                      {a.recognitions.name}, {a.level}
-                      {a.charities && <span className="text-[#6b6252]"> · for {a.charities.name}</span>}
-                      <SourceLinks sources={a.sources} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {!icon.claimed && (
-              <div className="px-6 pb-6 pt-2">
-                <Link
-                  href={`/claim?name=${encodeURIComponent(icon.name)}`}
-                  className="w-full flex items-center justify-center gap-2 border border-[#d4c9b0] hover:border-[#2c2c2c] text-[#6b6252] hover:text-[#2c2c2c] text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200"
-                >
-                  <UserCheck className="w-3.5 h-3.5" />
-                  Claim This Profile
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-        </div>
-      </motion.div>
-    </motion.div>
   );
 }
 
@@ -592,15 +287,9 @@ function FilterRow({
   );
 }
 
-// Lower case without accents, so "Doncic" finds "Dončić".
-function plain(text: string): string {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").toLowerCase();
-}
-
-function Directory({ icons, onCardClick }: { icons: Icon[]; onCardClick: (icon: Icon) => void }) {
-  const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [activeFilter, setActiveFilter] = useState<string | null>(null);
+function Directory({ icons }: { icons: Icon[] }) {
+  const [filters, setFilters] = useHashFilters();
+  const search = filters.q ?? "";
 
   const searchable = useMemo(
     () =>
@@ -613,46 +302,41 @@ function Directory({ icons, onCardClick }: { icons: Icon[]; onCardClick: (icon: 
     [icons]
   );
 
+  // Values in a shared address may no longer exist, so only known ones count.
+  const known = (value: string | null | undefined, options: string[]) => (value && options.includes(value) ? value : null);
   const categories = Array.from(new Set(icons.map((g) => g.category).filter(Boolean))).sort() as string[];
+  const activeCategory = known(filters.role, categories);
   const inCategory = icons.filter((g) => !activeCategory || g.category === activeCategory);
   const subcategories = Array.from(new Set(inCategory.map((g) => g.subcategory).filter(Boolean))).sort() as string[];
+  const activeFilter = known(filters.sport, subcategories);
 
   const q = plain(search.trim());
   const filtered = inCategory.filter(
     (g) => (!activeFilter || g.subcategory === activeFilter) && (!q || searchable.get(g.id)!.includes(q))
   );
 
-  function reset() {
-    setSearch("");
-    setActiveCategory(null);
-    setActiveFilter(null);
-  }
+  const reset = () => setFilters({ q: null, role: null, sport: null });
 
   return (
     <section aria-label="Directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-8 space-y-5">
-        <div className="relative max-w-md mx-auto">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6b6252]" aria-hidden="true" />
-          <input
-            type="search"
-            aria-label="Search by name, sport, charity or cause"
-            placeholder="Search a name, sport or cause"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-white border border-[#d4c9b0] rounded-sm pl-10 pr-4 py-2.5 text-base sm:text-sm text-[#2c2c2c] font-sans placeholder-[#7a7060] focus:border-[#2c2c2c] transition-colors"
-          />
-        </div>
+        <SearchBox
+          label="Search by name, sport, charity or cause"
+          placeholder="Search a name, sport or cause"
+          value={search}
+          onChange={(q) => setFilters({ q })}
+        />
 
         {categories.length > 1 && (
           <FilterRow
             label="Filter by role"
             options={categories}
             active={activeCategory}
-            onChange={(c) => { setActiveCategory(c); setActiveFilter(null); }}
+            onChange={(role) => setFilters({ role, sport: null })}
           />
         )}
         {subcategories.length > 0 && (
-          <FilterRow label="Filter by sport" options={subcategories} active={activeFilter} onChange={setActiveFilter} />
+          <FilterRow label="Filter by sport" options={subcategories} active={activeFilter} onChange={(sport) => setFilters({ sport })} />
         )}
         <p role="status" className="text-center text-xs text-[#6b6252] font-sans">
           {filtered.length === icons.length
@@ -677,7 +361,7 @@ function Directory({ icons, onCardClick }: { icons: Icon[]; onCardClick: (icon: 
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
           {filtered.map((icon) => (
-            <IconCard key={icon.id} icon={icon} onClick={() => onCardClick(icon)} />
+            <IconCard key={icon.id} icon={icon} />
           ))}
         </div>
       )}
@@ -688,9 +372,6 @@ function Directory({ icons, onCardClick }: { icons: Icon[]; onCardClick: (icon: 
 // ─── Root Component ───────────────────────────────────────────────────────────
 
 export default function FanFunds({ icons }: { icons: Icon[] }) {
-  const [selectedIcon, setSelectedIcon] = useState<Icon | null>(null);
-  const close = useCallback(() => setSelectedIcon(null), []);
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="border-b border-[#d4c9b0] py-12 text-center px-4">
@@ -708,11 +389,7 @@ export default function FanFunds({ icons }: { icons: Icon[] }) {
         </p>
       </div>
 
-      <Directory icons={icons} onCardClick={setSelectedIcon} />
-
-      <AnimatePresence>
-        {selectedIcon && <Modal icon={selectedIcon} onClose={close} />}
-      </AnimatePresence>
+      <Directory icons={icons} />
     </MotionConfig>
   );
 }

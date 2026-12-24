@@ -1,5 +1,6 @@
 // Reads the directory. Server only: importing this in a client component would ship the snapshot to visitors.
 
+import { cache } from "react";
 import snapshot from "@/data/icons-snapshot.json";
 import { buildIcons, type Icon, type RawIconRow } from "@/lib/icons";
 
@@ -30,7 +31,7 @@ async function fetchRows(): Promise<RawIconRow[]> {
 
 // Once the site is running, a failed refresh is left to throw, so Next keeps serving the last
 // good page. Only a build, or a copy with no database settings, uses the bundled snapshot.
-export async function getIcons(): Promise<Icon[]> {
+export const getIcons = cache(async (): Promise<Icon[]> => {
   try {
     return buildIcons(await fetchRows());
   } catch (err) {
@@ -39,4 +40,4 @@ export async function getIcons(): Promise<Icon[]> {
     console.warn("[icons] Using the bundled snapshot:", err);
     return buildIcons(snapshot as unknown as RawIconRow[]);
   }
-}
+});
