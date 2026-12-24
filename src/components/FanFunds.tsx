@@ -6,79 +6,57 @@ import { useRouter } from "next/navigation";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Heart, RotateCw } from "lucide-react";
 import SearchBox from "@/components/SearchBox";
+import SportArt, { SportArtDefs } from "@/components/SportArt";
 import { headlineMetric, iconLabel, isOldFiling, plain, relationshipLabel, safeUrl } from "@/lib/format";
 import { useHashFilters } from "@/lib/useHashFilters";
 import type { Icon } from "@/lib/icons";
+import { SERIF } from "@/lib/site";
+import { sportStyle } from "@/lib/sports";
 
 const PAGE_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
-// How the icon is connected to the charity
-function RelationshipBadge({ label }: { label: string }) {
-  return (
-    <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#4a7c59] flex-shrink-0">
-      {label}
-    </span>
-  );
-}
-
 // ─── Sub-components ───────────────────────────────────────────────────────────
+
+const CARD = "card-face rounded-md h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e] p-[5px]";
 
 // Card Front
 function CardFront({ icon, hidden, onFlip }: { icon: Icon; hidden: boolean; onFlip: (e: MouseEvent) => void }) {
+  const sport = iconLabel(icon);
+  const [main, ...others] = icon.charities;
   return (
-    <div inert={hidden} className="card-face card-front rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
-      <div className="m-[5px] border border-[#3a2e1e] flex-1 min-h-0 flex flex-col">
-        {/* header band */}
-        <div className="bg-[#3a2e1e] px-2 py-1.5 flex items-center justify-between">
-          {icon.claimed ? (
+    <div inert={hidden} className={`${CARD} card-front`}>
+      {/* the sport's color and drawing */}
+      <div className="relative overflow-hidden h-[38%] max-sm:h-[33%] flex-shrink-0" style={{ background: sportStyle(sport).color }}>
+        <SportArt sport={sport} className="absolute h-[142%] aspect-square -top-[16%] -right-[12%]" />
+        <span className="absolute left-0 bottom-0 flex items-center gap-1.5 bg-[#3a2e1e] text-[#e8dfc8] text-[13px] max-[374px]:text-xs leading-none font-medium font-sans px-2.5 py-[7px]">
+          {sport}
+          {icon.claimed && (
             <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
-          ) : (
-            <span className="w-3.5 h-3.5 flex-shrink-0" />
           )}
-          <span className="text-[9px] tracking-widest uppercase text-[#c9b98a] font-sans flex-1 text-center mx-1">{iconLabel(icon)}</span>
-          <span className="w-3.5 h-3.5 flex-shrink-0" />
-        </div>
-
-        {/* card body — icon name always centered, charities listed below */}
-        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col text-center px-3 max-[374px]:px-2 py-3">
-          <div className="my-auto flex flex-col items-center">
-            <h3
-              className="text-xl max-[374px]:text-base font-bold text-[#2c2c2c] leading-tight"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            >
-              {icon.name}
-            </h3>
-
-            {/* divider */}
-            <div className="w-8 border-t border-[#b8a888] my-2.5" />
-
-            {/* philanthropy names — sorted top-priority charity first */}
-            <div className="flex flex-col items-center gap-1.5">
-              {icon.charities.map((c) => (
-                <p
-                  key={c.id}
-                  className="text-[12px] max-[374px]:text-[11px] font-semibold text-[#4a3e2e] leading-tight"
-                  style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}
-                >
-                  {c.name}
-                </p>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* footer band — flips the card for touch and keyboard; the hint only shows on touch screens */}
+        </span>
+        {/* flips the card for touch and keyboard; a mouse does it by hovering */}
         <button
           type="button"
           onClick={onFlip}
           aria-label={`Flip card for ${icon.name}`}
-          className="card-button bg-[#3a2e1e] px-2 py-1.5 pointer-coarse:py-2.5 flex items-center justify-center gap-1.5 text-[#c9b98a] text-[10px] leading-none tracking-widest uppercase font-sans cursor-pointer"
+          className="card-button absolute top-0 right-0 w-11 h-11 flex items-start justify-end cursor-pointer opacity-0 focus-visible:opacity-100 pointer-coarse:opacity-100"
         >
-          <span className="hidden pointer-coarse:flex items-center gap-1.5">
-            <RotateCw className="w-3 h-3" />
-            Tap to flip
-          </span>
+          <span className="bg-[#3a2e1e] text-[#e8dfc8] p-1.5"><RotateCw className="w-3.5 h-3.5" aria-hidden="true" /></span>
         </button>
+      </div>
+
+      <div className="flex-1 min-h-0 flex flex-col px-2.5 pt-3 pb-1.5 max-[374px]:px-1.5">
+        <h3 className="text-xl max-sm:text-lg max-[374px]:text-base font-bold text-[#2c2c2c] leading-[1.12] break-words" style={SERIF}>
+          {icon.name}
+        </h3>
+        <p className="mt-1.5 text-sm max-[374px]:text-[13px] font-semibold italic text-[#4a3e2e] leading-[1.25] line-clamp-3 max-[374px]:line-clamp-2" style={SERIF}>
+          {main.name}
+        </p>
+        {/* how they are connected to that charity, and how many more they support */}
+        <p className="mt-auto pt-1.5 flex flex-wrap justify-between gap-x-2 text-[13px] max-[374px]:text-xs leading-snug font-sans">
+          <span className="font-semibold text-[#34593f]">{relationshipLabel(main)}</span>
+          {others.length > 0 && <span className="text-[#5f5646]">+{others.length} more</span>}
+        </p>
       </div>
     </div>
   );
@@ -96,88 +74,66 @@ function CardBack({
 }) {
   const single = icon.charities.length === 1;
   return (
-    <div inert={hidden} className="card-face card-back rounded-sm h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e]">
-      <div className="m-[5px] border border-[#3a2e1e] flex-1 min-h-0 flex flex-col">
-        {/* header band */}
-        <div className="bg-[#3a2e1e] px-2 py-1.5">
-          <p className="text-center text-[9px] font-bold tracking-widest uppercase text-[#c9b98a] font-sans leading-tight">
-            {icon.name}
-          </p>
-        </div>
+    <div inert={hidden} className={`${CARD} card-back`}>
+      <p className="bg-[#3a2e1e] text-[#e8dfc8] text-center text-[13px] font-semibold font-sans leading-tight px-2 py-1.5">
+        {icon.name}
+      </p>
 
-        <div className="flex-1 min-h-0 flex flex-col p-3 pointer-coarse:p-2 gap-2 overflow-y-auto">
-          {/* one stat box per charity, each with its own size indicator + donate button */}
-          {icon.charities.map((c) => {
-            const metric = headlineMetric(c);
-            return (
-              <div key={c.id} className="border border-[#3a2e1e] p-2 bg-[#d6c9a8]">
-                <div className="flex items-baseline justify-between mb-1 gap-2">
-                  <p className="text-[9px] font-semibold text-[#3a2e1e] font-sans leading-tight line-clamp-1 flex-1"
-                    style={{ fontFamily: "var(--font-playfair), Georgia, serif", fontStyle: "italic" }}>
-                    {c.name}
-                  </p>
-                  {metric && (
-                    <span className="font-mono text-[10px] font-bold text-[#2c2c2c] flex-shrink-0">{metric.value}</span>
-                  )}
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <RelationshipBadge label={relationshipLabel(c)} />
-                  {metric && (
-                    <span className="text-[8px] uppercase tracking-wider text-[#4a3e2e] font-sans">
-                      {metric.label}{c.financials_year && isOldFiling(c.financials_year) ? ` · ${c.financials_year}` : ""}
-                    </span>
-                  )}
-                </div>
-                {c.fiscal_sponsor && (
-                  <p className="text-[9px] text-[#4a3e2e] font-sans leading-snug mt-0.5">Program of {c.fiscal_sponsor.name}</p>
-                )}
-                {single && c.mission_statement && (
-                  <>
-                    <div className="border-t border-[#b8a888] my-1.5" />
-                    <p className="text-[10px] text-[#4a3e2e] font-sans leading-relaxed line-clamp-3">
-                      {c.mission_statement}
-                    </p>
-                  </>
-                )}
-                {/* donate button — only when this charity has a donation url */}
-                {safeUrl(c.donation_url) && (
-                  <a
-                    href={safeUrl(c.donation_url)!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-2 w-full flex items-center justify-center gap-1.5 bg-[#3a2e1e] hover:bg-[#4a7c59] text-[#c9b98a] text-[10px] tracking-widest uppercase font-sans py-1.5 transition-colors duration-300"
-                  >
-                    <Heart className="w-3 h-3" />
-                    Donate
-                  </a>
-                )}
-              </div>
-            );
-          })}
-        </div>
+      <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-y-auto px-2 py-2.5">
+        {/* one entry per charity, each with its own size and donate button */}
+        {icon.charities.map((c) => {
+          const metric = headlineMetric(c);
+          const donate = safeUrl(c.donation_url);
+          return (
+            <div key={c.id} className="font-sans text-xs leading-snug text-[#4a3e2e] not-first:border-t border-[#b8a888] not-first:pt-3">
+              <p className="text-sm font-bold text-[#2c2c2c] leading-tight" style={SERIF}>{c.name}</p>
+              <p className="mt-1 font-semibold text-[#34593f]">{relationshipLabel(c)}</p>
+              {c.fiscal_sponsor && <p className="mt-0.5">Program of {c.fiscal_sponsor.name}</p>}
+              {metric && (
+                <p className="mt-0.5">
+                  <strong className="text-[#2c2c2c]">{metric.value}</strong> {metric.label.toLowerCase()}
+                  {c.financials_year && isOldFiling(c.financials_year) ? `, ${c.financials_year}` : ""}
+                </p>
+              )}
+              {single && c.mission_statement && <p className="mt-1.5 line-clamp-4 max-sm:hidden">{c.mission_statement}</p>}
+              {/* donate button — only when this charity has a donation url */}
+              {donate && (
+                <a
+                  href={donate}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="mt-2 w-full flex items-center justify-center gap-1.5 rounded-sm bg-[#3f6b4c] hover:bg-[#34593f] text-white text-[13px] font-semibold py-1.5 pointer-coarse:py-2.5 transition-colors duration-300"
+                >
+                  <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+                  Donate
+                </a>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
-        {/* footer band — turning the card back and opening the profile are separate controls */}
-        <div className="bg-[#3a2e1e] flex items-stretch text-[#c9b98a] text-[10px] leading-none tracking-widest uppercase font-sans">
-          <button
-            type="button"
-            onClick={onFlip}
-            aria-label={`Flip card back for ${icon.name}`}
-            className="card-button px-3 py-2 pointer-coarse:py-3 border-r border-[#c9b98a]/30 hover:text-white transition-colors cursor-pointer"
-          >
-            <RotateCw className="w-3 h-3" />
-          </button>
-          <Link
-            href={`/profiles/${icon.slug}`}
-            prefetch={false}
-            data-card-details
-            onClick={(e) => e.stopPropagation()}
-            aria-label={`View details for ${icon.name}`}
-            className="card-button flex-1 text-center py-2 pointer-coarse:py-3 hover:text-white transition-colors"
-          >
-            Details
-          </Link>
-        </div>
+      {/* footer band — turning the card back and opening the profile are separate controls */}
+      <div className="bg-[#3a2e1e] flex items-stretch text-[#e8dfc8] text-[13px] font-medium leading-none font-sans">
+        <button
+          type="button"
+          onClick={onFlip}
+          aria-label={`Flip card back for ${icon.name}`}
+          className="card-button px-3 py-2 pointer-coarse:py-3 border-r border-[#e8dfc8]/30 hover:text-white transition-colors cursor-pointer"
+        >
+          <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+        <Link
+          href={`/profiles/${icon.slug}`}
+          prefetch={false}
+          data-card-details
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`View details for ${icon.name}`}
+          className="card-button flex-1 text-center py-2 pointer-coarse:py-3 hover:text-white transition-colors"
+        >
+          Details
+        </Link>
       </div>
     </div>
   );
@@ -228,7 +184,7 @@ function IconCard({ icon }: { icon: Icon }) {
   return (
     <div
       ref={wrapper}
-      className="card-wrapper cursor-pointer aspect-[2/3] sm:aspect-[3/4]"
+      className="card-wrapper cursor-pointer aspect-[2/3] max-[374px]:aspect-[4/7] sm:aspect-[3/4]"
       onPointerEnter={(e) => { if (e.pointerType === "mouse") { setFlipped(true); router.prefetch(href); } }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setFlipped(false); }}
       onPointerDownCapture={(e) => { lastPointer.current = e.pointerType; }}
@@ -315,10 +271,13 @@ function Directory({ icons }: { icons: Icon[] }) {
     (g) => (!activeFilter || g.subcategory === activeFilter) && (!q || searchable.get(g.id)!.includes(q))
   );
 
+  const sports = Array.from(new Set(icons.map(iconLabel)));
+
   const reset = () => setFilters({ q: null, role: null, sport: null });
 
   return (
     <section aria-label="Directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <SportArtDefs sports={sports} />
       <div className="mb-8 space-y-5">
         <SearchBox
           label="Search by name, sport, charity or cause"
