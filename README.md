@@ -18,7 +18,9 @@ Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` to use the live data. Without them th
 | Path | What |
 |---|---|
 | `src/app/(site)/` | public pages, sharing one header and footer |
-| `src/components/FanFunds.tsx` | the directory: search, cards and the profile dialog |
+| `src/components/FanFunds.tsx` | the home page directory: search, filters and cards |
+| `src/app/(site)/profiles/`, `charities/` | a page for each person and each charity; `src/lib/icons.ts` works out their addresses from their names |
+| `src/lib/shareImage.tsx` | the preview picture for shared links |
 | `src/lib/directory.ts` | reads the directory from Supabase, at most every five minutes |
 | `src/data/icons-snapshot.json` | copy used when the database can't be reached during a build |
 | `src/app/api/messages/` | receives the contact and claim forms |

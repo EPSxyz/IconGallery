@@ -5,7 +5,8 @@ import { FormField, Honeypot } from "@/components/FormField";
 import PrivacyNote from "@/components/PrivacyNote";
 import { checkMessage, sendMessage, SEND_FAILED } from "@/lib/messages";
 
-export default function ContactForm() {
+// `about` names the page a message was sent from, and is added to the top of the message.
+export default function ContactForm({ about }: { about?: string }) {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [company, setCompany] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -18,7 +19,10 @@ export default function ContactForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const { fields, errors: found } = checkMessage("contact", form);
+    const { fields, errors: found } = checkMessage("contact", {
+      ...form,
+      message: about && form.message.trim() ? `About: ${about}\n\n${form.message}` : form.message,
+    });
     setErrors(found);
     if (Object.keys(found).length) return;
     setState("sending");

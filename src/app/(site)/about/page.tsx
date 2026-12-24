@@ -33,6 +33,7 @@ export default function AboutPage() {
           is involved. Where a US charity&apos;s tax filings are available, we include key figures and a link to the
           filing. Where we have found a donation page, we link to that as well. Your gift goes straight to the charity:
           Fan Funds never handles donations or takes a share of them.
+          Every person and every charity has a page of its own that you can share.
         </p>
 
         <Heading>Where our information comes from</Heading>

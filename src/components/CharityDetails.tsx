@@ -1,0 +1,105 @@
+import { FileText, Heart } from "lucide-react";
+import { charityNavigatorUrl } from "@/lib/charityNavigator";
+import { filingLabel, formatMoney, headlineMetric, isOldFiling, safeUrl } from "@/lib/format";
+import { isPublicCharity, type CharityEntry, type SponsorFigures } from "@/lib/icons";
+
+type CharityInfo = CharityEntry["charity"];
+
+// Financial rows from the latest tax filing
+function FigureRows({ c }: { c: SponsorFigures }) {
+  const metric = headlineMetric(c);
+  if (!metric) {
+    return (
+      <div className="px-4 py-2.5 border-b border-[#d4c9b0]">
+        <p className="text-[11px] text-[#6b6252] font-sans">US tax filing figures aren&apos;t available for this organization.</p>
+      </div>
+    );
+  }
+  const rows: [string, string][] = isPublicCharity(c)
+    ? [
+        ["Total Expenses", formatMoney(c.total_expenses)],
+        ["Net Assets", formatMoney(c.net_assets)],
+      ]
+    : [];
+  return (
+    <>
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
+        <span className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans">
+          {metric.label}{c.financials_year ? ` · ${isOldFiling(c.financials_year) ? "last filed " : ""}${c.financials_year}` : ""}
+        </span>
+        <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
+      </div>
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex items-center justify-between px-4 py-2.5 border-b border-[#d4c9b0]">
+          <span className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans">{label}</span>
+          <span className="font-mono text-sm font-bold text-[#2c2c2c]">{value}</span>
+        </div>
+      ))}
+    </>
+  );
+}
+
+// Size and mission, plus who runs the money for a sponsored program
+export function CharityFacts({ c, children }: { c: CharityInfo; children?: React.ReactNode }) {
+  return (
+    <div className="border border-[#d4c9b0] rounded-sm [&>*:last-child]:border-b-0">
+      {c.fiscal_sponsor && (
+        <div className="px-4 py-3 border-b border-[#d4c9b0]">
+          <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">
+            Program of <strong>{c.fiscal_sponsor.name}</strong>, the nonprofit that receives donations on its behalf.
+            The figures below cover the sponsor as a whole, not this program.
+          </p>
+        </div>
+      )}
+      <FigureRows c={c.fiscal_sponsor ?? c} />
+      {c.mission_statement && <Fact label="Mission">{c.mission_statement}</Fact>}
+      {children}
+    </div>
+  );
+}
+
+export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="px-4 py-3 border-b border-[#d4c9b0]">
+      <p className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans mb-1">{label}</p>
+      <p className="text-sm text-[#2c2c2c] font-sans leading-relaxed">{children}</p>
+    </div>
+  );
+}
+
+// Tax filing and donate buttons, with the Charity Navigator link kept small beneath them
+export function CharityActions({ c }: { c: CharityInfo }) {
+  const donate = safeUrl(c.donation_url);
+  const filing = safeUrl(c.propublica_url);
+  const ratingPage = charityNavigatorUrl(c.ein);
+  return (
+    <>
+      <div className="flex flex-col sm:flex-row gap-3 empty:hidden">
+        {filing && c.entity_type && (
+          <a href={filing} target="_blank" rel="noopener noreferrer"
+            className="flex-1 flex items-center justify-center gap-2 border border-[#d4c9b0] text-[#6b6252] hover:text-[#2c2c2c] hover:border-[#2c2c2c] text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            {filingLabel(c)}
+          </a>
+        )}
+        {donate && (
+          <a href={donate} target="_blank" rel="noopener noreferrer"
+            className="flex-1 flex items-center justify-center gap-2 bg-[#4a7c59] hover:bg-[#3a6147] text-white text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
+            <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+            Donate
+          </a>
+        )}
+      </div>
+      {!donate && (
+        <p className="text-xs text-[#6b6252] font-sans">We haven&apos;t found a donation page for this organization yet.</p>
+      )}
+      {ratingPage && (
+        <p className="text-[11px] text-[#6b6252] font-sans">
+          <a href={ratingPage} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#2c2c2c]">
+            See this charity on Charity Navigator
+          </a>
+        </p>
+      )}
+    </>
+  );
+}
