@@ -8,7 +8,7 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
 });
 
-const title = "Fan Funds: The Charities Your Sports Heroes Support";
+const title = "Fan Funds: The Charities Your Favorite Athletes Champion";
 const description =
   "Discover the charities that athletes, coaches and sports broadcasters care about, see how they are involved, and find out how to support them.";
 

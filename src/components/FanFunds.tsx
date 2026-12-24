@@ -686,7 +686,7 @@ export default function FanFunds({ icons }: { icons: Icon[] }) {
     <MotionConfig reducedMotion="user">
       <div className="border-b border-[#d4c9b0] py-12 text-center px-4">
         <p className="text-[11px] tracking-widest uppercase text-[#6b6252] font-sans mb-3">
-          The Charities Your Sports Heroes Support
+          The Charities Your Favorite Athletes Champion
         </p>
         <h1
           className="text-4xl sm:text-5xl font-bold text-[#2c2c2c] max-w-2xl mx-auto leading-tight"

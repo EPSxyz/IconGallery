@@ -23,6 +23,4 @@ Both schedules fire daily. The database tells each model whether it has work, wh
 
 **Who has been looked at:** the database remembers everyone on the site and everyone who has been in the queue. People researched in one-off batches are in a private file in the Claude project's files, `pipeline/reviewed.json`. Never copy it into this repo. `ff.py next` and `ff.py suggest` read it when it's there. Gemini can't see it, so Claude settles any repeat Gemini suggests without researching it again. After a one-off batch, add everyone it covered. Once `again_after` passes, the person can be suggested again.
 
-**Sprint:** the sprint switch on the Pipeline tab removes the wait between runs and works through the existing entries that have no sources. Both models keep running `ff.py next` until it says `none`.
-
 Each platform stores its own key as a network secret: header `x-agent-key`, host `pppgqnaapmqvesoglyvf.supabase.co`. On and off switches are on the Pipeline tab of `/review`.
