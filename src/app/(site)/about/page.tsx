@@ -27,6 +27,20 @@ export default function AboutPage() {
           about and, if it matters to you too, lend your support.
         </p>
 
+        <Heading>Where the idea came from</Heading>
+        <p>
+          Fan Funds grew out of Fantasy4, a platform we built for managing fantasy league dues. It set aside part of the
+          dues for a charity chosen by the league or its champion. The idea was to turn a game fans love into support for
+          the causes athletes champion. Those causes are a bridge between athletes and their fans, and Fan Funds goes
+          straight to it.
+        </p>
+
+        <Heading>A way to say thank you</Heading>
+        <p>
+          Maybe a player won you your fantasy league, saved your March Madness bracket or gave you a season to remember.
+          Giving to a charity they support is one way to thank them.
+        </p>
+
         <Heading>What you&apos;ll find here</Heading>
         <p>
           Each profile shows the charities a person has founded or supports, what those charities do, and how the person
