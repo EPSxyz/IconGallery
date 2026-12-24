@@ -1,4 +1,5 @@
 import { FileText, Heart } from "lucide-react";
+import DonateAndTell from "@/components/DonateAndTell";
 import { charityNavigatorUrl } from "@/lib/charityNavigator";
 import { filingLabel, formatMoney, headlineMetric, isOldFiling, safeUrl } from "@/lib/format";
 import { isPublicCharity, type CharityEntry, type SponsorFigures } from "@/lib/icons";
@@ -68,7 +69,8 @@ export function Fact({ label, children }: { label: string; children: React.React
 }
 
 // Tax filing and donate buttons, with the Charity Navigator link kept small beneath them
-export function CharityActions({ c }: { c: CharityInfo }) {
+// With `donor`, visitors can also tell us about a gift made in that person's honor.
+export function CharityActions({ c, donor }: { c: CharityInfo; donor?: { to: string; trial: boolean } }) {
   const donate = safeUrl(c.donation_url);
   const filing = safeUrl(c.propublica_url);
   const ratingPage = charityNavigatorUrl(c.ein);
@@ -82,7 +84,9 @@ export function CharityActions({ c }: { c: CharityInfo }) {
             {filingLabel(c)}
           </a>
         )}
-        {donate && (
+        {donor ? (
+          <DonateAndTell person={donor.to} charity={c.name} href={donate} trial={donor.trial} />
+        ) : donate && (
           <a href={donate} target="_blank" rel="noopener noreferrer"
             className="flex-1 flex items-center justify-center gap-2 bg-[#4a7c59] hover:bg-[#3a6147] text-white text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
             <Heart className="w-3.5 h-3.5" aria-hidden="true" />

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { CheckCircle2, Heart, RotateCw } from "lucide-react";
+import { CheckCircle2, ChevronDown, Heart, RotateCw, SlidersHorizontal } from "lucide-react";
 import SearchBox from "@/components/SearchBox";
 import SportArt, { SportArtDefs } from "@/components/SportArt";
+import { CAUSES } from "@/lib/causes";
 import { headlineMetric, iconLabel, isOldFiling, plain, relationshipLabel, safeUrl } from "@/lib/format";
 import { useHashFilters } from "@/lib/useHashFilters";
 import type { Icon } from "@/lib/icons";
@@ -212,33 +213,35 @@ function IconCard({ icon }: { icon: Icon }) {
 
 // ─── Directory ────────────────────────────────────────────────────────────────
 
-function FilterRow({
+function FilterSelect({
   label,
   options,
-  active,
+  value,
   onChange,
 }: {
   label: string;
   options: string[];
-  active: string | null;
+  value: string | null;
   onChange: (v: string | null) => void;
 }) {
+  const id = useId();
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2 justify-center">
-      {[null, ...options].map((o) => (
-        <button
-          key={o ?? "all"}
-          aria-pressed={active === o}
-          onClick={() => onChange(o === active ? null : o)}
-          className={`text-[11px] tracking-widest uppercase font-sans px-3 py-2 rounded-sm border transition-colors ${
-            active === o
-              ? "bg-[#2c2c2c] text-[#fdfbf7] border-[#2c2c2c]"
-              : "bg-transparent text-[#6b6252] border-[#d4c9b0] hover:border-[#2c2c2c] hover:text-[#2c2c2c]"
+    <div className="sm:w-52">
+      <label htmlFor={id} className="block text-sm font-semibold text-[#4a3e2e] font-sans mb-1">{label}</label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value || null)}
+          className={`w-full appearance-none rounded-sm border pl-3 pr-8 py-2.5 text-base sm:text-sm font-sans cursor-pointer transition-colors ${
+            value ? "bg-[#e8dfc8] border-[#3a2e1e] text-[#2c2c2c] font-semibold" : "bg-white border-[#d4c9b0] hover:border-[#2c2c2c] text-[#2c2c2c]"
           }`}
         >
-          {o ?? "All"}
-        </button>
-      ))}
+          <option value="">All</option>
+          {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6b6252] pointer-events-none" aria-hidden="true" />
+      </div>
     </div>
   );
 }
@@ -246,13 +249,14 @@ function FilterRow({
 function Directory({ icons }: { icons: Icon[] }) {
   const [filters, setFilters] = useHashFilters();
   const search = filters.q ?? "";
+  const [showFilters, setShowFilters] = useState(false); // phones only; wider screens always show them
 
   const searchable = useMemo(
     () =>
       new Map(
         icons.map((g) => [
           g.id,
-          plain([g.name, g.subcategory, ...g.charities.flatMap((c) => [c.name, c.mission_statement])].filter(Boolean).join(" \n ")),
+          plain([g.name, g.subcategory, ...g.charities.flatMap((c) => [c.name, c.mission_statement, ...c.causes])].filter(Boolean).join(" \n ")),
         ])
       ),
     [icons]
@@ -266,14 +270,21 @@ function Directory({ icons }: { icons: Icon[] }) {
   const subcategories = Array.from(new Set(inCategory.map((g) => g.subcategory).filter(Boolean))).sort() as string[];
   const activeFilter = known(filters.sport, subcategories);
 
+  const causes = CAUSES.filter((cause) => icons.some((g) => g.charities.some((c) => c.causes.includes(cause))));
+  const activeCause = known(filters.cause, causes);
+  const activeCount = [activeCategory, activeFilter, activeCause].filter(Boolean).length;
+
   const q = plain(search.trim());
   const filtered = inCategory.filter(
-    (g) => (!activeFilter || g.subcategory === activeFilter) && (!q || searchable.get(g.id)!.includes(q))
+    (g) =>
+      (!activeFilter || g.subcategory === activeFilter) &&
+      (!activeCause || g.charities.some((c) => c.causes.includes(activeCause))) &&
+      (!q || searchable.get(g.id)!.includes(q))
   );
 
   const sports = Array.from(new Set(icons.map(iconLabel)));
 
-  const reset = () => setFilters({ q: null, role: null, sport: null });
+  const reset = () => setFilters({ q: null, role: null, sport: null, cause: null });
 
   return (
     <section aria-label="Directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -286,21 +297,38 @@ function Directory({ icons }: { icons: Icon[] }) {
           onChange={(q) => setFilters({ q })}
         />
 
-        {categories.length > 1 && (
-          <FilterRow
-            label="Filter by role"
-            options={categories}
-            active={activeCategory}
-            onChange={(role) => setFilters({ role, sport: null })}
-          />
-        )}
-        {subcategories.length > 0 && (
-          <FilterRow label="Filter by sport" options={subcategories} active={activeFilter} onChange={(sport) => setFilters({ sport })} />
-        )}
-        <p role="status" className="text-center text-xs text-[#6b6252] font-sans">
-          {filtered.length === icons.length
-            ? `${icons.length} profiles`
-            : `Showing ${filtered.length} of ${icons.length} profiles`}
+        <div className="max-w-md sm:max-w-none mx-auto">
+          <button
+            type="button"
+            aria-expanded={showFilters}
+            aria-controls="directory-filters"
+            onClick={() => setShowFilters(!showFilters)}
+            className="sm:hidden w-full flex items-center justify-center gap-2 border border-[#2c2c2c] rounded-sm py-2.5 text-base text-[#2c2c2c] font-sans cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            {activeCount ? `Filters (${activeCount})` : "Filter by sport or cause"}
+          </button>
+          <div
+            id="directory-filters"
+            className={`${showFilters ? "grid" : "hidden"} gap-3 pt-3 sm:pt-0 sm:flex sm:justify-center sm:gap-4`}
+          >
+            <FilterSelect label="Sport" options={subcategories} value={activeFilter} onChange={(sport) => setFilters({ sport })} />
+            <FilterSelect label="Cause" options={causes} value={activeCause} onChange={(cause) => setFilters({ cause })} />
+            {categories.length > 1 && (
+              <FilterSelect label="Role" options={categories} value={activeCategory} onChange={(role) => setFilters({ role, sport: null })} />
+            )}
+          </div>
+        </div>
+        <p role="status" className="text-center text-sm text-[#6b6252] font-sans">
+          {filtered.length === icons.length ? `${icons.length} profiles` : `Showing ${filtered.length} of ${icons.length} profiles`}
+          {filtered.length > 0 && activeCount > 0 && (
+            <>
+              {" "}
+              <button type="button" onClick={reset} className="ml-2 py-1 underline underline-offset-2 hover:text-[#2c2c2c] cursor-pointer">
+                Show everyone
+              </button>
+            </>
+          )}
         </p>
       </div>
 

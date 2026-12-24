@@ -1,5 +1,7 @@
 // The directory's data: its shape and its order.
 
+import { causesOf } from "@/lib/causes";
+
 export type Charity = {
   id: number;
   slug: string; // its address: /charities/<slug>
@@ -20,6 +22,7 @@ export type Charity = {
   relationship_type: string | null; // "Founder" | "Fiscally sponsored program" | "Ambassador" | "Supporter"
   significance: string | null;
   sources: Source[];
+  causes: string[]; // see causes.ts
 };
 
 export type Source = { url: string; publisher?: string | null };
@@ -69,7 +72,7 @@ export type RawIconRow = {
     relationship_type: string | null;
     significance: string | null;
     sources: Source[] | null;
-    charities: Omit<Charity, "slug" | "relationship_type" | "significance" | "sources">;
+    charities: Omit<Charity, "slug" | "relationship_type" | "significance" | "sources" | "causes">;
   }[];
   icon_recognitions?: Recognition[];
 };
@@ -144,6 +147,7 @@ export function buildIcons(rows: RawIconRow[]): Icon[] {
         relationship_type: j.relationship_type,
         significance: j.significance,
         sources: j.sources ?? [],
+        causes: causesOf(j.charities),
       }))
     ),
     recognitions: [...(r.icon_recognitions ?? [])].sort((a, b) => b.year - a.year),

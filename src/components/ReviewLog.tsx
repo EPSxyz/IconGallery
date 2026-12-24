@@ -347,7 +347,7 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
 
           {tab === "Messages" && (
             <div className="space-y-5">
-              <p className="text-sm text-[#7a7060]">From the contact and claim forms. Only you can see these.</p>
+              <p className="text-sm text-[#7a7060]">From the contact, claim and &quot;I donated&quot; forms. Only you can see these.</p>
               {messagesError && <p role="alert" className="text-sm text-[#c0392b]">Something went wrong with messages: {messagesError}</p>}
               {messages?.length === 0 && <p className="text-sm">No messages yet.</p>}
               {messages?.map((m) => <MessageCard key={m.id} m={m} onSet={(action) => void setMessage(m.id, action)} />)}
