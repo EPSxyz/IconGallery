@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
@@ -9,6 +10,7 @@ import SearchBox from "@/components/SearchBox";
 import SportArt, { SportArtDefs } from "@/components/SportArt";
 import { CAUSES } from "@/lib/causes";
 import { headlineMetric, iconLabel, isOldFiling, plain, relationshipLabel, safeUrl } from "@/lib/format";
+import { useBatches } from "@/lib/useBatches";
 import { useHashFilters } from "@/lib/useHashFilters";
 import type { Icon } from "@/lib/icons";
 import { SERIF } from "@/lib/site";
@@ -283,6 +285,15 @@ function Directory({ icons }: { icons: Icon[] }) {
       (!q || searchable.get(g.id)!.includes(q))
   );
 
+  // Everyone is searched and filtered; only the cards near the screen are drawn.
+  const { shown, ask, showMore, end } = useBatches(filtered.length, JSON.stringify([activeCategory, activeFilter, activeCause, q]));
+  const grid = useRef<HTMLDivElement>(null);
+  function showMoreByHand() {
+    flushSync(showMore);
+    // carry on from the first new card, for people using a keyboard
+    grid.current?.children[shown]?.querySelector<HTMLElement>(".card-button")?.focus({ preventScroll: true });
+  }
+
   const sports = Array.from(new Set(icons.map(iconLabel)));
 
   const reset = () => setFilters({ q: null, role: null, sport: null, cause: null });
@@ -347,11 +358,25 @@ function Directory({ icons }: { icons: Icon[] }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-          {filtered.map((icon) => (
-            <IconCard key={icon.id} icon={icon} />
-          ))}
-        </div>
+        <>
+          <div ref={grid} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+            {filtered.slice(0, shown).map((icon) => (
+              <IconCard key={icon.id} icon={icon} />
+            ))}
+          </div>
+          <div ref={end} />
+          {ask && (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={showMoreByHand}
+                className="border border-[#3a2e1e] hover:bg-[#3a2e1e] hover:text-[#fdfbf7] text-[#2c2c2c] text-base font-semibold font-sans px-8 py-3 rounded-sm transition-colors cursor-pointer"
+              >
+                Show more ({filtered.length - shown} left)
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
