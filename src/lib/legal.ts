@@ -14,5 +14,5 @@ export const LEGAL: {
   /** An address people can write to about corrections, privacy and legal matters. */
   contactEmail: "esilverman13@gmail.com",
   /** Change this whenever either page changes in substance. */
-  updated: "December 23, 2026",
+  updated: "December 24, 2026",
 };
