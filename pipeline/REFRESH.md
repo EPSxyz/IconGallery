@@ -12,7 +12,9 @@ Put every `donation_url` and `website` into a JSON list and run `ff.py links url
   "evidence": [{"url": "https://", "publisher": "", "source_class": "primary", "quote": ""}]}]
 ```
 
-If there's no working page, set it to `null` and cite whatever shows that. You may change:
+**Private foundations:** run `ff.py private`. It lists every one on the site, with its links. Open each donate link and read it, even if it loads, following "Donate links" in `RULES.md`. For those without a link, check whether one has appeared on their site.
+
+If there's no working page, or the foundation doesn't take gifts from the public, set it to `null` and cite whatever shows that. You may change:
 - `charities`: name, mission_statement, description, donation_url, website, ein, country, status (`active`, `closed`, `unknown`)
 - `icons`: name, category, subcategory, wikidata_id
 - `icon_charities` (use `link_id`): relationship_type, significance, status (`live`, `ended`)

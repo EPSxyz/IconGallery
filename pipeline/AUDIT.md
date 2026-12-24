@@ -36,6 +36,7 @@ Then check:
 - **Right person?** Compare the Wikidata ID and the page.
 - **Right strength?** "Attended a gala" is not an ambassador. "Donated" is not a founder.
 - **Right organization?** A national body and its local chapter differ. Check `ein` with `ff.py org EIN`: name and city should match.
+- **Does it take donations?** If there is a `donation_url`, open it and apply "Donate links" in `RULES.md`. Run `ff.py org EIN`: for a private foundation, be strict. Use `disagree` if the page doesn't invite gifts from the public, the gift goes to a different organization, or no evidence quotes the donate page. If the page won't open for you, use `unsure`.
 - **Still true?** Look for signs that the role ended or the charity closed.
 - **Fair description?** `significance` must not say more than the sources do.
 

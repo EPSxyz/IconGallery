@@ -1,7 +1,7 @@
 import { FileText, Heart } from "lucide-react";
 import DonateAndTell from "@/components/DonateAndTell";
 import { charityNavigatorUrl } from "@/lib/charityNavigator";
-import { filingLabel, formatMoney, headlineMetric, isOldFiling, safeUrl } from "@/lib/format";
+import { filingLabel, filingUrl, formatMoney, headlineMetric, isOldFiling, safeUrl } from "@/lib/format";
 import { isPublicCharity, type CharityEntry, type SponsorFigures } from "@/lib/icons";
 
 type CharityInfo = CharityEntry["charity"];
@@ -72,7 +72,9 @@ export function Fact({ label, children }: { label: string; children: React.React
 // With `donor`, visitors can also tell us about a gift made in that person's honor.
 export function CharityActions({ c, donor }: { c: CharityInfo; donor?: { to: string; trial: boolean } }) {
   const donate = safeUrl(c.donation_url);
-  const filing = safeUrl(c.propublica_url);
+  const filing = filingUrl(c);
+  // Many private foundations are funded by the athlete and don't take gifts, so don't invite any without a link
+  const closed = !donate && c.entity_type === "990-PF";
   const ratingPage = charityNavigatorUrl(c.ein);
   return (
     <>
@@ -84,7 +86,7 @@ export function CharityActions({ c, donor }: { c: CharityInfo; donor?: { to: str
             {filingLabel(c)}
           </a>
         )}
-        {donor ? (
+        {donor && !closed ? (
           <DonateAndTell person={donor.to} charity={c.name} href={donate} trial={donor.trial} />
         ) : donate && (
           <a href={donate} target="_blank" rel="noopener noreferrer"
@@ -95,7 +97,11 @@ export function CharityActions({ c, donor }: { c: CharityInfo; donor?: { to: str
         )}
       </div>
       {!donate && (
-        <p className="text-xs text-[#6b6252] font-sans">We haven&apos;t found a donation page for this organization yet.</p>
+        <p className="text-xs text-[#6b6252] font-sans">
+          {closed
+            ? "This is a private foundation, and we haven't found a way for the public to donate to it."
+            : "We haven't found a donation page for this organization yet."}
+        </p>
       )}
       {ratingPage && (
         <p className="text-[11px] text-[#6b6252] font-sans">

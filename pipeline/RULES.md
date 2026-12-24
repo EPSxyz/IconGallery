@@ -21,6 +21,18 @@ If two fit, use the higher one.
 - `news`: an independent newsroom reporting it. Reprints of one wire story are one source
 - `other`: databases, blogs, fan sites, Wikipedia, Look to the Stars, and pages that only repeat other sites. Fine for leads; doesn't count towards publishing
 
+## Donate links
+
+A donate link promises a fan that the organization takes gifts from the public. Many private foundations don't: the athlete or family funds them. So `donation_url` must be a page where the public can give to **that organization**, and it must have been opened.
+
+- Look for a form, payment button or mailing address for gifts. A homepage counts only if the form or button is on it.
+- **Read the wording.** Leave the link out if the page says the foundation isn't raising money, sends people to give elsewhere, or is about applying for grants.
+- **Check who receives the gift.** Some foundations send donors to a donor-advised fund or a partner charity, and some have a separate public charity with its own tax ID. Match the name or tax ID on the donate page to the entry.
+- If you can't open the page or can't tell, leave it out. The site then shows no Donate button and says so. A tax-deductible status isn't proof that a foundation wants gifts.
+- If the foundation's own site suggests giving to another charity or a similar cause, say that in one sentence of its `description`.
+
+For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`), Claude and Gemini each check this separately, and any donate link needs its own evidence: the donate page's address and exact words inviting gifts.
+
 ## Icons who have died
 
 - Keep them while their charity still operates. Write about them in the past tense.
