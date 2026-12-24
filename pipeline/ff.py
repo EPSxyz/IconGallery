@@ -13,6 +13,7 @@
   ff.py season-check SEASON checks.json   Gemini: confirm or remove people in a lineup
   ff.py season-dates SEASON dates.json    Claude: an event moved or was cancelled
   ff.py org "name" | ff.py org EIN    look up a US nonprofit on ProPublica
+  ff.py private                   list the private foundations on the site, to check whether each takes donations
   ff.py figures RUN               Gemini: compare stored financial figures with ProPublica
   ff.py links urls.json           check whether a list of URLs loads
 
@@ -65,7 +66,9 @@ def org(q):
         d = json.loads(curl("-m", "20", f"{PP}organizations/{int(q.replace('-', ''))}.json")[0])
         o, fs = d.get("organization") or {}, d.get("filings_with_data") or []
         latest = max(fs, key=lambda f: f["tax_prd"]) if fs else {}
-        return {k: o.get(k) for k in ("ein", "name", "address", "city", "state", "exempt_organization_status_code")} | {"latest_filing_year": latest.get("tax_prd_yr")}
+        # IRS foundation codes 2 to 4 are private foundations; the rest are public charities
+        return {k: o.get(k) for k in ("ein", "name", "address", "city", "state", "exempt_organization_status_code")} | {
+            "latest_filing_year": latest.get("tax_prd_yr"), "private_foundation": o.get("foundation_code") in (2, 3, 4) if o.get("foundation_code") else None}
     d = json.loads(curl("-m", "20", f"{PP}search.json?q={U.quote(q)}")[0])
     return [{"ein": str(o["ein"]).zfill(9), "name": o["name"], "city": o["city"], "state": o["state"]} for o in (d.get("organizations") or [])[:10]]
 
@@ -291,6 +294,7 @@ def main(a):
         r = load(a[2]) if len(a) > 2 else {}
         show(rpc("ff_finish", p_run=int(a[1]), p_note=r.get("note"), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))
     elif cmd == "org": show(org(a[1]))
+    elif cmd == "private": show(public("charities?select=id,name,ein,website,donation_url&entity_type=eq.990-PF&order=name"))
     elif cmd == "links":
         with F.ThreadPoolExecutor(12) as p: show([r for r in p.map(link, load(a[1])) if r.get("state") != "ok"])
     else: sys.exit(__doc__)

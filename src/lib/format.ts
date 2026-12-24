@@ -31,6 +31,11 @@ export function safeUrl(u: string | null | undefined): string | null {
   return u && /^https?:\/\//i.test(u) ? u : null;
 }
 
+// Built from the tax ID, so the link stays right when a tax ID is corrected
+export function filingUrl(c: Pick<Charity, "ein" | "propublica_url">): string | null {
+  return c.ein ? `https://projects.propublica.org/nonprofits/organizations/${c.ein.replace(/^0+/, "")}` : safeUrl(c.propublica_url);
+}
+
 export function filingLabel(c: Pick<Charity, "entity_type">): string {
   return `View ${c.entity_type ?? "990"} Filing`;
 }

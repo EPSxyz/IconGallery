@@ -37,7 +37,7 @@ For each other icon:
 2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA.
 3. **Find the official source.** If news reports a tie, check the charity's or icon's own site too. One `primary` source, or two `news` sources from different outlets, is the bar for publishing automatically.
 4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If you give an `ein` but aren't sure, add `ein_uncertain`. If you can't find one for a US charity, leave it out and say so in your run report. Never skip this step silently: without a tax ID the site can't show the charity's size.
-5. **Find the donate page** on the charity's own site.
+5. **Find the donate page** on the charity's own site, following "Donate links" in `RULES.md`. For a private foundation, open the page, read it closely, and add it as evidence. If it doesn't take gifts from the public, leave `donation_url` out and say so in your run report.
 6. **Note awards** from `pipeline/sources.json` that you come across, as `recognition` claims.
 
 ### Entries already on the site (`source` is `backfill`)
