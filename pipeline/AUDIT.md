@@ -12,6 +12,10 @@ You are checking another model's work. Assume it can be wrong. Your job is to ca
 
 **Open each evidence URL yourself and read the page.** Judge only from what's on it, not from what you remember. You don't need to search for new sources.
 
+**If a site is out of reach** ("Could not resolve host"), run `ff.py page "URL"`. The database has already fetched the pages these claims cite, and this prints the text. `NOT FETCHED YET` means wait ten minutes and try again. If it says `DID NOT LOAD`, try your own browser. Only then is the page `unreachable`.
+
+**If most pages can't be read any of these ways, stop.** Don't submit verdicts for claims you couldn't check. Finish the run, and say in your report what was blocked. The claims stay in the queue.
+
 For each source, set `result`:
 - `supported`: the page is about this person and says what the claim says
 - `not_supported`: the page doesn't say it, is about someone else, or says less than claimed

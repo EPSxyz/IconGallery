@@ -8,6 +8,7 @@ Migrations run once each, in order, in Supabase's SQL Editor:
 4. `migrations/004_fix_settings_switches.sql`: lets the switches on `/review` save.
 5. `migrations/005_messages.sql`: stores what people send through the contact and claim forms. The forms can't deliver anything until this has run.
 6. `migrations/006_wording.sql`: plainer, warmer profile text and tidier charity names. Skips any text that has changed since.
+7. `migrations/007_source_pages.sql`: every five minutes, fetches the pages that waiting claims cite so Gemini can read them with `ff.py page`. Ends with a live test.
 
 Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so every function must include one. Load the `safeupdate` extension when running the tests to catch this.
 
@@ -21,4 +22,5 @@ The `*.json` files are the July 2026 import, kept for history. Their financial f
 - Each agent has a key that works only through the `ff_*` functions. Claude can submit; Gemini can audit. Neither can publish, edit or delete directly. To replace a key: `select private.create_agent_key('claude');`
 - The reviewer signs in at `/review`. Allowed emails are in `private.reviewers`.
 - Anyone can send a message through the site's forms. Only the reviewer can read or delete them, on the Messages tab of `/review`.
+- Source pages: Gemini can read only pages cited by claims waiting for it, and only during an open run (`private.pages`).
 - Financials: an hourly database job reads ProPublica by tax ID (`private.refresh_financials`). No model supplies a figure.

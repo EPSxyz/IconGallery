@@ -8,6 +8,7 @@
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
   ff.py suggest RUN names.json    either: add names to the research queue
   ff.py finish RUN report.json    close the run
+  ff.py page URL                  Gemini: read a source page of a waiting claim, fetched by the database
   ff.py org "name" | ff.py org EIN    look up a US nonprofit on ProPublica
   ff.py figures RUN               Gemini: compare stored financial figures with ProPublica
   ff.py links urls.json           check whether a list of URLs loads
@@ -54,9 +55,31 @@ def each(items, label, send):
     return 1 if bad else 0
 
 
+def text_of(body):
+    body = re.sub(r"(?is)<(script|style|noscript|svg)\b.*?</\1>", " ", body)
+    body = re.sub(r"(?i)<(br|/p|/div|/li|/h[1-6]|/tr)\b[^>]*>", "\n", body)
+    body = html.unescape(re.sub(r"(?s)<[^>]+>", " ", body)).replace("\xa0", " ")
+    return re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t\r]+", " ", body)).strip()
+
+
+def page(u):
+    """The database fetches the pages waiting claims cite, because some platforms block every other site."""
+    r = rpc("ff_page", p_url=u)
+    if r["state"] == "waiting": print("NOT FETCHED YET: the database fetches pages every five minutes. Try again in ten."); return 2
+    if r["state"] != "ok": print(f"DID NOT LOAD: {r['error'] or 'the site answered ' + str(r['status'])}. Try your own browser before calling it unreachable."); return 1
+    print(f"[{u} fetched {r['fetched_at']}]")
+    print(text_of(r["content"]) if "json" not in (r["content_type"] or "") else r["content"])
+    return 0
+
+
 def org(q):
     if q.replace("-", "").isdigit():
-        d = json.loads(curl("-m", "20", f"{PP}organizations/{int(q.replace('-', ''))}.json")[0])
+        u = f"{PP}organizations/{int(q.replace('-', ''))}.json"
+        try: d = json.loads(curl("-m", "20", u)[0])
+        except ValueError:  # ProPublica is out of reach here: use the database's copy
+            r = rpc("ff_page", p_url=u)
+            if r["state"] != "ok": raise RuntimeError(f"ProPublica record not available ({r['state']}). Try again in a few minutes.")
+            d = json.loads(r["content"])
         o, fs = d.get("organization") or {}, d.get("filings_with_data") or []
         latest = max(fs, key=lambda f: f["tax_prd"]) if fs else {}
         return {k: o.get(k) for k in ("ein", "name", "address", "city", "state", "exempt_organization_status_code")} | {"latest_filing_year": latest.get("tax_prd_yr")}
@@ -149,6 +172,9 @@ def figures(run):
     with F.ThreadPoolExecutor(6) as p: res = list(p.map(check, cs))
     bad = [{"charity_id": c["id"], "note": n} for c, n in res if n and n != "couldn't read ProPublica"]
     skipped = sum(n == "couldn't read ProPublica" for _, n in res)
+    if cs and skipped == len(cs):
+        print("ProPublica can't be reached from here, so nothing was compared and the last result stands. The database refreshes the figures itself.")
+        return 0
     for c, n in res:
         if n: print(f"{c['name']}: {n}")
     rpc("ff_report_figures", p_run=run, p_mismatches=bad)
@@ -179,6 +205,7 @@ def main(a):
     elif cmd == "finish":
         r = load(a[2]) if len(a) > 2 else {}
         show(rpc("ff_finish", p_run=int(a[1]), p_note=r.get("note"), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))
+    elif cmd == "page": return page(a[1])
     elif cmd == "org": show(org(a[1]))
     elif cmd == "links":
         with F.ThreadPoolExecutor(12) as p: show([r for r in p.map(link, load(a[1])) if r.get("state") != "ok"])
