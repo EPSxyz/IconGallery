@@ -7,11 +7,13 @@ import { CharityActions, CharityFacts, Fact } from "@/components/CharityDetails"
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
+import SimilarCharities from "@/components/SimilarCharities";
 import SourceLinks from "@/components/SourceLinks";
 import { getIcons } from "@/lib/directory";
 import { donationForm } from "@/lib/donations";
 import { countPeople, iconLabel, listNames, relationshipLabel } from "@/lib/format";
 import { buildCharities, type Icon } from "@/lib/icons";
+import { similarCharities, takesDonations } from "@/lib/similar";
 import { pageMetadata, SERIF } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -40,7 +42,11 @@ export default async function ProfilePage({ params }: Props) {
   if (!icon) notFound();
 
   const donations = await donationForm();
-  const supportersOf = new Map(buildCharities(icons).map((e) => [e.charity.id, e.supporters.map((s) => s.icon)]));
+  const donor = donations === "closed" ? undefined : { to: icon.name, trial: donations === "trial" };
+  const entries = buildCharities(icons);
+  // With nowhere to give, point the fan to charities that work on the same causes
+  const similar = icon.charities.some(takesDonations) ? [] : similarCharities(icon.charities, entries, icon.subcategory);
+  const supportersOf = new Map(entries.map((e) => [e.charity.id, e.supporters.map((s) => s.icon)]));
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -77,11 +83,20 @@ export default async function ProfilePage({ params }: Props) {
             <CharityFacts c={c}>
               {c.significance && <Fact label="How They're Involved">{c.significance}</Fact>}
             </CharityFacts>
-            <CharityActions c={c} donor={donations === "closed" ? undefined : { to: icon.name, trial: donations === "trial" }} />
+            <CharityActions c={c} donor={donor} />
             <SourceLinks sources={c.sources} />
             <AlsoSupporting charity={c} others={(supportersOf.get(c.id) ?? []).filter((i) => i.id !== icon.id)} />
           </section>
         ))}
+
+        {similar.length > 0 && (
+          <SimilarCharities
+            heading={`Give in ${icon.name}'s honor`}
+            intro={`We haven't found a way for fans to donate to ${icon.name}'s ${icon.charities.length === 1 ? "charity" : "charities"}. You can still say thank you by giving to a charity that works on the same causes.`}
+            suggestions={similar}
+            donor={donor}
+          />
+        )}
 
         <MissedSomething about={`${icon.name} (/profiles/${icon.slug})`} />
 
