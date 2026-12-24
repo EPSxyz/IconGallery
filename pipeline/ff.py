@@ -14,11 +14,12 @@
 
 The agent key is normally added to requests by the platform's network secret (header x-agent-key).
 FF_AGENT_KEY is only for local testing."""
-import concurrent.futures as F, html, json, os, re, subprocess, sys, urllib.parse as U
+import concurrent.futures as F, datetime, html, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
 
 BASE = os.environ.get("FF_URL", "https://pppgqnaapmqvesoglyvf.supabase.co")
 PUBLIC = "sb_publishable_bA6yLlgsdOk9p_Vca9FhNA_tuEMbeqm"  # public by design
 PP = "https://projects.propublica.org/nonprofits/api/v2/"
+REVIEWED = os.environ.get("FF_REVIEWED", "/mnt/project-files/pipeline/reviewed.json")  # private, only in the Claude project
 BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
 
 
@@ -61,6 +62,41 @@ def org(q):
         return {k: o.get(k) for k in ("ein", "name", "address", "city", "state", "exempt_organization_status_code")} | {"latest_filing_year": latest.get("tax_prd_yr")}
     d = json.loads(curl("-m", "20", f"{PP}search.json?q={U.quote(q)}")[0])
     return [{"ein": str(o["ein"]).zfill(9), "name": o["name"], "city": o["city"], "state": o["state"]} for o in (d.get("organizations") or [])[:10]]
+
+
+def key(name):
+    """Same rule as private.key in the database, so spellings match."""
+    t = re.sub(r"[^a-z0-9 ]", "", unicodedata.normalize("NFD", name.lower()))
+    return re.sub(r"( inc| the|^the |\s)", "", t)
+
+
+def reviewed():
+    """Names researched outside the queue that aren't due for another look yet, by key. The list is private: never put it in the repo."""
+    if not os.path.exists(REVIEWED): return {}
+    today = datetime.date.today().isoformat()
+    with open(REVIEWED, encoding="utf-8") as f: return {key(r["name"]): r for r in json.load(f) if r["again_after"] > today}
+
+
+def next_job(dry):
+    job = rpc("ff_next_job", p_dry=dry)
+    done = reviewed()
+    if "already_known" in job:
+        known = {key(n) for n in job["already_known"]}
+        job["already_known"] = sorted(job["already_known"] + [r["name"] for k, r in done.items() if k not in known])
+    for it in job.get("items") or []:
+        r = done.get(key(it.get("name") or ""))
+        if r and it.get("source") != "backfill": it["already_reviewed"] = r
+    return job
+
+
+def suggest(run, names):
+    done = reviewed()
+    def send(c):
+        r = done.get(key(c["name"]))
+        if r: return {"result": "already_reviewed", "outcome": r["result"], "again_after": r["again_after"]}
+        return rpc("ff_suggest", p_run=run, p_name=c["name"], p_category=c["category"], p_subcategory=c.get("subcategory"),
+                   p_reason=c["reason"], p_score=c.get("score", 50), p_source_url=c.get("source_url"))
+    return each(names, lambda c: c.get("name"), send)
 
 
 def link(u):
@@ -124,7 +160,7 @@ def main(a):
     if not a or a[0] in ("-h", "--help"): print(__doc__); return 0
     cmd, load = a[0], lambda p: json.load(open(p, encoding="utf-8"))
     show = lambda x: print(json.dumps(x, indent=1, ensure_ascii=False))
-    if cmd == "next": show(rpc("ff_next_job", p_dry="--dry" in a))
+    if cmd == "next": show(next_job("--dry" in a))
     elif cmd == "submit":
         return each(load(a[2]), lambda c: c.get("payload", {}).get("icon", {}).get("name") or c.get("kind"), lambda c: rpc(
             "ff_submit", p_run=int(a[1]), p_kind=c["kind"], p_payload=c["payload"], p_evidence=c["evidence"],
@@ -139,9 +175,7 @@ def main(a):
             "ff_audit", p_run=int(a[1]), p_candidate=c["candidate_id"], p_verdict=c["verdict"], p_evidence=c["evidence"],
             p_note=c.get("note"), p_suggestion=c.get("suggestion"), p_concerns=c.get("concerns", [])))
     elif cmd == "suggest":
-        return each(load(a[2]), lambda c: c.get("name"), lambda c: rpc(
-            "ff_suggest", p_run=int(a[1]), p_name=c["name"], p_category=c["category"], p_subcategory=c.get("subcategory"),
-            p_reason=c["reason"], p_score=c.get("score", 50), p_source_url=c.get("source_url")))
+        return suggest(int(a[1]), load(a[2]))
     elif cmd == "finish":
         r = load(a[2]) if len(a) > 2 else {}
         show(rpc("ff_finish", p_run=int(a[1]), p_note=r.get("note"), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))

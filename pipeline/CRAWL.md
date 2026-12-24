@@ -24,7 +24,9 @@ To resubmit, add `"replaces": <id>` and `"response": "what you changed, or why i
 
 Look for charitable ties with a few searches each: foundation, charity ambassador, nonprofit partnership, donation, community award. **Open every page you cite.** A search snippet is not a source.
 
-For each icon:
+If an item has `already_reviewed`, it was checked recently: don't research it. Give it the outcome `no_ties` if that is its `result`, or `researched` if it says `submitted`.
+
+For each other icon:
 1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the description matches. If you can't tell two people apart, add the concern `identity_uncertain`.
 2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA.
 3. **Find the official source.** If news reports a tie, check the charity's or icon's own site too. One `primary` source, or two `news` sources from different outlets, is the bar for publishing automatically.
@@ -86,7 +88,7 @@ Skip this step if every item in your batch was `backfill`. Otherwise, `funnel_pe
 [{"name": "", "category": "Athlete", "subcategory": "Football", "reason": "2026 Walter Payton nominee", "score": 80, "source_url": "https://"}]
 ```
 
-Score by how widely known the person is and how likely you'll find a well-documented tie: household name 90, league or chart star 70, known mainly to fans 40. Also add people you noticed while researching others. Record award nominees as `recognition` claims only when you research that person.
+Score by how widely known the person is and how likely you'll find a well-documented tie: household name 90, league or chart star 70, known mainly to fans 40. Also add people you noticed while researching others. `already_known` or `already_reviewed` in the reply means the name was skipped, which is fine. Record award nominees as `recognition` claims only when you research that person.
 
 ## 5. Finish
 
