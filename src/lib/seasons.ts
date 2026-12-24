@@ -50,7 +50,7 @@ const TYPES = calendar.types as unknown as Record<string, SeasonType>;
 export const SEASONS = calendar.seasons as unknown as Season[];
 const STARTERS = starters.picks as Record<string, { icon_id: number; group: string }[]>;
 
-const MOST_PEOPLE = 6;
+const MOST_PEOPLE = 5; // one row of the directory on a computer
 const FEWEST_PEOPLE = 3; // with fewer, the season waits and another one is shown
 const MOST_SEASONS = 3;
 

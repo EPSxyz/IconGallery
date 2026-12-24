@@ -11,11 +11,11 @@ Two files decide it. The site and `ff.py` read both.
 
 1. The person is on the site with a live charity tie, and at least one of their charities has a donate link. Nobody is added just because they're in the news.
 2. They fit one of the season's groups. Each group's `who` says exactly who belongs. Groups with an `award` fill themselves from awards on the site.
-3. Six people show at a time, one from each group in turn. Ranked groups, such as fantasy positions, keep their order. The others move along one place each day, so everyone gets a turn.
-4. If the groups give fewer than six, others from the sport fill in where the season has a `fallback`. Fantasy football, women's competitions, the Olympics and college basketball have none, because "same sport" isn't enough there.
+3. Five people show at a time, one from each group in turn. Ranked groups, such as fantasy positions, keep their order. The others move along one place each day, so everyone gets a turn.
+4. If the groups give fewer than five, others from the sport fill in where the season has a `fallback`. Fantasy football, women's competitions, the Olympics and college basketball have none, because "same sport" isn't enough there.
 5. With fewer than three people, the season waits and the next one in `shown` takes its place. If none is ready, a daily mix of sports appears.
 
-**Charity in focus:** one of the six people each day, in turn. It's their first charity with a donate link, their own organization first.
+**Charity in focus:** one of the five people each day, in turn. It's their first charity with a donate link, their own organization first.
 
 ## Setting a lineup (Claude)
 
