@@ -6,7 +6,7 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 // Previews and local copies show the form so it can be tried, but save nothing.
 export const DONATIONS_TRIAL = process.env.VERCEL_ENV === "preview" || !SUPABASE_URL || !SUPABASE_ANON_KEY;
 
-// "closed" until the database can save a note (db/migrations/007_donations.sql).
+// "closed" until the database can save a note (db/migrations/007_seasons_and_donations.sql).
 export async function donationForm(): Promise<"open" | "trial" | "closed"> {
   if (DONATIONS_TRIAL) return "trial";
   try {

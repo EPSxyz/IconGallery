@@ -8,6 +8,10 @@
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
   ff.py suggest RUN names.json    either: add names to the research queue
   ff.py finish RUN report.json    close the run
+  ff.py season [YYYY-MM-DD]       what the home page features now and next, and what needs work
+  ff.py season-set SEASON picks.json      Claude: replace a season's lineup
+  ff.py season-check SEASON checks.json   Gemini: confirm or remove people in a lineup
+  ff.py season-dates SEASON dates.json    Claude: an event moved or was cancelled
   ff.py org "name" | ff.py org EIN    look up a US nonprofit on ProPublica
   ff.py figures RUN               Gemini: compare stored financial figures with ProPublica
   ff.py links urls.json           check whether a list of URLs loads
@@ -20,6 +24,8 @@ BASE = os.environ.get("FF_URL", "https://pppgqnaapmqvesoglyvf.supabase.co")
 PUBLIC = "sb_publishable_bA6yLlgsdOk9p_Vca9FhNA_tuEMbeqm"  # public by design
 PP = "https://projects.propublica.org/nonprofits/api/v2/"
 REVIEWED = os.environ.get("FF_REVIEWED", "/mnt/project-files/pipeline/reviewed.json")  # private, only in the Claude project
+CALENDAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "data", "seasons.json")
+AHEAD = 60  # days before a season starts that research for it begins
 BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
 
 
@@ -77,6 +83,100 @@ def reviewed():
     with open(REVIEWED, encoding="utf-8") as f: return {key(r["name"]): r for r in json.load(f) if r["again_after"] > today}
 
 
+def days(a, b):
+    return (datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days
+
+
+def calendar(today):
+    """Seasons on the home page now, and those to prepare for, soonest first."""
+    with open(CALENDAR, encoding="utf-8") as f: cal = json.load(f)
+    try: moved = {c["season"]: c for c in public("season_changes?select=season,cancelled,shown,lead")}
+    except (RuntimeError, ValueError): moved = {}
+    out = []
+    for s in cal["seasons"]:
+        m = moved.get(s["id"], {})
+        if m.get("cancelled"): continue
+        s = s | {k: m[k] for k in ("shown", "lead") if m.get(k)}
+        if s["shown"][1] < today or days(today, s["shown"][0]) > AHEAD: continue
+        t = cal["types"][s["type"]]
+        now = s["shown"][0] <= today
+        out.append(s | {"title": s.get("title") or t["title"], "now": now, "leads_today": any(a <= today <= b for a, b in s["lead"]), "rules": t})
+    out.sort(key=lambda s: (not s["now"], s["shown"][0]))
+    return out, cal["seasons"][-1]["shown"][1]
+
+
+def public(query):
+    out, err = curl("-m", "30", "-w", "\n%{http_code}", "-H", f"apikey: {PUBLIC}", f"{BASE}/rest/v1/{query}")
+    body, _, code = out.rpartition("\n")
+    if not code.startswith("2"): raise RuntimeError(f"{code}: {body or err}")
+    return json.loads(body)
+
+
+def timely():
+    """Sports in season now or within AHEAD days. Never stops a run: without a calendar, nothing counts as timely."""
+    try: seasons = calendar(datetime.date.today().isoformat())[0]
+    except (OSError, ValueError, KeyError) as e:
+        print(f"season calendar not read: {e}", file=sys.stderr); return {}, []
+    sports = {}
+    for s in seasons:
+        # an Olympic year asks for every sport, so it doesn't push any one of them forward
+        if s["type"] in ("olympics", "paralympics", "road-to-la", "giving-tuesday"): continue
+        sports.setdefault(s["rules"]["sport"], s["title"])
+    return sports, seasons
+
+
+def sport_of(item, sports_by_name):
+    p = item.get("payload") or {}
+    return item.get("subcategory") or (p.get("icon") or {}).get("subcategory") or sports_by_name.get(item.get("name") or (p.get("icon") or {}).get("name"))
+
+
+def focus(job):
+    """Put the work on in-season people first. The items themselves don't change, only their order."""
+    items = job.get("items") or []
+    sports, seasons = timely()
+    if not items or not sports: return
+    try: known = {i["name"]: i["subcategory"] for i in public("icons?select=name,subcategory")}
+    except (RuntimeError, ValueError): known = {}
+    for it in items:
+        if sport_of(it, known) in sports: it["in_season"] = sports[sport_of(it, known)]
+    order = list(sports.values())  # soonest season first
+    items.sort(key=lambda it: order.index(it["in_season"]) if "in_season" in it else len(order))
+    job["seasons"] = [{"title": s["title"], "sport": s["rules"]["sport"], "on_home_page": s["shown"], "now": s["now"]} for s in seasons]
+
+
+def known_season(id):
+    with open(CALENDAR, encoding="utf-8") as f: ids = [s["id"] for s in json.load(f)["seasons"]]
+    if id not in ids: sys.exit(f"no season called {id}")
+    return id
+
+
+def season(today):
+    """The home page's seasons: rules, lineups and gaps. Reads only, and doesn't open a run."""
+    seasons, ends = calendar(today)
+    icons = public("icons?select=id,name,category,subcategory,last_checked,icon_charities(sources,charities(name,donation_url))&order=name")
+    out, sports = [], {}
+    for s in seasons:
+        t = s["rules"]
+        try: state = rpc("ff_season_state", p_season=s["id"])
+        except RuntimeError as e: state = {"problem": str(e)[:200]}
+        set_at = (state.get("set_at") or "")[:10]
+        near = s["now"] or days(today, s["shown"][0]) <= 7
+        people = [i for i in icons if i["subcategory"] == t["sport"]]
+        sports[t["sport"]] = {
+            "on_site": [{"icon_id": i["id"], "name": i["name"], "category": i["category"]} for i in people],
+            "cannot_be_featured": [i["name"] for i in people if not any(c["charities"] and c["charities"]["donation_url"] for c in i["icon_charities"])],
+            "unsourced": [i["name"] for i in people if any(not c["sources"] for c in i["icon_charities"])],
+        }
+        out.append({
+            "season": s["id"], "title": s["title"], "now": s["now"], "leads_today": s["leads_today"],
+            "event": s["event"], "dates_confirmed": s["confirmed"], "note": s.get("note"), "on_home_page": s["shown"], "leads": s["lead"],
+            "lineup_due": "problem" not in state and near and any("award" not in g for g in t["groups"]) and (not set_at or days(set_at, today) >= t["refresh_days"]),
+            "groups": [{"key": g["key"], "who": g["who"], "fills_itself": "award" in g} for g in t["groups"]],
+            "sport": t["sport"], "sources": t["sources"], "lineup": state,
+        })
+    return {"today": today, "calendar_ends": ends, "calendar_running_out": days(today, ends) < 120, "seasons": out, "sports": sports}
+
+
 def next_job(dry):
     job = rpc("ff_next_job", p_dry=dry)
     done = reviewed()
@@ -86,16 +186,19 @@ def next_job(dry):
     for it in job.get("items") or []:
         r = done.get(key(it.get("name") or ""))
         if r and it.get("source") != "backfill": it["already_reviewed"] = r
+    focus(job)
     return job
 
 
 def suggest(run, names):
-    done = reviewed()
+    done, sports = reviewed(), timely()[0]
     def send(c):
         r = done.get(key(c["name"]))
         if r: return {"result": "already_reviewed", "outcome": r["result"], "again_after": r["again_after"]}
+        # the queue is worked through by score, so in-season names move up it
+        score = min(100, c.get("score", 50) + (15 if c.get("subcategory") in sports else 0))
         return rpc("ff_suggest", p_run=run, p_name=c["name"], p_category=c["category"], p_subcategory=c.get("subcategory"),
-                   p_reason=c["reason"], p_score=c.get("score", 50), p_source_url=c.get("source_url"))
+                   p_reason=c["reason"], p_score=score, p_source_url=c.get("source_url"))
     return each(names, lambda c: c.get("name"), send)
 
 
@@ -176,6 +279,14 @@ def main(a):
             p_note=c.get("note"), p_suggestion=c.get("suggestion"), p_concerns=c.get("concerns", [])))
     elif cmd == "suggest":
         return suggest(int(a[1]), load(a[2]))
+    elif cmd == "season": show(season(a[1] if len(a) > 1 else datetime.date.today().isoformat()))
+    elif cmd == "season-set": show(rpc("ff_season_set", p_season=known_season(a[1]), p_picks=load(a[2])))
+    elif cmd == "season-check":
+        return each(load(a[2]), lambda c: c.get("icon_id"), lambda c: rpc(
+            "ff_season_check", p_season=known_season(a[1]), p_icon_id=c["icon_id"], p_ok=c["ok"], p_note=c.get("note")))
+    elif cmd == "season-dates":
+        d = load(a[2])
+        show(rpc("ff_season_dates", p_season=known_season(a[1]), p_cancelled=d.get("cancelled", False), p_shown=d.get("shown"), p_lead=d.get("lead"), p_source=d.get("source")))
     elif cmd == "finish":
         r = load(a[2]) if len(a) > 2 else {}
         show(rpc("ff_finish", p_run=int(a[1]), p_note=r.get("note"), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))

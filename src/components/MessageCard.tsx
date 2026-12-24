@@ -64,7 +64,7 @@ export default function MessageCard({ m, onSet }: { m: Message; onSet: (action: 
       </dl>
       {m.kind === "donation" && (
         <p className="text-sm text-[#7a7060]">
-          {mayEmail ? "Agreed to be emailed by you or the person they wrote to." : f.email ? "Did not agree to be emailed. Please don't use or share the address." : "Left no email address."}
+          {mayEmail ? "Agreed to be emailed by you or the person they wrote to." : "Left no email address."}
           {" "}Never pass on the amount.
         </p>
       )}

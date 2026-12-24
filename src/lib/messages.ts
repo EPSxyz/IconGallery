@@ -71,7 +71,9 @@ function checkDonation(fields: MessageFields, errors: Record<string, string>) {
     else errors.amount = "Please enter an amount, such as 25.";
   }
   if (fields.email_ok === "yes" && !fields.email) errors.email = "Please add your email, or untick the box below.";
-  fields.email_ok = fields.email && fields.email_ok === "yes" ? "yes" : "no";
+  // an address nobody may use isn't worth keeping
+  if (fields.email && fields.email_ok !== "yes" && !errors.email) errors.email = "Tick the box below so we can email you, or clear your address.";
+  if (!fields.email) fields.email_ok = "no";
 }
 
 export async function sendMessage(kind: MessageKind, fields: MessageFields, company: string): Promise<boolean> {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
@@ -21,7 +21,7 @@ const PAGE_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
 const CARD = "card-face rounded-md h-full flex flex-col bg-[#e8dfc8] border-2 border-[#3a2e1e] p-[5px]";
 
 // Card Front
-function CardFront({ icon, hidden, onFlip }: { icon: Icon; hidden: boolean; onFlip: (e: MouseEvent) => void }) {
+function CardFront({ icon, tag, hidden, onFlip }: { icon: Icon; tag?: string | null; hidden: boolean; onFlip: (e: MouseEvent) => void }) {
   const sport = iconLabel(icon);
   const [main, ...others] = icon.charities;
   return (
@@ -30,7 +30,7 @@ function CardFront({ icon, hidden, onFlip }: { icon: Icon; hidden: boolean; onFl
       <div className="relative overflow-hidden h-[38%] max-sm:h-[33%] flex-shrink-0" style={{ background: sportStyle(sport).color }}>
         <SportArt sport={sport} className="absolute h-[142%] aspect-square -top-[16%] -right-[12%]" />
         <span className="absolute left-0 bottom-0 flex items-center gap-1.5 bg-[#3a2e1e] text-[#e8dfc8] text-[13px] max-[374px]:text-xs leading-none font-medium font-sans px-2.5 py-[7px]">
-          {sport}
+          {tag ?? sport}
           {icon.claimed && (
             <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
           )}
@@ -146,7 +146,8 @@ function CardBack({
 // Keyboard: the controls on each face do the same two jobs.
 const FLIP_SECONDS = 0.55;
 
-function IconCard({ icon }: { icon: Icon }) {
+// `tag` replaces the sport on the front, such as "Quarterback" in the featured section.
+export function IconCard({ icon, tag }: { icon: Icon; tag?: string | null }) {
   const router = useRouter();
   const href = `/profiles/${icon.slug}`;
   const [flipped, setFlipped] = useState(false);
@@ -204,7 +205,7 @@ function IconCard({ icon }: { icon: Icon }) {
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: reduceMotion ? 0 : FLIP_SECONDS, ease: PAGE_EASE }}
       >
-        <CardFront icon={icon} hidden={flipped} onFlip={flip} />
+        <CardFront icon={icon} tag={tag} hidden={flipped} onFlip={flip} />
         <CardBack icon={icon} hidden={!flipped} onFlip={flip} />
       </motion.div>
     </div>
@@ -287,7 +288,7 @@ function Directory({ icons }: { icons: Icon[] }) {
   const reset = () => setFilters({ q: null, role: null, sport: null, cause: null });
 
   return (
-    <section aria-label="Directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+    <section id="directory" aria-label="Directory" className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
       <SportArtDefs sports={sports} />
       <div className="mb-5 sm:mb-8 space-y-3 sm:space-y-5">
         <SearchBox
@@ -358,7 +359,7 @@ function Directory({ icons }: { icons: Icon[] }) {
 
 // ─── Root Component ───────────────────────────────────────────────────────────
 
-export default function FanFunds({ icons }: { icons: Icon[] }) {
+export default function FanFunds({ icons, featured }: { icons: Icon[]; featured?: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="border-b border-[#d4c9b0] py-7 sm:py-12 text-center px-4">
@@ -376,6 +377,8 @@ export default function FanFunds({ icons }: { icons: Icon[] }) {
           If one of them won you your fantasy league or saved your bracket, this is a way to say thank you.
         </p>
       </div>
+
+      {featured}
 
       <Directory icons={icons} />
     </MotionConfig>
