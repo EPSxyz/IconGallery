@@ -3,6 +3,7 @@
 export type Charity = {
   id: number;
   name: string;
+  ein?: string | null; // US tax ID, 9 digits; not in the bundled snapshot
   mission_statement: string | null;
   description: string | null;
   propublica_url: string | null;

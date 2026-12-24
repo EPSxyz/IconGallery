@@ -11,7 +11,7 @@ const FIGURES = "name,entity_type,annual_revenue,total_expenses,net_assets,grant
 const SELECT =
   "id,name,category,subcategory,claimed,image_url," +
   "icon_charities(relationship_type,significance,sources," +
-  `charities(id,mission_statement,description,donation_url,image_url,${FIGURES},` +
+  `charities(id,ein,mission_statement,description,donation_url,image_url,${FIGURES},` +
   `fiscal_sponsor:fiscal_sponsor_id(${FIGURES}))),` +
   "icon_recognitions(id,year,level,sources,recognitions(name),charities(name))";
 

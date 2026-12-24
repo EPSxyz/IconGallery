@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import Link from "next/link";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { CheckCircle2, X, Heart, FileText, UserCheck, Search, RotateCw } from "lucide-react";
+import { charityNavigatorUrl } from "@/lib/charityNavigator";
 import { isPublicCharity, type Charity, type Icon, type Source, type SponsorFigures } from "@/lib/icons";
 
 const PAGE_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
@@ -447,6 +448,7 @@ function Modal({
               {icon.charities.map((c) => {
                 const donate = safeUrl(c.donation_url);
                 const filing = safeUrl(c.propublica_url);
+                const ratingPage = charityNavigatorUrl(c.ein);
                 return (
                 <div key={c.id} className="p-6 space-y-4">
                   {/* charity name */}
@@ -508,6 +510,13 @@ function Modal({
                   </div>
                   {!donate && (
                     <p className="text-xs text-[#6b6252] font-sans">We haven&apos;t found a donation page for this organization yet.</p>
+                  )}
+                  {ratingPage && (
+                    <p className="text-[11px] text-[#6b6252] font-sans">
+                      <a href={ratingPage} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#2c2c2c]">
+                        See this charity on Charity Navigator
+                      </a>
+                    </p>
                   )}
                   <SourceLinks sources={c.sources} />
                 </div>
