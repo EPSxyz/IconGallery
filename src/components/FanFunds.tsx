@@ -287,9 +287,9 @@ function Directory({ icons }: { icons: Icon[] }) {
   const reset = () => setFilters({ q: null, role: null, sport: null, cause: null });
 
   return (
-    <section aria-label="Directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <section aria-label="Directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
       <SportArtDefs sports={sports} />
-      <div className="mb-8 space-y-5">
+      <div className="mb-5 sm:mb-8 space-y-3 sm:space-y-5">
         <SearchBox
           label="Search by name, sport, charity or cause"
           placeholder="Search a name, sport or cause"
@@ -361,7 +361,7 @@ function Directory({ icons }: { icons: Icon[] }) {
 export default function FanFunds({ icons }: { icons: Icon[] }) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="border-b border-[#d4c9b0] py-12 text-center px-4">
+      <div className="border-b border-[#d4c9b0] py-7 sm:py-12 text-center px-4">
         <p className="text-[11px] tracking-widest uppercase text-[#6b6252] font-sans mb-3">
           The Charities Your Favorite Athletes Champion
         </p>

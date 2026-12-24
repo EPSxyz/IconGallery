@@ -66,15 +66,15 @@ export default function DonateAndTell({ person, charity, href, trial }: { person
 
   return (
     <>
-      <button type="button" onClick={() => open("form")} className={`${small} border border-[#3f6b4c] text-[#34593f] hover:bg-[#3f6b4c] hover:text-white`}>
-        I Donated
-      </button>
       {href && (
         <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => open("ask")} className={`${small} bg-[#3f6b4c] hover:bg-[#34593f] text-white`}>
           <Heart className="w-3.5 h-3.5" aria-hidden="true" />
           Donate
         </a>
       )}
+      <button type="button" onClick={() => open("form")} className={`${small} border border-[#3f6b4c] text-[#34593f] hover:bg-[#3f6b4c] hover:text-white`}>
+        I Donated
+      </button>
 
       {/* a sheet at the foot of a phone, a box in the middle of anything wider */}
       <dialog
@@ -107,7 +107,7 @@ export default function DonateAndTell({ person, charity, href, trial }: { person
         {step === "form" && (
           <form onSubmit={handleSubmit} className="mt-1 space-y-3.5" noValidate>
             <p className="text-base text-[#4a3e2e] font-sans">To {charity}</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-[1.3fr_1fr] items-start gap-3">
               <FormField label="When" required error={errors.donated_on}>
                 {(p) => <input {...p} type="date" min="1950-01-01" max={today()} value={form.donated_on} onChange={set("donated_on")} />}
               </FormField>
