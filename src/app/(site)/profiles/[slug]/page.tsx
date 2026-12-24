@@ -3,17 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, UserCheck } from "lucide-react";
 import AwardsPanel from "@/components/AwardsPanel";
+import DonateAndTell from "@/components/DonateAndTell";
 import { CharityActions, CharityFacts, Fact } from "@/components/CharityDetails";
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
-import SimilarCharities from "@/components/SimilarCharities";
 import SourceLinks from "@/components/SourceLinks";
 import { getIcons } from "@/lib/directory";
 import { donationForm } from "@/lib/donations";
-import { countPeople, iconLabel, listNames, relationshipLabel } from "@/lib/format";
+import { countPeople, iconLabel, listNames, relationshipLabel, safeUrl } from "@/lib/format";
 import { buildCharities, type Icon } from "@/lib/icons";
-import { similarCharities, takesDonations } from "@/lib/similar";
 import { pageMetadata, SERIF } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,10 +42,9 @@ export default async function ProfilePage({ params }: Props) {
 
   const donations = await donationForm();
   const donor = donations === "closed" ? undefined : { to: icon.name, trial: donations === "trial" };
-  const entries = buildCharities(icons);
-  // With nowhere to give, point the fan to charities that work on the same causes
-  const similar = icon.charities.some(takesDonations) ? [] : similarCharities(icon.charities, entries, icon.subcategory);
-  const supportersOf = new Map(entries.map((e) => [e.charity.id, e.supporters.map((s) => s.icon)]));
+  // With nowhere to give, point the fan to a charity of their choosing. That section has the one "I Donated" button.
+  const nowhereToGive = !icon.charities.some((c) => safeUrl(c.donation_url));
+  const supportersOf = new Map(buildCharities(icons).map((e) => [e.charity.id, e.supporters.map((s) => s.icon)]));
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -83,19 +81,27 @@ export default async function ProfilePage({ params }: Props) {
             <CharityFacts c={c}>
               {c.significance && <Fact label="How They're Involved">{c.significance}</Fact>}
             </CharityFacts>
-            <CharityActions c={c} donor={donor} />
+            <CharityActions c={c} donor={nowhereToGive ? undefined : donor} />
             <SourceLinks sources={c.sources} />
             <AlsoSupporting charity={c} others={(supportersOf.get(c.id) ?? []).filter((i) => i.id !== icon.id)} />
           </section>
         ))}
 
-        {similar.length > 0 && (
-          <SimilarCharities
-            heading={`Give in ${icon.name}'s honor`}
-            intro={`We haven't found a way for fans to donate to ${icon.name}'s ${icon.charities.length === 1 ? "charity" : "charities"}. You can still say thank you by giving to a charity that works on the same causes.`}
-            suggestions={similar}
-            donor={donor}
-          />
+        {nowhereToGive && (
+          <section aria-labelledby="in-honor" className="px-6 py-8 sm:px-10 bg-[#f3ecda]">
+            <h2 id="in-honor" className="text-2xl font-semibold text-[#3a2e1e] leading-snug text-balance" style={SERIF}>
+              Give in {icon.name}&apos;s honor
+            </h2>
+            <p className="mt-2 text-sm text-[#2c2c2c] font-sans leading-relaxed">
+              We haven&apos;t found a way for fans to donate to {icon.name}&apos;s {icon.charities.length === 1 ? "charity" : "charities"}.
+              You can still say thank you by giving to a charity that works on the same causes.
+            </p>
+            {donor && (
+              <div className="mt-4 flex sm:max-w-xs">
+                <DonateAndTell person={donor.to} charity={null} href={null} trial={donor.trial} />
+              </div>
+            )}
+          </section>
         )}
 
         <MissedSomething about={`${icon.name} (/profiles/${icon.slug})`} />

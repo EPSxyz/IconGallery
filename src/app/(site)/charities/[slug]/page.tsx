@@ -6,12 +6,10 @@ import { CharityActions, CharityFacts } from "@/components/CharityDetails";
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
-import SimilarCharities from "@/components/SimilarCharities";
 import SourceLinks from "@/components/SourceLinks";
 import { getIcons } from "@/lib/directory";
 import { countPeople, iconLabel, levelLabel, listNames, relationshipLabel } from "@/lib/format";
 import { buildCharities } from "@/lib/icons";
-import { similarCharities, takesDonations } from "@/lib/similar";
 import { pageMetadata, SERIF } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -44,9 +42,6 @@ export default async function CharityPage({ params }: Props) {
   const entry = await findCharity(slug);
   if (!entry) notFound();
   const { charity, supporters } = entry;
-  const similar = takesDonations(charity)
-    ? []
-    : similarCharities([charity], buildCharities(await getIcons()), supporters[0]?.icon.subcategory);
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -67,14 +62,6 @@ export default async function CharityPage({ params }: Props) {
           <CharityFacts c={charity} />
           <CharityActions c={charity} />
         </section>
-
-        {similar.length > 0 && (
-          <SimilarCharities
-            heading="Give to a similar charity"
-            intro="`We haven't found a way for the public to donate to this charity. These charities work on the same causes and take donations."
-            suggestions={similar}
-          />
-        )}
 
         <section className="px-6 py-8 sm:px-10">
           <SectionHeading>

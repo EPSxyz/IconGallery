@@ -7,7 +7,7 @@ import PrivacyNote from "@/components/PrivacyNote";
 import { checkMessage, sendMessage, SEND_FAILED } from "@/lib/messages";
 import { SERIF } from "@/lib/site";
 
-const BLANK = { donated_on: "", amount: "", message: "", email: "" };
+const BLANK = { charity_name: "", donated_on: "", amount: "", message: "", email: "" };
 const green = "w-full bg-[#3f6b4c] hover:bg-[#34593f] disabled:opacity-60 text-white text-base font-semibold font-sans py-3 rounded-sm transition-colors cursor-pointer";
 const outline = "w-full border border-[#3a2e1e] text-[#2c2c2c] hover:bg-[#e8dfc8] text-base font-semibold font-sans py-3 rounded-sm transition-colors cursor-pointer";
 const small = "flex-1 flex items-center justify-center gap-2 text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200 cursor-pointer";
@@ -20,8 +20,8 @@ function today() {
 
 // Donate opens the charity's site in a new tab and leaves a question here for when they come back.
 // Nothing is remembered in the browser: closing the page forgets it.
-// `compact` leaves out the second button, for lists.
-export default function DonateAndTell({ person, charity, href, trial, compact }: { person: string; charity: string; href: string | null; trial: boolean; compact?: boolean }) {
+// With no `charity`, the gift went to one of the visitor's choosing, so the form asks which.
+export default function DonateAndTell({ person, charity, href, trial }: { person: string; charity: string | null; href: string | null; trial: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [step, setStep] = useState<"ask" | "form" | "sent">("ask");
@@ -48,7 +48,7 @@ export default function DonateAndTell({ person, charity, href, trial, compact }:
     const { fields, errors: found } = checkMessage("donation", {
       ...form,
       icon_name: person,
-      charity_name: charity,
+      charity_name: charity ?? form.charity_name,
       email_ok: mayEmail ? "yes" : "no",
     });
     if (!confirmed) found.confirmed = "Please tick this box to confirm.";
@@ -68,16 +68,14 @@ export default function DonateAndTell({ person, charity, href, trial, compact }:
   return (
     <>
       {href && (
-        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={compact ? `Donate to ${charity}` : undefined} onClick={() => open("ask")} className={`${small} bg-[#3f6b4c] hover:bg-[#34593f] text-white`}>
+        <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => open("ask")} className={`${small} bg-[#3f6b4c] hover:bg-[#34593f] text-white`}>
           <Heart className="w-3.5 h-3.5" aria-hidden="true" />
           Donate
         </a>
       )}
-      {!compact && (
-        <button type="button" onClick={() => open("form")} className={`${small} border border-[#3f6b4c] text-[#34593f] hover:bg-[#3f6b4c] hover:text-white`}>
-          I Donated
-        </button>
-      )}
+      <button type="button" onClick={() => open("form")} className={`${small} border border-[#3f6b4c] text-[#34593f] hover:bg-[#3f6b4c] hover:text-white`}>
+        I Donated
+      </button>
 
       {/* a sheet at the foot of a phone, a box in the middle of anything wider */}
       <dialog
@@ -109,7 +107,16 @@ export default function DonateAndTell({ person, charity, href, trial, compact }:
 
         {step === "form" && (
           <form onSubmit={handleSubmit} className="mt-1 space-y-3.5" noValidate>
-            <p className="text-base text-[#4a3e2e] font-sans">To {charity}</p>
+            {charity ? (
+              <p className="text-base text-[#4a3e2e] font-sans">To {charity}</p>
+            ) : (
+              <>
+                <p className="text-base text-[#4a3e2e] font-sans">In honor of {person}</p>
+                <FormField label="Charity you gave to" required error={errors.charity_name}>
+                  {(p) => <input {...p} type="text" maxLength={300} autoComplete="off" value={form.charity_name} onChange={set("charity_name")} />}
+                </FormField>
+              </>
+            )}
             <div className="grid grid-cols-[1.3fr_1fr] items-start gap-3">
               <FormField label="When" required error={errors.donated_on}>
                 {(p) => <input {...p} type="date" min="1950-01-01" max={today()} value={form.donated_on} onChange={set("donated_on")} />}
