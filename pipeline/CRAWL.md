@@ -1,10 +1,14 @@
 # Claude: daily run
 
-Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Do step 0, which happens every day. Then run `python3 pipeline/ff.py next`.
 
-- `"job": "none"`: stop immediately. This is normal on rest days.
+- `"job": "none"`: stop there. This is normal on rest days.
 - `"job": "refresh"`: follow `pipeline/REFRESH.md`.
 - `"job": "crawl"`: continue below. Keep the `run_id`.
+
+## 0. The home page's lineup
+
+Run `python3 pipeline/ff.py season`. It opens no run, so it's safe even when another run is going. For each season where `lineup_due` is true, follow `pipeline/SEASONS.md` to set the lineup. If none is due, or it reports a `problem`, go on.
 
 ## 1. Follow-ups first
 
@@ -25,6 +29,8 @@ To resubmit, add `"replaces": <id>` and `"response": "what you changed, or why i
 Look for charitable ties with a few searches each: foundation, charity ambassador, nonprofit partnership, donation, community award. **Open every page you cite.** A search snippet is not a source.
 
 If an item has `already_reviewed`, it was checked recently: don't research it. Give it the outcome `no_ties` if that is its `result`, or `researched` if it says `submitted`.
+
+Items marked `in_season` come first: finish them before the rest, because the home page features that sport now or within 60 days.
 
 For each other icon:
 1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the description matches. If you can't tell two people apart, add the concern `identity_uncertain`.
@@ -87,6 +93,8 @@ Skip this step if every item in your batch was `backfill`. Otherwise, `funnel_pe
 ```json
 [{"name": "", "category": "Athlete", "subcategory": "Football", "reason": "2026 Walter Payton nominee", "score": 80, "source_url": "https://"}]
 ```
+
+**Look ahead.** Aim for about two thirds of the names you add to fit the current and coming seasons in `ff.py season`, using each group's `who` and `sources`: for example tournament coaches in January and February, or likely Olympians in spring 2028. Start with the season that has the fewest people on the site. Keep the last third for `PROJECT.md`'s balance, whatever the season. In-season names get 15 extra points on their own, so score them as usual.
 
 Score by how widely known the person is and how likely you'll find a well-documented tie: household name 90, league or chart star 70, known mainly to fans 40. Also add people you noticed while researching others. `already_known` or `already_reviewed` in the reply means the name was skipped, which is fine. Record award nominees as `recognition` claims only when you research that person.
 

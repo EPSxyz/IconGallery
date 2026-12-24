@@ -9,6 +9,8 @@ Migrations run once each, in order, in Supabase's SQL Editor:
 5. `migrations/005_messages.sql`: stores what people send through the contact and claim forms. The forms can't deliver anything until this has run.
 6. `migrations/006_wording.sql`: plainer, warmer profile text and tidier charity names. Skips any text that has changed since.
 
+7. `migrations/007_seasons.sql`: lets the daily run keep the home page's seasonal lineup current. The section works without it, using `src/data/season-picks.json`.
+
 Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so every function must include one. Load the `safeupdate` extension when running the tests to catch this.
 
 `tests/rules.sql` checks the rules. It writes test rows, so run it only against a disposable local copy.

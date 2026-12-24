@@ -1,12 +1,25 @@
 # Gemini: daily run
 
-Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Do step 0 once per session. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop immediately. This is normal.
 - `"job": "audit"`: do steps 1 to 4.
 - `"job": "suggest"`: do steps 2 to 4.
 
+## 0. Check the home page's lineup
+
+Run `python3 pipeline/ff.py season`. For each season that has `now` true or starts within 14 days, look at `lineup.picks` where `checked` is false. Open each `source` and decide whether the person fits their group's `who`, today. Then run `ff.py season-check SEASON checks.json`:
+
+```json
+[{"icon_id": 97, "ok": true},
+ {"icon_id": 12, "ok": false, "note": "His team was eliminated on January 17."}]
+```
+
+`ok: false` takes the person off the home page's lineup at once and keeps them out for that season, so use it only when you're sure. If you can't open the source, leave the person unchecked. Skip this step if `lineup` shows a `problem`.
+
 ## 1. Audit every claim in `items`
+
+Items marked `in_season` come first, because the home page features that sport now or soon. Audit every item just as strictly.
 
 You are checking another model's work. Assume it can be wrong. Your job is to catch mistakes, not to help claims through.
 
@@ -57,7 +70,7 @@ If `suggest_cap` is 0, skip this step.
 
 Use "Who is in scope", "Who is worth adding" and "The balance we want" in `PROJECT.md`.
 
-1. Look through `already_known` for gaps: which sports, teams, eras, causes or groups of people are thin?
+1. Look through `already_known` for gaps: which sports, teams, eras, causes or groups of people are thin? Aim for about two thirds to fit the current and coming seasons in `ff.py season`, and the rest to fill other gaps.
 2. Suggest living, widely known athletes, coaches and broadcasters who fill those gaps. No other kinds of celebrity.
 3. Skip anyone in `already_known`. Fewer strong names beat a full list.
 

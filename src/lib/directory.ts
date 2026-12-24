@@ -3,6 +3,7 @@
 import { cache } from "react";
 import snapshot from "@/data/icons-snapshot.json";
 import { buildIcons, type Icon, type RawIconRow } from "@/lib/icons";
+import type { SeasonData } from "@/lib/seasons";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
@@ -39,5 +40,31 @@ export const getIcons = cache(async (): Promise<Icon[]> => {
     if (SUPABASE_URL && SUPABASE_ANON_KEY && !building) throw err;
     console.warn("[icons] Using the bundled snapshot:", err);
     return buildIcons(snapshot as unknown as RawIconRow[]);
+  }
+});
+
+async function readTable<T>(query: string): Promise<T[]> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, {
+    headers: { apikey: SUPABASE_ANON_KEY!, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    next: { revalidate: 300 },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Supabase answered ${res.status}`);
+  return res.json();
+}
+
+// Lineups and date changes set by the daily run. The featured section works without them, so a
+// failure here never takes the page down.
+export const getSeasonData = cache(async (): Promise<SeasonData> => {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return { picks: [], changes: [] };
+  try {
+    const [picks, changes] = await Promise.all([
+      readTable<SeasonData["picks"][number]>("season_picks?select=season,icon_id,grp,pos"),
+      readTable<SeasonData["changes"][number]>("season_changes?select=season,cancelled,shown,lead"),
+    ]);
+    return { picks, changes };
+  } catch (err) {
+    console.warn("[seasons] Using the starter lineups:", err);
+    return { picks: [], changes: [] };
   }
 });
