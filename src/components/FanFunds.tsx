@@ -345,6 +345,7 @@ export default function FanFunds({ icons }: { icons: Icon[] }) {
         </h1>
         <p className="mt-4 text-base text-[#6b6252] font-sans max-w-lg mx-auto leading-relaxed">
           Find out which causes your favorite athletes, coaches and broadcasters care about, and how you can support them too.
+          If one of them won you your fantasy league or saved your bracket, this is a way to say thank you.
         </p>
       </div>
 

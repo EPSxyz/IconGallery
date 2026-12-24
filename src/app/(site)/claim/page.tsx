@@ -14,8 +14,9 @@ export default async function ClaimPage({ searchParams }: { searchParams: Promis
   return (
     <FramedPage eyebrow="Claim a Profile" title="Is this your profile?">
       <p className="text-sm text-[#6b6252] font-sans mb-8 leading-relaxed">
-        We&apos;d love your help getting it right. Tell us who you are and what needs updating. Once we have confirmed the
-        details with you, we&apos;ll make the changes and add a green badge to show the profile is claimed.
+        Your profile is where fans can find the causes you champion, and we&apos;d love your help getting it right. Tell us
+        who you are and what needs updating. Once we have confirmed the details with you, we&apos;ll make the changes and
+        add a green badge to show the profile is claimed.
       </p>
       <ClaimForm key={prefill} prefill={prefill} />
     </FramedPage>
