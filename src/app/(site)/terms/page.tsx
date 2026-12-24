@@ -64,6 +64,12 @@ export default function TermsPage() {
           whether your gift is tax-deductible. We cannot issue receipts or refunds, and we don&apos;t control how a gift
           is used.
         </p>
+        <p>
+          If you tell us about a gift you made, please make sure the details are true. We rely on your word and don&apos;t
+          confirm gifts with the charity, so our record is not a receipt or proof of a donation. You allow us to pass your
+          message on to the person it is for, but we may choose not to, and we can&apos;t promise that they will see it or
+          reply. Our <Link href="/privacy#donation-notes">Privacy Policy</Link> explains how we handle these details.
+        </p>
       </Section>
 
       <Section id="corrections" title="4. Corrections and concerns">

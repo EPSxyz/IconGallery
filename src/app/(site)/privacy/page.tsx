@@ -36,6 +36,11 @@ export default function PrivacyPage() {
             and the updates you would like.
           </li>
           <li>
+            <strong>Donation notes:</strong>{" "}if you choose to tell us about a gift you made, the person and charity it was
+            for, the date and the amount. You can also add a message for that person, your email address, and your permission
+            for us or them to email you.
+          </li>
+          <li>
             <strong>Technical information:</strong> like most websites, ours receives your IP address, browser type, the
             page you asked for and the time. Our hosting provider processes this to deliver the site and keep it secure.
           </li>
@@ -63,11 +68,15 @@ export default function PrivacyPage() {
         <ul>
           <li>read and answer your message;</li>
           <li>confirm who is claiming a profile, and update that profile;</li>
+          <li>
+            keep a record of the support fans tell us about, and pass on messages, as{" "}
+            <a href="#donation-notes">section 5</a> explains;
+          </li>
           <li>correct and improve the directory;</li>
           <li>keep the site running, secure and free of abuse; and</li>
           <li>meet legal obligations and protect legal rights.</li>
         </ul>
-        <p>We don&apos;t add you to a mailing list because you contacted us.</p>
+        <p>We don&apos;t add you to a mailing list because you contacted us or told us about a gift.</p>
       </Section>
 
       <Section id="share" title="4. Who can see it">
@@ -78,13 +87,41 @@ export default function PrivacyPage() {
             hosts it, and <a href="https://supabase.com/privacy">Supabase</a>, which provides our database and reviewer sign-in;
           </li>
           <li>when the law requires it, or when we need to protect someone&apos;s safety or legal rights;</li>
+          <li>with the person you wrote a message for, or their team, as <a href="#donation-notes">section 5</a> explains;</li>
           <li>with a new operator, if Fan Funds changes hands, under the promises in this policy; or</li>
           <li>when you ask us to or agree to it.</li>
         </ul>
         <p>If you claim a profile, we may contact the person listed, or their team, to confirm your request.</p>
       </Section>
 
-      <Section id="listed" title="5. If you are listed in the directory">
+      <Section id="donation-notes" title="5. If you tell us about a donation">
+        <p>
+          Telling us about a gift is always optional, and you can do it without giving your name or email address. Here is what
+          happens to what you send:
+        </p>
+        <ul>
+          <li>
+            <strong>Your message</strong>{" "}may go to the person it is for, or to their team, along with the charity and the date
+            of your gift. We read messages first and may not pass on every one. We don&apos;t publish them on the site.
+          </li>
+          <li>
+            <strong>The amount</strong>{" "}stays with us. We don&apos;t publish it or tell the person how much you gave. We may
+            share combined figures that don&apos;t identify anyone, such as the total that fans say they gave to a cause.
+          </li>
+          <li>
+            <strong>Your email address</strong>{" "}is never published. We use it, or give it to the person your message is for or
+            their team, only if you tick the box that allows it, and only to contact you about your gift or message. That can
+            include a thank-you, such as a gift or other recognition.
+          </li>
+        </ul>
+        <p>
+          You can change your mind at any time by writing to <ContactEmail />. We will stop emailing you and, if we have already
+          passed your address on, ask the person or their team to stop too. They handle what they receive under their own privacy
+          practices. If you didn&apos;t leave an email address, tell us the charity, date and amount so that we can find your note.
+        </p>
+      </Section>
+
+      <Section id="listed" title="6. If you are listed in the directory">
         <p>
           Our profiles are about public figures and their charitable work. They can include a person&apos;s name, sport or
           profession, the charities they are connected to, how they are involved, and awards for that work. We gather this
@@ -98,18 +135,18 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section id="links" title="6. Donating and other websites">
+      <Section id="links" title="7. Donating and other websites">
         <p>
           Donate buttons, filings and source links take you to websites we don&apos;t run. We never receive your payment
-          details, and we aren&apos;t told whether you gave. Those websites have their own privacy policies, which are worth
+          details, and we don&apos;t know whether you gave unless you tell us. Those websites have their own privacy policies, which are worth
           reading before you share information with them.
         </p>
       </Section>
 
-      <Section id="keep" title="7. How long we keep it, and how we protect it">
+      <Section id="keep" title="8. How long we keep it, and how we protect it">
         <p>
-          We keep messages and claims for as long as we need them to respond, to keep a record of who claimed a profile, and
-          to meet legal obligations. You can ask us to delete yours sooner.
+          We keep messages, claims and donation notes for as long as we need them to respond, to keep a record of who claimed
+          a profile and of the support fans have told us about, and to meet legal obligations. You can ask us to delete yours sooner.
         </p>
         <p>
           We limit access to the people who need it and use providers that encrypt data as it travels to and from the site.
@@ -117,7 +154,7 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section id="choices" title="8. Your choices and rights">
+      <Section id="choices" title="9. Your choices and rights">
         <p>
           Wherever you live, you can ask us what personal information we hold about you, and ask us to correct or delete it.
           The law where you live may give you further rights. We won&apos;t treat you differently for using them.
@@ -129,7 +166,7 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section id="children" title="9. Children">
+      <Section id="children" title="10. Children">
         <p>
           Fans of all ages may browse the directory, but our forms are not meant for children under 13, and we don&apos;t
           knowingly collect their personal information. If you think a child has sent us some, please tell us and we will
@@ -137,21 +174,21 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
-      <Section id="international" title="10. Visitors outside the United States">
+      <Section id="international" title="11. Visitors outside the United States">
         <p>
           Fan Funds is run for a US audience. If you contact us from elsewhere, your information may be processed in the
           United States and in other countries where our providers operate, where privacy laws may differ from yours.
         </p>
       </Section>
 
-      <Section id="changes" title="11. Changes to this policy">
+      <Section id="changes" title="12. Changes to this policy">
         <p>
           If we change this policy, we will post the new version here with a new date. If a change significantly affects
           information you have already given us, we will take reasonable steps to let you know.
         </p>
       </Section>
 
-      <Section id="contact" title="12. Contact us">
+      <Section id="contact" title="13. Contact us">
         <p>For any privacy question or request, use the contact form at the foot of the site or write to <ContactEmail />.</p>
       </Section>
     </LegalPage>
