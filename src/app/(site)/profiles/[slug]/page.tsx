@@ -9,6 +9,7 @@ import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
 import SourceLinks from "@/components/SourceLinks";
+import { profileAwards } from "@/lib/awards";
 import { getIcons } from "@/lib/directory";
 import { donationForm } from "@/lib/donations";
 import { countPeople, iconLabel, listNames, relationshipLabel, safeUrl } from "@/lib/format";
@@ -64,8 +65,6 @@ export default async function ProfilePage({ params }: Props) {
           </div>
         </header>
 
-        <AwardsPanel awards={icon.recognitions} />
-
         {/* one section per charity, their own organizations first */}
         {icon.charities.map((c) => (
           <section key={c.id} aria-labelledby={`charity-${c.id}`} className="px-6 py-8 sm:px-10 space-y-4">
@@ -103,6 +102,8 @@ export default async function ProfilePage({ params }: Props) {
             )}
           </section>
         )}
+
+        <AwardsPanel awards={profileAwards(icon)} />
 
         <MissedSomething about={`${icon.name} (/profiles/${icon.slug})`} />
 
