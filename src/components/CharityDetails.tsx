@@ -1,5 +1,6 @@
 import { FileText, Heart } from "lucide-react";
 import DonateAndTell from "@/components/DonateAndTell";
+import DonateLink from "@/components/DonateLink";
 import { charityNavigatorUrl } from "@/lib/charityNavigator";
 import { filingLabel, filingUrl, formatMoney, headlineMetric, isOldFiling, safeUrl } from "@/lib/format";
 import { isPublicCharity, type CharityEntry, type SponsorFigures } from "@/lib/icons";
@@ -69,8 +70,8 @@ export function Fact({ label, children }: { label: string; children: React.React
 }
 
 // Tax filing and donate buttons, with the Charity Navigator link kept small beneath them
-// With `donor`, visitors can also tell us about a gift made in that person's honor.
-export function CharityActions({ c, donor }: { c: CharityInfo; donor?: { to: string; trial: boolean } }) {
+// `iconId` is whose profile this is on, if anyone's. With `donor`, visitors can also tell us about a gift made in that person's honor.
+export function CharityActions({ c, iconId, donor }: { c: CharityInfo; iconId?: number; donor?: { to: string; trial: boolean } }) {
   const donate = safeUrl(c.donation_url);
   const filing = filingUrl(c);
   // Many private foundations are funded by the athlete and don't take gifts, so don't invite any without a link
@@ -87,13 +88,13 @@ export function CharityActions({ c, donor }: { c: CharityInfo; donor?: { to: str
           </a>
         )}
         {donor && !closed ? (
-          <DonateAndTell person={donor.to} charity={c.name} href={donate} trial={donor.trial} />
+          <DonateAndTell person={donor.to} charity={c.name} donate={donate ? { href: donate, charityId: c.id, iconId } : null} trial={donor.trial} />
         ) : donate && (
-          <a href={donate} target="_blank" rel="noopener noreferrer"
+          <DonateLink href={donate} charityId={c.id} iconId={iconId}
             className="flex-1 flex items-center justify-center gap-2 bg-[#4a7c59] hover:bg-[#3a6147] text-white text-[11px] tracking-widest uppercase font-sans py-3 rounded-sm transition-colors duration-200">
             <Heart className="w-3.5 h-3.5" aria-hidden="true" />
             Donate
-          </a>
+          </DonateLink>
         )}
       </div>
       {!donate && (

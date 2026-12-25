@@ -81,7 +81,7 @@ export default async function ProfilePage({ params }: Props) {
             <CharityFacts c={c}>
               {c.significance && <Fact label="How They're Involved">{c.significance}</Fact>}
             </CharityFacts>
-            <CharityActions c={c} donor={nowhereToGive ? undefined : donor} />
+            <CharityActions c={c} iconId={icon.id} donor={nowhereToGive ? undefined : donor} />
             <SourceLinks sources={c.sources} />
             <AlsoSupporting charity={c} others={(supportersOf.get(c.id) ?? []).filter((i) => i.id !== icon.id)} />
           </section>
@@ -98,7 +98,7 @@ export default async function ProfilePage({ params }: Props) {
             </p>
             {donor && (
               <div className="mt-4 flex sm:max-w-xs">
-                <DonateAndTell person={donor.to} charity={null} href={null} trial={donor.trial} />
+                <DonateAndTell person={donor.to} charity={null} donate={null} trial={donor.trial} />
               </div>
             )}
           </section>

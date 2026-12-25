@@ -42,7 +42,7 @@ export type Featured = {
   intro: string;
   sport: string;
   people: { id: number; tag: string | null }[];
-  focus: { name: string; slug: string; donate: string; supporter: string } | null;
+  focus: { charityId: number; iconId: number; name: string; slug: string; donate: string; supporter: string } | null;
   seeAll: { label: string; href: string };
 };
 
@@ -140,7 +140,7 @@ function feature(season: Season, icons: Icon[], picks: SeasonPick[], today: stri
     intro: type.intro,
     sport: type.sport,
     people: people.map(({ icon, tag }) => ({ id: icon.id, tag })),
-    focus: { name: charity.name, slug: charity.slug, donate: safeUrl(charity.donation_url)!, supporter: icon.name },
+    focus: { charityId: charity.id, iconId: icon.id, name: charity.name, slug: charity.slug, donate: safeUrl(charity.donation_url)!, supporter: icon.name },
     seeAll: type.see_all,
   };
 }

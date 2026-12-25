@@ -9,6 +9,7 @@ Migrations run once each, in order, in Supabase's SQL Editor:
 5. `migrations/005_messages.sql`: stores what people send through the contact and claim forms. The forms can't deliver anything until this has run.
 6. `migrations/006_wording.sql`: plainer, warmer profile text and tidier charity names. Skips any text that has changed since.
 7. `migrations/007_seasons_and_donations.sql`: lets the daily run keep the home page's seasonal lineup current (the section works without it, using `src/data/season-picks.json`), and lets the "I donated" form save (it stays hidden on the live site until this has run).
+9. `migrations/009_donate_clicks.sql`: counts presses of each Donate button by day, person and charity, with nothing about the visitor. Totals are on the Donate clicks tab of `/review`. Works before or after 008.
 
 Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so every function must include one. Load the `safeupdate` extension when running the tests to catch this.
 
