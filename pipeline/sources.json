@@ -1,6 +1,6 @@
 {
   "about": "Where to find names. Search for the current season's official announcement from each body, and use the exact award name below.",
-  "award_levels": "Record every winner, whatever the year. Record nominees only for the last five seasons, or the last three where each team names one (Walter Payton, Roberto Clemente, King Clancy). Don't add someone only because their team nominated them. `year` is the award's own year; for a season that spans two years, the year it began.",
+  "award_levels": "Record every winner, whatever the year. Record nominees only for the last five seasons, or the last three where each team names one (Walter Payton, Roberto Clemente, King Clancy). Don't add someone only because their team nominated them. `year` is the award's own year; for a season that spans two years, the year it began. The Awards page lists every winner and nominee, with or without a profile, from src/data/award-honorees.json: when an award announces new names, add them there in a pull request.",
   "awards": [
     {
       "name": "Walter Payton NFL Man of the Year",
@@ -148,7 +148,7 @@
       "name": "Players Trust Philanthropist of the Year",
       "organization": "MLB Players Trust",
       "category": "Athlete",
-      "when": "yearly since 2023"
+      "when": "yearly since 2024"
     },
     {
       "name": "Dow Impact Award",

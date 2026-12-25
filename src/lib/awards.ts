@@ -1,5 +1,8 @@
 // The awards page: which awards belong to which sport, and who is listed for each.
+// Winners and nominees come from src/data/award-honorees.json, copied from each award's public
+// records, so everyone is listed whether or not they have a profile.
 
+import honorees from "@/data/award-honorees.json";
 import type { Icon, Recognition } from "@/lib/icons";
 
 // Team: each club names one person, so 30 or more a year. Finalist: a handful from the whole league.
@@ -7,7 +10,8 @@ type Nominee = "team" | "finalist";
 type AwardInfo = { name: string; nominee: Nominee };
 
 // In page order. Names match pipeline/sources.json. An award missing here still shows, under "More awards".
-const SPORTS: { sport: string; awards: AwardInfo[] }[] = [
+// `profileSport` is the sport as profiles spell it, where that differs from the heading.
+const SPORTS: { sport: string; profileSport?: string; awards: AwardInfo[] }[] = [
   {
     sport: "Football",
     awards: [
@@ -38,7 +42,7 @@ const SPORTS: { sport: string; awards: AwardInfo[] }[] = [
     sport: "Soccer",
     awards: [
       { name: "MLS Humanitarian of the Year", nominee: "finalist" },
-      { name: "Lauren Holiday Impact Award", nominee: "finalist" },
+      { name: "Lauren Holiday Impact Award", nominee: "team" },
     ],
   },
   {
@@ -49,7 +53,7 @@ const SPORTS: { sport: string; awards: AwardInfo[] }[] = [
     ],
   },
   { sport: "Tennis", awards: [{ name: "Arthur Ashe Humanitarian Award", nominee: "finalist" }] },
-  { sport: "NASCAR", awards: [{ name: "Comcast Community Champion of the Year", nominee: "finalist" }] },
+  { sport: "NASCAR", profileSport: "Motorsport", awards: [{ name: "Comcast Community Champion of the Year", nominee: "finalist" }] },
   { sport: "UFC", awards: [{ name: "Forrest Griffin Community Award", nominee: "finalist" }] },
   {
     sport: "All sports",
@@ -62,10 +66,6 @@ const SPORTS: { sport: string; awards: AwardInfo[] }[] = [
 
 const AWARDS = new Map(SPORTS.flatMap((s) => s.awards.map((a) => [a.name, a] as const)));
 
-// Winners are listed from every year. Nominees are listed for the latest seasons only; older
-// nominations stay on the person's own page.
-const SEASONS_LISTED: Record<Nominee, number> = { team: 3, finalist: 5 };
-
 export function levelLabel({ level, recognitions }: Pick<Recognition, "level" | "recognitions">): string {
   if (level === "winner") return "Winner";
   if (level === "participant") return "Participant";
@@ -73,41 +73,86 @@ export function levelLabel({ level, recognitions }: Pick<Recognition, "level" | 
   return kind === "team" ? "Team nominee" : kind === "finalist" ? "Finalist" : "Nominee";
 }
 
-export type Honoree = { icon: Icon; years: number[] }; // newest year first
-export type AwardGroup = { name: string; winners: Honoree[]; nominees: Honoree[]; nomineeTitle: string };
+export type Honoree = { name: string; team?: string; slug?: string; won?: boolean }; // slug: only with a profile
+export type AwardYear = { year: number; people: Honoree[] };
+export type AwardGroup = { name: string; nominee: Nominee; winners: AwardYear[]; nominees: AwardYear[] }; // newest first
 export type SportAwards = { sport: string; awards: AwardGroup[] };
 
-// Taking part in a campaign isn't an award, so "participant" entries stay on the person's own page.
+type Listed = { winners: [number, string][]; nominees: Record<string, (string | [string, string])[]> };
+const LISTED = honorees as unknown as Record<string, Listed>;
+const MIXED = "All sports"; // the one section where a person can be from any sport
+
+// "José Ramírez Jr." and "Jose Ramirez" are the same person.
+export function nameKey(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f.'’]/g, "")
+    .toLowerCase()
+    .replace(/-/g, " ")
+    .replace(/ (jr|sr|ii|iii|iv)$/, "")
+    .trim();
+}
+
 export function buildAwards(icons: Icon[]): SportAwards[] {
-  const entries = icons.flatMap((icon) => icon.recognitions.map((award) => ({ icon, award })));
-  const latest = Math.max(...entries.map((e) => e.award.year));
+  const profiles = new Map(icons.map((icon) => [nameKey(icon.name), icon]));
 
-  const group = (name: string): AwardGroup => {
-    const own = entries.filter((e) => e.award.recognitions.name === name);
-    const kind = AWARDS.get(name)?.nominee;
-    const seasons = SEASONS_LISTED[kind ?? "finalist"];
-    return {
-      name,
-      winners: honorees(own.filter((e) => e.award.level === "winner")),
-      nominees: honorees(own.filter((e) => e.award.level === "nominee" && e.award.year > latest - seasons)),
-      nomineeTitle: `${kind === "team" ? "Team nominees" : kind === "finalist" ? "Finalists" : "Nominees"}, last ${seasons === 3 ? "three" : "five"} seasons`,
-    };
-  };
+  const known = SPORTS.map(({ sport, profileSport = sport, awards }) => ({
+    sport,
+    awards: awards.map(({ name, nominee }): AwardGroup => {
+      const listed = LISTED[name] ?? { winners: [], nominees: {} };
+      const person = (fullName: string, team?: string): Honoree => {
+        const icon = profiles.get(nameKey(fullName));
+        // Two people can share a name, so the sport has to match too.
+        const same = icon && (sport === MIXED || icon.subcategory === profileSport);
+        return { name: fullName, team, slug: same ? icon.slug : undefined };
+      };
 
-  const others = [...new Set(entries.map((e) => e.award.recognitions.name))].filter((name) => !AWARDS.has(name)).sort();
-  return [...SPORTS.map((s) => ({ sport: s.sport, names: s.awards.map((a) => a.name) })), { sport: "More awards", names: others }]
-    .map(({ sport, names }) => ({ sport, awards: names.map(group).filter((g) => g.winners.length + g.nominees.length > 0) }))
+      const winners = new Map<number, Honoree[]>();
+      for (const [year, winner] of listed.winners) winners.set(year, [...(winners.get(year) ?? []), person(winner)]);
+      // A win the research run has published but the file doesn't have yet.
+      for (const [year, icon] of winsOnProfiles(icons, name)) {
+        const people = winners.get(year) ?? [];
+        if (!people.some((p) => nameKey(p.name) === nameKey(icon.name))) {
+          winners.set(year, [...people, { name: icon.name, slug: icon.slug }]);
+        }
+      }
+
+      const nominees = Object.entries(listed.nominees).map(([year, people]) => {
+        const won = new Set(winners.get(Number(year))?.map((p) => nameKey(p.name)));
+        return {
+          year: Number(year),
+          people: people.map((p) => {
+            const [fullName, team] = typeof p === "string" ? [p] : p;
+            return { ...person(fullName, team), won: won.has(nameKey(fullName)) };
+          }),
+        };
+      });
+      return { name, nominee, winners: newestFirst(winners), nominees: nominees.sort((a, b) => b.year - a.year) };
+    }),
+  }));
+
+  // Awards on profiles that aren't in the table above. Taking part in a campaign isn't an award, so
+  // "participant" entries stay on the person's own page.
+  const names = new Set(icons.flatMap((icon) => icon.recognitions.map((r) => r.recognitions.name)));
+  const others = [...names].filter((name) => !AWARDS.has(name)).sort().map((name): AwardGroup => {
+    const winners = new Map<number, Honoree[]>();
+    for (const [year, icon] of winsOnProfiles(icons, name)) {
+      winners.set(year, [...(winners.get(year) ?? []), { name: icon.name, slug: icon.slug }]);
+    }
+    return { name, nominee: "finalist", winners: newestFirst(winners), nominees: [] };
+  });
+
+  return [...known, { sport: "More awards", awards: others }]
+    .map((s) => ({ ...s, awards: s.awards.filter((a) => a.winners.length + a.nominees.length > 0) }))
     .filter((s) => s.awards.length > 0);
 }
 
-// One line per person, with all their years, most recent first.
-function honorees(entries: { icon: Icon; award: Recognition }[]): Honoree[] {
-  const people = new Map<number, Honoree>();
-  for (const { icon, award } of entries) {
-    const person = people.get(icon.id) ?? { icon, years: [] };
-    person.years.push(award.year);
-    people.set(icon.id, person);
-  }
-  for (const { years } of people.values()) years.sort((a, b) => b - a);
-  return [...people.values()].sort((a, b) => b.years[0] - a.years[0] || a.icon.name.localeCompare(b.icon.name));
+function winsOnProfiles(icons: Icon[], award: string): [number, Icon][] {
+  return icons.flatMap((icon) =>
+    icon.recognitions.filter((r) => r.recognitions.name === award && r.level === "winner").map((r): [number, Icon] => [r.year, icon]),
+  );
+}
+
+function newestFirst(byYear: Map<number, Honoree[]>): AwardYear[] {
+  return [...byYear].map(([year, people]) => ({ year, people })).sort((a, b) => b.year - a.year);
 }

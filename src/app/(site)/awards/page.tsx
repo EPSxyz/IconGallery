@@ -2,20 +2,19 @@ import Link from "next/link";
 import { Award } from "lucide-react";
 import { PageIntro } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
-import { buildAwards, type Honoree } from "@/lib/awards";
+import { buildAwards, type AwardGroup, type AwardYear, type Honoree } from "@/lib/awards";
 import { getIcons } from "@/lib/directory";
-import { iconLabel } from "@/lib/format";
 import { pageMetadata, SERIF } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Honored for Giving Back",
-  description: "Athletes, coaches and sports broadcasters recognized for their charity and community work, and the awards they received.",
+  description: "The winners and nominees of the awards that honor charity and community work in sports.",
   path: "/awards",
 });
 
 export const revalidate = 300;
 
-const mixed = ["All sports", "More awards"]; // sections where a person's sport isn't obvious
+const RECENT = 9; // award years shown before "Earlier winners"
 const anchor = (sport: string) => sport.toLowerCase().replace(/ /g, "-");
 
 export default async function AwardsPage() {
@@ -23,8 +22,8 @@ export default async function AwardsPage() {
   return (
     <>
       <PageIntro title="Honored for Giving Back">
-        <p>People in our directory who have been recognized for their charity and community work.</p>
-        <p className="mt-3 text-sm">For seasons that span two years, we show the year the season began.</p>
+        <p>The winners and nominees of the awards that honor charity and community work in sports.</p>
+        <p className="mt-3 text-sm">Underlined names open a profile. For seasons that span two years, we show the year the season began.</p>
         <div className="mt-6"><ShareButton title="Honored for giving back, on Fan Funds" /></div>
       </PageIntro>
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
@@ -44,8 +43,8 @@ export default async function AwardsPage() {
                     {g.name}
                   </h3>
                   <div className="p-5 sm:p-8 space-y-8">
-                    <Honorees title="Winners" people={g.winners} showSport={mixed.includes(sport)} />
-                    <Honorees title={g.nomineeTitle} people={g.nominees} showSport={mixed.includes(sport)} />
+                    <Winners years={g.winners} />
+                    <Nominees award={g} />
                   </div>
                 </section>
               ))}
@@ -57,28 +56,85 @@ export default async function AwardsPage() {
   );
 }
 
-function Honorees({ title, people, showSport }: { title: string; people: Honoree[]; showSport: boolean }) {
-  if (people.length === 0) return null;
+const HEADING = "text-[11px] uppercase tracking-widest text-[#6b6252] font-sans mb-3";
+const SUMMARY = "cursor-pointer py-2 text-sm font-sans font-bold text-[#3f6b4c] hover:text-[#2c2c2c]";
+
+function Winners({ years }: { years: AwardYear[] }) {
+  if (years.length === 0) return null;
+  // Don't hide only a few.
+  const shown = years.length > RECENT + 3 ? RECENT : years.length;
+  const earlier = years.slice(shown);
   return (
     <div>
-      <h4 className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans mb-3">{title}</h4>
-      <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {people.map(({ icon, years }) => (
-          <li key={icon.id}>
-            <Link
-              href={`/profiles/${icon.slug}`}
-              prefetch={false}
-              className="h-full flex items-baseline justify-between gap-3 border border-[#d4c9b0] hover:border-[#2c2c2c] rounded-sm px-4 py-3 transition-colors"
-            >
-              <span>
-                <span className="block font-bold text-[#2c2c2c] leading-snug" style={SERIF}>{icon.name}</span>
-                {showSport && <span className="block text-xs text-[#6b6252] font-sans">{iconLabel(icon)}</span>}
-              </span>
-              <span className="font-mono text-sm font-bold text-[#3f6b4c] text-right">{years.join(", ")}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <h4 className={HEADING}>Winners</h4>
+      <YearList years={years.slice(0, shown)} />
+      {earlier.length > 0 && (
+        <details className="mt-3">
+          <summary className={SUMMARY}>Earlier winners, {earlier[earlier.length - 1].year} to {earlier[0].year}</summary>
+          <div className="mt-2"><YearList years={earlier} /></div>
+        </details>
+      )}
     </div>
+  );
+}
+
+function Nominees({ award: { nominee, nominees } }: { award: AwardGroup }) {
+  if (nominees.length === 0) return null;
+  if (nominee === "finalist") {
+    return (
+      <div>
+        <h4 className={HEADING}>Finalists</h4>
+        <dl className="space-y-2">
+          {nominees.map(({ year, people }) => (
+            <div key={year} className="flex gap-4 border-b border-[#e6dcc6] pb-2">
+              <dt className="font-mono text-sm font-bold text-[#3f6b4c] leading-6">{year}</dt>
+              <dd className="flex flex-wrap gap-x-5 gap-y-1">{people.map((p) => <Name key={p.name} person={p} />)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <h4 className={HEADING}>Team nominees</h4>
+      {nominees.map(({ year, people }, i) => (
+        <details key={year} open={i === 0} className="border-b border-[#e6dcc6]">
+          <summary className={SUMMARY}>{year}, {people.length} nominees</summary>
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 pt-2 pb-5">
+            {people.map((p) => (
+              <li key={p.team ?? p.name}>
+                <Name person={p} />
+                {p.team && <span className="block text-xs text-[#6b6252] font-sans">{p.team}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function YearList({ years }: { years: AwardYear[] }) {
+  return (
+    <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
+      {years.map(({ year, people }) => (
+        <li key={year} className="flex gap-4 border-b border-[#e6dcc6] py-2">
+          <span className="font-mono text-sm font-bold text-[#3f6b4c] leading-6">{year}</span>
+          <span className="flex flex-col">{people.map((p) => <Name key={p.name} person={p} />)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Name({ person: { name, slug, won } }: { person: Honoree }) {
+  return (
+    <span className="leading-6 text-[#2c2c2c]" style={SERIF}>
+      {slug ? (
+        <Link href={`/profiles/${slug}`} prefetch={false} className="font-bold underline underline-offset-4 decoration-[#3f6b4c] hover:text-[#3f6b4c]">{name}</Link>
+      ) : name}
+      {won && <span className="ml-1.5 text-[11px] font-sans font-bold text-[#3f6b4c]">Winner</span>}
+    </span>
   );
 }
