@@ -434,11 +434,12 @@
   }
  },
  "Players Trust Philanthropist of the Year": {
-  "sources": ["https://trust.mlbplayers.com/post/players-honor-jake-burger-as-2026-players-trust-philanthropist-of-the-year", "https://www.mlb.com/news/mlb-players-choice-awards-finalists-2024"],
+  "sources": ["https://trust.mlbplayers.com/mvp-years/2023-season", "https://trust.mlbplayers.com/post/players-honor-jake-burger-as-2026-players-trust-philanthropist-of-the-year", "https://www.mlb.com/news/mlb-players-choice-awards-finalists-2024"],
   "winners": [
    [2026, "Jake Burger"],
    [2025, "Aaron Nola"],
-   [2024, "Rhys Hoskins"]
+   [2024, "Rhys Hoskins"],
+   [2023, "Francisco Lindor"]
   ],
   "nominees": {
    "2026": ["Matthew Boyd", "Jake Burger", "Christian Yelich"],

@@ -1,12 +1,11 @@
 import { Award } from "lucide-react";
 import Link from "next/link";
 import SourceLinks from "@/components/SourceLinks";
-import { levelLabel } from "@/lib/awards";
-import type { Recognition } from "@/lib/icons";
+import type { ProfileAward } from "@/lib/awards";
 import { SERIF } from "@/lib/site";
 
-// Awards for giving back, given pride of place at the top of a profile.
-export default function AwardsPanel({ awards }: { awards: Recognition[] }) {
+// Awards for giving back, shown on a profile below the charities.
+export default function AwardsPanel({ awards }: { awards: ProfileAward[] }) {
   if (awards.length === 0) return null;
   return (
     <section aria-labelledby="awards" className="bg-[#3a2e1e] px-6 py-7 sm:px-10">
@@ -16,12 +15,14 @@ export default function AwardsPanel({ awards }: { awards: Recognition[] }) {
       </h2>
       <ul className="mt-5 space-y-5">
         {awards.map((a) => (
-          <li key={a.id} className="text-center">
-            <p className="text-xl sm:text-2xl font-bold text-[#fdfbf7] leading-snug" style={SERIF}>{a.recognitions.name}</p>
-            <p className="mt-1 text-sm text-[#e8dfc8] font-sans">
-              {levelLabel(a)}, {a.year}
-              {a.charities && ` · for ${a.charities.name}`}
-            </p>
+          <li key={a.name} className="text-center">
+            <p className="text-xl sm:text-2xl font-bold text-[#fdfbf7] leading-snug" style={SERIF}>{a.name}</p>
+            {a.honors.map(({ label, years, charity }) => (
+              <p key={`${label} ${charity}`} className="mt-1 text-sm text-[#e8dfc8] font-sans">
+                {label}, {years.join(", ")}
+                {charity && ` · for ${charity}`}
+              </p>
+            ))}
             <div className="mt-1 [&_a]:text-[#c9b98a] [&_a:hover]:text-white [&_p]:text-[#c9b98a]">
               <SourceLinks sources={a.sources} />
             </div>

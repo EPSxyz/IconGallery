@@ -43,6 +43,14 @@ export default async function AwardsPage() {
                     {g.name}
                   </h3>
                   <div className="p-5 sm:p-8 space-y-8">
+                    {g.info && (
+                      <p className="max-w-2xl text-sm text-[#2c2c2c] font-sans leading-relaxed">
+                        {g.info.about}{" "}
+                        <a href={g.info.url} target="_blank" rel="noopener noreferrer" className="text-[#3f6b4c] underline underline-offset-2 hover:text-[#2c2c2c]">
+                          More from {g.info.site}
+                        </a>
+                      </p>
+                    )}
                     <Winners years={g.winners} />
                     <Nominees award={g} />
                   </div>
