@@ -28,7 +28,7 @@ type BigEvent = { types: string[]; mark: HeartMark; days: "all" | "finish" };
 
 // Types from seasons.json. When two overlap, the one listed first is shown.
 const BIG_EVENTS: BigEvent[] = [
-  { types: ["olympics", "winter-olympics", "paralympics"], mark: "Medal", days: "all" },
+  { types: ["olympics", "winter-olympics", "paralympics", "winter-paralympics"], mark: "Medal", days: "all" },
   { types: ["masters", "pga-championship", "us-open-golf", "the-open"], mark: "Golf", days: "finish" },
   { types: ["womens-world-cup"], mark: "Soccer", days: "all" },
   { types: ["australian-open", "french-open", "wimbledon", "us-open-tennis"], mark: "Tennis", days: "finish" },
