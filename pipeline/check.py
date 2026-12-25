@@ -42,7 +42,7 @@ def wikidata(ids, get):
     for i in range(0, len(ids), 40):
         url = ("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|aliases|descriptions|claims&languages=en|mul&ids="
                + "|".join(ids[i:i + 40]))
-        for wait in (0, 5, 15):  # Wikidata limits how fast it answers
+        for wait in (0, 15, 40):  # Wikidata limits how fast it answers
             time.sleep(wait)
             try: found = json.loads(get(url + f"&maxage={wait}")[2]).get("entities", {}); break
             except ValueError: found = {}
@@ -64,7 +64,7 @@ def check(claims, get, org, key):
     known, out = wikidata(people, get), []
 
     for q, name in people.items():
-        if q not in known: out.append((name, f"Wikidata {q} couldn't be read")); continue
+        if q not in known: out.append((name, f"Wikidata didn't answer for {q}. Open its page and compare it by hand, or run this again in a few minutes")); continue
         names, about, born, died = known[q]
         if key(name) not in {key(n) for n in names}: out.append((name, f"Wikidata {q} is for {names[:1]}"))
         if died: out.append((name, f"Wikidata {q} says this person has died"))
