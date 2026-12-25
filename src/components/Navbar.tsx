@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, Menu, X } from "lucide-react";
+import SeasonHeart from "@/components/SeasonHeart";
+import { sportsDay } from "@/lib/day";
 import { ABOUT, CLAIM, DONATED, MAIN_LINKS } from "@/lib/links";
+import type { LogoChange } from "@/lib/logo";
 import { SERIF } from "@/lib/site";
 
 const text = "py-3 text-sm font-sans whitespace-nowrap transition-colors decoration-[#3f6b4c] decoration-2 underline-offset-8 hover:text-[#2c2c2c] aria-[current]:text-[#2c2c2c] aria-[current]:underline";
@@ -14,12 +17,17 @@ function isCurrent(href: string, path: string) {
   return href === "/" ? path === "/" || path.startsWith("/profiles/") : path === href || path.startsWith(`${href}/`);
 }
 
+const noUpdates = () => () => {};
+
 // As much as fits stays in view: everything on a computer, the directory's three lists on a tablet,
 // and the logo and "I Donated" on a phone. Whatever is left out is in the menu.
-export default function Navbar() {
+export default function Navbar({ logo }: { logo: LogoChange[] }) {
   const path = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null); // the page the menu was opened on, so moving on closes it
   const open = openOn === path;
+  // The page may have been built on an earlier day, so the browser checks the date again
+  const today = useSyncExternalStore(noUpdates, () => sportsDay(), () => logo[0].from);
+  const { mark } = logo.findLast((change) => change.from <= today) ?? logo[0];
   const header = useRef<HTMLElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -49,7 +57,8 @@ export default function Navbar() {
   return (
     <header ref={header} className="sticky top-0 z-40 bg-[#fdfbf7] border-b border-[#d4c9b0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-3 sm:gap-6 lg:gap-8">
-        <Link href="/" className="text-xl sm:text-2xl whitespace-nowrap font-bold text-[#2c2c2c] tracking-tight" style={SERIF}>
+        <Link href="/" className="flex items-center gap-2 md:gap-2.5 text-xl md:text-2xl whitespace-nowrap font-bold text-[#2c2c2c] tracking-tight" style={SERIF}>
+          <SeasonHeart mark={mark} className="w-7 md:w-9 h-auto shrink-0 max-[359px]:hidden" />
           Fan Funds
         </Link>
 
@@ -67,7 +76,7 @@ export default function Navbar() {
             aria-current={current(DONATED.href)}
             className="inline-flex items-center gap-1.5 h-11 px-3.5 sm:px-4 rounded-sm bg-[#3f6b4c] hover:bg-[#34593f] text-white text-sm font-semibold font-sans whitespace-nowrap transition-colors"
           >
-            <Heart className="w-4 h-4 max-[359px]:hidden" aria-hidden="true" />
+            <Heart className="w-4 h-4 max-[379px]:hidden" aria-hidden="true" />
             {DONATED.label}
           </Link>
           <button
