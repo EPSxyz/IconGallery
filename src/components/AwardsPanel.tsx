@@ -1,7 +1,7 @@
 import { Award } from "lucide-react";
 import Link from "next/link";
 import SourceLinks from "@/components/SourceLinks";
-import { levelLabel } from "@/lib/format";
+import { levelLabel } from "@/lib/awards";
 import type { Recognition } from "@/lib/icons";
 import { SERIF } from "@/lib/site";
 
@@ -19,7 +19,7 @@ export default function AwardsPanel({ awards }: { awards: Recognition[] }) {
           <li key={a.id} className="text-center">
             <p className="text-xl sm:text-2xl font-bold text-[#fdfbf7] leading-snug" style={SERIF}>{a.recognitions.name}</p>
             <p className="mt-1 text-sm text-[#e8dfc8] font-sans">
-              {levelLabel(a.level)}, {a.year}
+              {levelLabel(a)}, {a.year}
               {a.charities && ` · for ${a.charities.name}`}
             </p>
             <div className="mt-1 [&_a]:text-[#c9b98a] [&_a:hover]:text-white [&_p]:text-[#c9b98a]">

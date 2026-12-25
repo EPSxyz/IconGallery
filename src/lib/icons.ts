@@ -183,26 +183,3 @@ export function buildCharities(icons: Icon[]): CharityEntry[] {
   }
   return [...entries.values()].sort((a, b) => sortName(a.charity.name).localeCompare(sortName(b.charity.name)));
 }
-
-// ─── Awards ───────────────────────────────────────────────────────────────────
-
-export type AwardGroup = { name: string; entries: { icon: Icon; award: Recognition }[] };
-
-// Every award for giving back, with its winners and nominees, newest first. Taking part in a
-// campaign isn't an award, so "participant" entries stay on the person's own page.
-export function buildAwards(icons: Icon[]): AwardGroup[] {
-  const groups = new Map<string, AwardGroup>();
-  for (const icon of icons) {
-    for (const award of icon.recognitions) {
-      if (award.level === "participant") continue;
-      const { name } = award.recognitions;
-      const group = groups.get(name) ?? { name, entries: [] };
-      group.entries.push({ icon, award });
-      groups.set(name, group);
-    }
-  }
-  for (const { entries } of groups.values()) {
-    entries.sort((a, b) => b.award.year - a.award.year || a.icon.name.localeCompare(b.icon.name));
-  }
-  return [...groups.values()].sort((a, b) => b.entries.length - a.entries.length || a.name.localeCompare(b.name));
-}

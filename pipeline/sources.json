@@ -1,5 +1,6 @@
 {
   "about": "Where to find names. Search for the current season's official announcement from each body, and use the exact award name below.",
+  "award_levels": "Record every winner, whatever the year. Record nominees only for the last five seasons, or the last three where each team names one (Walter Payton, Roberto Clemente, King Clancy). Don't add someone only because their team nominated them. `year` is the award's own year; for a season that spans two years, the year it began. The Awards page lists every winner and nominee, with or without a profile, from src/data/award-honorees.json: when an award announces new names, add them there in a pull request.",
   "awards": [
     {
       "name": "Walter Payton NFL Man of the Year",
@@ -33,13 +34,15 @@
     {
       "name": "Kareem Abdul-Jabbar Social Justice Champion",
       "organization": "NBA",
-      "category": "Athlete"
+      "category": "Athlete",
+      "when": "five finalists in April or May, winner in the conference finals"
     },
     {
       "name": "WNBA Cares Community Assist Award",
       "organization": "WNBA",
       "category": "Athlete",
-      "start": "https://www.wnba.com/news/kayla-mcbride-2026-seasonlong-wnba-cares-community-assist-award"
+      "start": "https://www.wnba.com/news/kayla-mcbride-2026-seasonlong-wnba-cares-community-assist-award",
+      "when": "season-long winner only; leave out the monthly awards"
     },
     {
       "name": "Roberto Clemente Award",
@@ -73,20 +76,17 @@
       "category": "Athlete"
     },
     {
-      "name": "Betty Jane France Humanitarian Award",
-      "organization": "The NASCAR Foundation",
-      "category": "Athlete"
-    },
-    {
       "name": "Muhammad Ali Sports Humanitarian Award",
       "organization": "ESPN",
-      "category": "Athlete"
+      "category": "Athlete",
+      "when": "finalists in late June, winner in July. Called Sports Humanitarian of the Year until 2017",
+      "start": "https://www.espn.com/espn/citizenship/story/_/page/Muhammad-Ali-Sports-Humanitarian-Award-/muhammad-ali-sports-humanitarian-award"
     },
     {
       "name": "NFLPA Alan Page Community Award",
       "organization": "NFLPA",
       "category": "Athlete",
-      "when": "five finalists, winner in Super Bowl week",
+      "when": "five finalists, winner in Super Bowl week. Called the Byron \"Whizzer\" White Award until 2018. Use the NFLPA's own year: its 2024 award was given in February 2024",
       "start": "https://nflpa.com/press/finalists-named-for-2026-nflpa-alan-page-community-award"
     },
     {
@@ -114,7 +114,8 @@
       "name": "Heisman Humanitarian Award",
       "organization": "Heisman Trophy Trust",
       "category": "Athlete",
-      "when": "December; has honored coaches as well as athletes"
+      "when": "December; has honored coaches as well as athletes",
+      "start": "https://www.heisman.com/humanitarians/"
     },
     {
       "name": "Allstate Wuerffel Trophy",
@@ -129,6 +130,44 @@
       "category": "Athlete",
       "when": "September; 22 NCAA football players and an honorary coach. Queue only those with substantial charitable work",
       "start": "https://www.afca.com/"
+    },
+    {
+      "name": "Salute to Service Award",
+      "organization": "NFL",
+      "category": "Athlete",
+      "when": "three finalists in January, winner in February"
+    },
+    {
+      "name": "Lou Gehrig Memorial Award",
+      "organization": "Phi Delta Theta",
+      "category": "Athlete",
+      "when": "one MLB player a year",
+      "start": "https://museum.phideltatheta.org/lou-gehrig-award/"
+    },
+    {
+      "name": "Players Trust Philanthropist of the Year",
+      "organization": "MLB Players Trust",
+      "category": "Athlete",
+      "when": "yearly since 2024"
+    },
+    {
+      "name": "Dow Impact Award",
+      "organization": "LPGA",
+      "category": "Athlete",
+      "when": "four or five nominees in June, winner in the fall; since 2025",
+      "start": "https://www.firstcallgolf.com/industry-news/release/2026-09-24/brooke-henderson-named-2026-dow-impact-award-recipient"
+    },
+    {
+      "name": "Comcast Community Champion of the Year",
+      "organization": "NASCAR",
+      "category": "Athlete",
+      "when": "three finalists, winner in the fall; also open to people who don't race, so take drivers only"
+    },
+    {
+      "name": "Forrest Griffin Community Award",
+      "organization": "UFC",
+      "category": "Athlete",
+      "when": "one athlete a year"
     }
   ],
   "charity_lists": [

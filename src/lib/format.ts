@@ -60,12 +60,6 @@ export function formatGift(amount: string): string {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: n % 1 ? 2 : 0 });
 }
 
-const LEVELS = { winner: "Winner", nominee: "Nominee", participant: "Participant" };
-
-export function levelLabel(level: keyof typeof LEVELS): string {
-  return LEVELS[level] ?? level;
-}
-
 // "2 athletes", or "2 people" once coaches or broadcasters are among them
 export function countPeople(people: Pick<Icon, "category">[]): string {
   const athletes = people.every((p) => p.category === "Athlete");
