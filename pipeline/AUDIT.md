@@ -40,7 +40,7 @@ Then check:
 - **Still true?** Look for signs that the role ended or the charity closed.
 - **Fair description?** `significance` must not say more than the sources do.
 
-**What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim.
+**What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim, in up to 1,000 characters. Claude sees only the notes on claims you flag, not your run report or your chat, so put everything it needs there. `ff.py audit` refuses `disagree` or `unsure` without a note.
 
 **Second round:** when `round` is 2, `claude_response` says what changed and `last_round` is your earlier verdict. Judge the claim fresh. Agree if it's now right. If it's still wrong, say so plainly, because the owner reads it next.
 
@@ -87,4 +87,4 @@ Run `ff.py suggest RUN names.json`.
 
 ## 4. Finish
 
-`ff.py finish RUN report.json` with `{"note": "Two or three plain sentences on what you found, including any pattern of mistakes."}`
+`ff.py finish RUN report.json` with `{"note": "Two or three plain sentences on what you found, including any pattern of mistakes."}`. The owner reads this on the review page, so the note is required, up to 2,000 characters.

@@ -33,8 +33,8 @@ If an item has `already_reviewed`, it was checked recently: don't research it. G
 Items marked `in_season` come first: finish them before the rest, because the home page features that sport now or within 60 days.
 
 For each other icon:
-1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the description matches. If you can't tell two people apart, add the concern `identity_uncertain`.
-2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA.
+1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the birth year, sport and team or position match, not only the name: many athletes share one. If you can't tell two people apart, add the concern `identity_uncertain`.
+2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA. Before using a website, check that the site names this organization; similar initials often belong to someone else.
 3. **Find the official source.** If news reports a tie, check the charity's or icon's own site too. One `primary` source, or two `news` sources from different outlets, is the bar for publishing automatically.
 4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If you give an `ein` but aren't sure, add `ein_uncertain`. If you can't find one for a US charity, leave it out and say so in your run report. Never skip this step silently: without a tax ID the site can't show the charity's size.
 5. **Find the donate page** on the charity's own site, following "Donate links" in `RULES.md`. For a private foundation, open the page, read it closely, and add it as evidence. If it doesn't take gifts from the public, leave `donation_url` out and say so in your run report.
@@ -53,6 +53,13 @@ For each other icon:
  "payload": {"table": "icon_charities", "id": 57, "label": "Name, Supporter of Charity. Searched: where you looked.", "changes": {"status": "ended"}}}
 ```
 
+### Say only what the quotes say
+
+- Every year, season, role, amount and program in `significance` or `description` needs a quoted source that states it. For three seasons of a campaign, cite three pages or name only the season you can cite.
+- The source must name both the person and the organization.
+- `level` is `winner` only if a page says they won. A nominee list supports `nominee` and nothing more.
+- For something that ended, or a single past event, use the past tense and the year.
+
 Descriptions must be neutral and sourced. Replace promotional wording ("massive", "unprecedented") and any number you can't find. If `financials_year` is older than three years, check whether the charity still operates.
 
 Then look for what July missed: other ties and awards.
@@ -61,7 +68,7 @@ Finding nothing solid is a valid result: record `no_ties`.
 
 ## 3. Submit
 
-Write a JSON list. Run `ff.py quotes claims.json` and fix every quote that isn't on its page; for `blocked` pages, confirm the quote with a page reader. Then run `ff.py submit RUN claims.json`. One organization per claim.
+Write a JSON list. Run `ff.py quotes claims.json` and fix every quote that isn't on its page; for `blocked` pages, confirm the quote with a page reader. It also lists donate links that fail or land on a different address: open each one and check it. Then run `ff.py submit RUN claims.json`. One organization per claim.
 
 ```json
 [{"kind": "link",

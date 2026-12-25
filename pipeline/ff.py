@@ -2,7 +2,7 @@
 """FanFunds pipeline helper. Needs only Python 3 and curl.
 
   ff.py next [--dry]              get today's job (prints JSON; job "none" means stop)
-  ff.py quotes claims.json        Claude: check every quote really is on its page (do this before submit)
+  ff.py quotes claims.json        Claude: check every quote really is on its page and donate links load (do this before submit)
   ff.py submit RUN claims.json    Claude: submit a list of claims
   ff.py withdraw RUN drops.json   Claude: drop claims that were sent back and can't be supported
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
@@ -272,6 +272,24 @@ def quotes(claims):
     return 1 if bad else 0
 
 
+def landing(claims):
+    """Name donate links that fail or land somewhere else, such as a sign-up page."""
+    bare = lambda u: re.sub(r"^https?://(www\.)?", "", u).split("#")[0].rstrip("/").lower()
+    urls = {u for c in claims for u in [(c["payload"].get("charity") or {}).get("donation_url"), (c["payload"].get("changes") or {}).get("donation_url")] if u}
+    with F.ThreadPoolExecutor(10) as p: found = list(p.map(link, sorted(urls)))
+    for r in found:
+        if r.get("state") != "ok": print(f"donate link {r.get('state', 'failed')} {r.get('code', '')}: {r['url']}")
+        elif bare(r["final"]) != bare(r["url"]): print(f"donate link lands elsewhere: {r['url']} -> {r['final']}")
+
+
+def noted(text, limit, needed):
+    """The database cuts long notes without saying so, and takes empty ones."""
+    text = (text or "").strip()
+    if needed and not text: raise RuntimeError("needs a note")
+    if len(text) > limit: raise RuntimeError(f"note is {len(text)} characters; the limit is {limit}")
+    return text or None
+
+
 def figures(run):
     """Compare every stored figure with ProPublica's latest filing and record the differences."""
     out, _ = curl("-m", "30", "-H", f"apikey: {PUBLIC}", f"{BASE}/rest/v1/charities?select=id,name,ein,entity_type,annual_revenue,net_assets,financials_year&ein=not.is.null&order=id")
@@ -307,7 +325,9 @@ def main(a):
         return each(load(a[2]), lambda c: c.get("payload", {}).get("icon", {}).get("name") or c.get("kind"), lambda c: rpc(
             "ff_submit", p_run=int(a[1]), p_kind=c["kind"], p_payload=c["payload"], p_evidence=c["evidence"],
             p_concerns=c.get("concerns", []), p_replaces=c.get("replaces"), p_response=c.get("response")))
-    elif cmd == "quotes": return quotes(load(a[1]))
+    elif cmd == "quotes":
+        claims = load(a[1]); landing(claims)
+        return quotes(claims)
     elif cmd == "withdraw":
         return each(load(a[2]), lambda c: c.get("candidate_id"), lambda c: rpc(
             "ff_withdraw", p_run=int(a[1]), p_candidate=c["candidate_id"], p_reason=c["reason"]))
@@ -315,7 +335,7 @@ def main(a):
     elif cmd == "audit":
         return each(load(a[2]), lambda c: c.get("candidate_id"), lambda c: rpc(
             "ff_audit", p_run=int(a[1]), p_candidate=c["candidate_id"], p_verdict=c["verdict"], p_evidence=c["evidence"],
-            p_note=c.get("note"), p_suggestion=c.get("suggestion"), p_concerns=c.get("concerns", [])))
+            p_note=noted(c.get("note"), 1000, c["verdict"] != "agree"), p_suggestion=c.get("suggestion"), p_concerns=c.get("concerns", [])))
     elif cmd == "suggest":
         return suggest(int(a[1]), load(a[2]))
     elif cmd == "season": show(season(a[1] if len(a) > 1 else datetime.date.today().isoformat()))
@@ -329,7 +349,7 @@ def main(a):
         show(rpc("ff_season_dates", p_season=known_season(a[1]), p_cancelled=d.get("cancelled", False), p_shown=d.get("shown"), p_lead=d.get("lead"), p_source=d.get("source")))
     elif cmd == "finish":
         r = load(a[2]) if len(a) > 2 else {}
-        show(rpc("ff_finish", p_run=int(a[1]), p_note=r.get("note"), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))
+        show(rpc("ff_finish", p_run=int(a[1]), p_note=noted(r.get("note"), 2000, True), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))
     elif cmd == "org": show(org(a[1]))
     elif cmd == "private": show(public("charities?select=id,name,ein,website,donation_url&entity_type=eq.990-PF&order=name"))
     elif cmd == "links":
