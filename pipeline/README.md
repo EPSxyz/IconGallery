@@ -11,11 +11,12 @@ Athletes, coaches and sports broadcasters only. Claude researches and Gemini aud
 | `SEASONS.md` | both: the home page's seasonal section, its calendar and its lineups |
 | `sources.json` | awards and lists that feed the queue |
 | `ff.py` | the only way either model writes to the database |
+| `check.py` | the mistakes `ff.py check` looks for before Claude submits; test it with `tests/check.py` |
 
 Both schedules fire daily. The database tells each model whether it has work, which gives a two-day rhythm and recovers from missed days.
 
 **Claude's scheduled prompt**
-> In the IconGallery repo, on the main branch, read pipeline/CRAWL.md and follow it. If the job is "none", stop straight away. Don't change any files in the repo.
+> In the IconGallery repo, on the main branch, read pipeline/CRAWL.md and follow it. If the job is "none", stop straight away. Don't change any files in the repo, except in the pull request that step 6 allows once the run is finished.
 
 **Gemini's scheduled prompt**
 > In the IconGallery repo, on the main branch, read pipeline/AUDIT.md and follow it. If the job is "none", stop straight away. Don't change any files in the repo.

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Checks pipeline/check.py on made-up claims. No network needed."""
+import json, os, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import check, ff
+
+PAGES = {
+    "https://good.org": ("200", "https://good.org/", "<p>The Sample Hoops Foundation helps children.</p>"),
+    "https://good.org/donate": ("200", "https://good.org/donate/", "<p>Give today</p>"),
+    "https://hosted.org": ("200", "https://hosted.org/", "<p>The fund is fiscally sponsored by Big Host.</p>"),
+    "https://hidden.org": ("200", "https://hidden.org/", "<!-- fiscally sponsored by nobody --><p>Hello</p>"),
+    "https://moved.org/donate": ("200", "https://moved.org/wp-signup.php", "<p>Register</p>"),
+    "https://test.org/donate": ("200", "https://test.org/donate", "<p>Test Donation</p>"),
+    "https://shut.org/donate": ("403", "https://shut.org/donate", ""),
+    "https://other.org": ("200", "https://other.org/", "<p>" + " ".join(f"word{i}" for i in range(40)) + "</p>"),
+}
+PEOPLE = {"Q1": ("Pat Sample", False), "Q2": ("Someone Else", False), "Q3": ("Pat Sample", True)}
+
+
+def get(url):
+    if "wikidata.org" not in url: return PAGES[url]
+    ids = url.split("&ids=")[1].split("&")[0].split("|")
+    return "200", url, json.dumps({"entities": {q: {"labels": {"en": {"value": PEOPLE[q][0]}}, "claims": {"P570": []} if PEOPLE[q][1] else {}} for q in ids}})
+
+
+def found(q="Q1", site="https://good.org", give=None, kind="Supporter", text="Helped in 2024.", quote="Pat Sample helped in 2024", url="https://news.com/a", source="news", concerns=(), **more):
+    claim = {"payload": {"icon": {"name": "Pat Sample", "wikidata_id": q}, "relationship_type": kind, "significance": text,
+                         "charity": {"name": "Sample Hoops Foundation", "website": site, "donation_url": give}, **more},
+             "evidence": [{"url": url, "quote": quote, "source_class": source}], "concerns": list(concerns)}
+    return " ".join(m for _, m in check.check([claim], get, lambda ein: {}, ff.key)[0])
+
+
+CASES = [
+    ("a good claim", dict(give="https://good.org/donate"), ""),
+    ("another person", dict(q="Q2"), "is for"),
+    ("someone who died", dict(q="Q3"), "has died"),
+    ("a year with no source", dict(text="Helped from 2022 to 2024."), "2022, 2023"),
+    ("a winner on a nominee list", dict(level="winner"), "no quote says they won"),
+    ("a wire as primary", dict(source="primary", url="https://www.prnewswire.com/a"), "press-release wire"),
+    ("a university as primary", dict(source="primary", url="https://sample.edu/a"), "primary only if"),
+    ("a hidden sponsor", dict(site="https://hosted.org", kind="Founder"), "possible fiscal sponsor"),
+    ("a sponsor only in a comment", dict(site="https://hidden.org", kind="Founder"), ""),
+    ("a donate link that moved", dict(give="https://moved.org/donate"), "lands elsewhere"),
+    ("a test donate form", dict(give="https://test.org/donate"), "unfinished or broken"),
+    ("a blocked donate page", dict(give="https://shut.org/donate"), "answered 403"),
+    ("another group's website", dict(site="https://other.org"), "doesn't seem to name"),
+    ("an open concern", dict(concerns=["ein_uncertain"]), "will be sent back"),
+]
+bad = 0
+for name, args, want in CASES:
+    said = found(**args)
+    if (want not in said) if want else said: bad += 1; print(f"FAILED {name}: {said or 'no warning'}")
+print(f"{len(CASES) - bad} of {len(CASES)} passed")
+sys.exit(bool(bad))

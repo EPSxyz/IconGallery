@@ -2,7 +2,8 @@
 """FanFunds pipeline helper. Needs only Python 3 and curl.
 
   ff.py next [--dry]              get today's job (prints JSON; job "none" means stop)
-  ff.py quotes claims.json        Claude: check every quote really is on its page and donate links load (do this before submit)
+  ff.py check claims.json         Claude: find common mistakes and quotes that aren't on their page (do this before submit)
+  ff.py quotes claims.json        Claude: only the quotes
   ff.py submit RUN claims.json    Claude: submit a list of claims
   ff.py withdraw RUN drops.json   Claude: drop claims that were sent back and can't be supported
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
@@ -20,7 +21,8 @@
 
 The agent key is normally added to requests by the platform's network secret (header x-agent-key).
 FF_AGENT_KEY is only for local testing."""
-import collections, concurrent.futures as F, csv, datetime, html, io, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
+import collections, concurrent.futures as F, csv, datetime, functools, html, io, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
+import check
 
 BASE = os.environ.get("FF_URL", "https://pppgqnaapmqvesoglyvf.supabase.co")
 PUBLIC = "sb_publishable_bA6yLlgsdOk9p_Vca9FhNA_tuEMbeqm"  # public by design
@@ -272,14 +274,21 @@ def quotes(claims):
     return 1 if bad else 0
 
 
-def landing(claims):
-    """Name donate links that fail or land somewhere else, such as a sign-up page."""
-    bare = lambda u: re.sub(r"^https?://(www\.)?", "", u).split("#")[0].rstrip("/").lower()
-    urls = {u for c in claims for u in [(c["payload"].get("charity") or {}).get("donation_url"), (c["payload"].get("changes") or {}).get("donation_url")] if u}
-    with F.ThreadPoolExecutor(10) as p: found = list(p.map(link, sorted(urls)))
-    for r in found:
-        if r.get("state") != "ok": print(f"donate link {r.get('state', 'failed')} {r.get('code', '')}: {r['url']}")
-        elif bare(r["final"]) != bare(r["url"]): print(f"donate link lands elsewhere: {r['url']} -> {r['final']}")
+def precheck(claims):
+    """Everything Claude should settle before submitting: common mistakes first, then the quotes."""
+    @functools.cache
+    def get(u):
+        # Wikidata asks scripts to say they are scripts, and slows down ones that look like a browser
+        agent = "nonprofit-directory-check/1.0" if "wikidata.org" in u else BROWSER
+        out, _ = curl("-L", "-m", "20", "-A", agent, "-w", "\n%{http_code} %{url_effective}", "--", u)
+        body, _, tail = out.rpartition("\n"); code, _, final = tail.partition(" ")
+        return code if code != "000" else "", final, body
+    found, people = check.check(claims, get, org, key)
+    print("Is this the right person? Compare sport, team and age:")
+    for name, q, about, born in people: print(f"  {name}: {q}, {about}, born {born}")
+    for who, message in found: print(f"CHECK {who}: {message}")
+    print(f"{len(found)} things to check\n")
+    return quotes(claims) or int(bool(found))
 
 
 def noted(text, limit, needed):
@@ -325,9 +334,8 @@ def main(a):
         return each(load(a[2]), lambda c: c.get("payload", {}).get("icon", {}).get("name") or c.get("kind"), lambda c: rpc(
             "ff_submit", p_run=int(a[1]), p_kind=c["kind"], p_payload=c["payload"], p_evidence=c["evidence"],
             p_concerns=c.get("concerns", []), p_replaces=c.get("replaces"), p_response=c.get("response")))
-    elif cmd == "quotes":
-        claims = load(a[1]); landing(claims)
-        return quotes(claims)
+    elif cmd == "check": return precheck(load(a[1]))
+    elif cmd == "quotes": return quotes(load(a[1]))
     elif cmd == "withdraw":
         return each(load(a[2]), lambda c: c.get("candidate_id"), lambda c: rpc(
             "ff_withdraw", p_run=int(a[1]), p_candidate=c["candidate_id"], p_reason=c["reason"]))

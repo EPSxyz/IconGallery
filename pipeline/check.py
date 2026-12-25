@@ -1,0 +1,115 @@
+"""Catches, before submitting, the mistakes the auditor has sent back most often. Used by `ff.py check`.
+
+Each warning is a question to settle, not a verdict: fix the claim, or be sure it's right as written.
+"""
+import concurrent.futures as F, html, json, re, time, urllib.parse
+
+WIRES = ("prnewswire.com", "businesswire.com", "globenewswire.com", "accesswire.com", "einpresswire.com", "newswire.com", "thegolfwire.com")
+SPONSOR = re.compile(r"fiscal(?:ly)?[ -]sponsor\w*|(?:program|project|fund|initiative) (?:of|at) (?:the )?[A-Z][\w.&' ]{3,60}(?:Foundation|Fund|Philanthropy|Impact)\b|donor[ -]advised fund")
+BROKEN = re.compile(r"test donation|offline donation|lorem ipsum|account (?:has been )?suspended|domain (?:is )?for sale", re.I)
+WON = re.compile(r"\b(?:won|wins|winner|named|earn(?:s|ed)|receiv(?:es|ed)|recipient|honored)\b", re.I)
+STOP = {"the", "foundation", "inc", "fund", "of", "for", "and", "family", "charity", "charitable"}
+
+
+def text_of(body):
+    body = re.sub(r"(?s)<!--.*?-->|<(script|style|noscript).*?</\1>", " ", body)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body))).replace("\u2019", "'")
+
+
+def host(url):
+    return re.sub(r"^www\.", "", urllib.parse.urlsplit(url or "").netloc.lower())
+
+
+def bare(url):
+    return re.sub(r"^https?://(www\.)?", "", url).split("#")[0].rstrip("/").lower()
+
+
+def words(text):
+    return re.findall(r"[a-z0-9]+", text.lower().replace("'", "").replace("\u2019", ""))
+
+
+def years(text):
+    """Every year a sentence claims, including those inside "2021 to 2024"."""
+    found = {int(y) for y in re.findall(r"\b(?:19|20)\d\d\b", text)}
+    for a, b in re.findall(r"\b((?:19|20)\d\d)\s*(?:to|through|until|-|\u2013)\s*((?:19|20)\d\d)\b", text):
+        found |= set(range(int(a), int(b) + 1))
+    return found
+
+
+def wikidata(ids, get):
+    """Wikidata ID -> (names, description, birth year, has died)."""
+    out, ids = {}, sorted(ids)
+    for i in range(0, len(ids), 40):
+        url = ("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|aliases|descriptions|claims&languages=en|mul&ids="
+               + "|".join(ids[i:i + 40]))
+        for wait in (0, 5, 15):  # Wikidata limits how fast it answers
+            time.sleep(wait)
+            try: found = json.loads(get(url + f"&maxage={wait}")[2]).get("entities", {}); break
+            except ValueError: found = {}
+        for q, e in found.items():
+            names = [v["value"] for v in e.get("labels", {}).values()] + [a["value"] for v in e.get("aliases", {}).values() for a in v]
+            born = [c["mainsnak"].get("datavalue", {}).get("value", {}).get("time", "")[1:5] for c in e.get("claims", {}).get("P569", [])]
+            out[q] = names, e.get("descriptions", {}).get("en", {}).get("value", "no description"), born[0] if born else "?", "P570" in e.get("claims", {})
+    return out
+
+
+def check(claims, get, org, key):
+    """`get(url)` returns (code, final address, body). `org(ein)` returns its ProPublica record. Returns [(who, warning)]."""
+    urls, people = set(), {}
+    for c in claims:
+        p = c["payload"]; h = p.get("changes") or p.get("charity") or {}
+        urls |= {u for u in (h.get("website"), h.get("donation_url")) if u}
+        if (p.get("icon") or {}).get("wikidata_id"): people[p["icon"]["wikidata_id"]] = p["icon"]["name"]
+    with F.ThreadPoolExecutor(10) as pool: pages = dict(zip(sorted(urls), pool.map(get, sorted(urls))))
+    known, out = wikidata(people, get), []
+
+    for q, name in people.items():
+        if q not in known: out.append((name, f"Wikidata {q} couldn't be read")); continue
+        names, about, born, died = known[q]
+        if key(name) not in {key(n) for n in names}: out.append((name, f"Wikidata {q} is for {names[:1]}"))
+        if died: out.append((name, f"Wikidata {q} says this person has died"))
+
+    for c in claims:
+        p, ev = c["payload"], c.get("evidence", [])
+        h = p.get("changes") or p.get("charity") or {}
+        who = (p.get("icon") or {}).get("name") or p.get("label") or "?"
+        warn = lambda message: out.append((who, message))
+        site, give = h.get("website"), h.get("donation_url")
+        quoted = " ".join(e["quote"] for e in ev)
+
+        for x in c.get("concerns", []):
+            if x != "unverified": warn(f"concern {x}: this claim will be sent back even if Gemini agrees with it. Settle the doubt and remove it if you can")
+
+        # the source has to say it
+        dated = " ".join([quoted] + [e["url"] + " " + (e.get("published_on") or "") for e in ev])
+        missing = sorted(years(p.get("significance") or "") - years(dated) - {int(y) for y in re.findall(r"(?:19|20)\d\d", dated)})
+        if missing: warn(f"no source given for {', '.join(map(str, missing))} in the significance")
+        if p.get("level") == "winner" and not WON.search(quoted): warn("no quote says they won")
+        for e in ev:
+            d = host(e["url"])
+            if e["source_class"] == "primary" and d.endswith(WIRES): warn(f"{d} is a press-release wire, not a primary source")
+            elif e["source_class"] == "primary" and d.endswith((".edu", ".gov")) and d != host(site):
+                warn(f"{d} is primary only if it runs the charity or gave the award")
+
+        # the right organization, its sponsor, and a donate page that works
+        if site and pages[site][0].startswith("2") and p.get("charity"):
+            name = [w for w in words(h.get("name", "")) if w not in STOP]
+            page = set(words(text_of(pages[site][2])))
+            if name and page and len(page) > 30 and sum(w in page for w in name) < len(name) / 2:
+                warn(f"{site} doesn't seem to name {h.get('name')}")
+        if p.get("relationship_type") == "Founder":
+            for u in {site, give} - {None}:
+                hit = SPONSOR.search(text_of(pages[u][2]))
+                if hit: warn(f"possible fiscal sponsor on {u}: \"{hit.group(0)}\"")
+        if give:
+            code, final, body = pages[give]
+            if not code.startswith("2"): warn(f"donate link answered {code or 'nothing'}, so Gemini may not be able to open it: {give}")
+            else:
+                if bare(final) != bare(give): warn(f"donate link lands elsewhere: {give} -> {final}")
+                hit = BROKEN.search(text_of(body))
+                if hit: warn(f"donate page looks unfinished or broken (\"{hit.group(0)}\"): {give}")
+            if host(give) != host(site) and not any(bare(e["url"]) == bare(give) for e in ev):
+                record = org(h["ein"]) if h.get("ein") else {}
+                if record.get("private_foundation") or p.get("changes"): warn(f"no evidence quotes the donate page: {give}")
+
+    return out, [(name, q, *known[q][1:3]) for q, name in people.items() if q in known]
