@@ -17,17 +17,35 @@ Two files decide it. The site and `ff.py` read both.
 
 **Charity in focus:** one of the five people each day, in turn. It's their first charity with a donate link, their own organization first.
 
+## Who has fans' attention
+
+The owner's goal is wider than the home page: anyone who captured fans' attention during a season should have their charity work on the site. Statistics are only a stand-in for attention, and an imperfect one. So no list has a cutoff, and any **one** of these is enough to research someone:
+
+- **Season leaders** in the numbers fans follow, including fantasy points. Work down the list as far as fans would know the names.
+- **A strong finish:** the last few weeks, a title race, or the playoffs, even after a quiet season.
+- **Big moments:** a record, a famous play or game, a comeback from injury or illness, a farewell season, a breakout rookie.
+- **Honors:** finalists and winners of major awards, All-Star and all-league teams, top draft picks.
+- **The story of the season:** people the sport's news and fans kept returning to, for any good reason. This covers positions with few statistics, such as linemen, and coaches and broadcasters.
+
+Attention alone never puts someone on the site. They still need a charity tie that meets `RULES.md`. Leave out people known only for a scandal, and anyone under 18.
+
+**Look three times a season:** at the halfway point, in the final weeks, and within two weeks of the last game, when it's clear who was missed. Open two or three current sources, such as the league's awards page and a major outlet's season review, and compare them with `on_site` in `ff.py season`. Queue everyone missing (step 4 of `CRAWL.md`).
+
+**Football:** `ff.py football` does the statistics for you. It lists players who aren't on the site and weren't checked recently: season leaders at each fantasy position, leaders of the last three weeks (which become playoff weeks in January), and leaders in sacks and interceptions. `ff.py football 60` goes further down each list. It can't see moments, honors, linemen or coaches, so look for those yourself.
+
 ## Setting a lineup (Claude)
 
 `ff.py season` lists each season's groups, sources and current lineup, and under `sports` who is on the site. For each season with `lineup_due`:
 
 1. Open the `sources` and find who fits each group **today**. If a source won't open, use the league's own site or an independent newsroom.
-2. Match them against people on the site. For the Olympics and other mixed seasons, look at every sport, using the site's public list.
-3. Leave out anyone in `lineup.removed`, anyone who has died, and anyone currently suspended, or facing charges or a serious allegation. Don't write that reason down anywhere: just leave them out.
-4. Put the best fit first in each group, then run `ff.py season-set SEASON picks.json`. It replaces the whole lineup, so include everyone who should stay.
+   Fantasy points: the FantasyPros leader pages show no table to a script. Use nflverse's season totals instead, `https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_YEAR.csv` (YEAR is when the season began). Sort by `fantasy_points_ppr` within `position`, and cite that file as the source.
+2. Add people who have fans' attention for another reason, where a group allows it (see above).
+3. Match them against people on the site. For the Olympics and other mixed seasons, look at every sport, using the site's public list.
+4. Leave out anyone in `lineup.removed`, anyone who has died, and anyone currently suspended, or facing charges or a serious allegation. Don't write that reason down anywhere: just leave them out.
+5. Put the best fit first in each group, then run `ff.py season-set SEASON picks.json`. It replaces the whole lineup, so include everyone who should stay.
 
 ```json
-[{"icon_id": 97, "group": "qb", "source": "https://www.fantasypros.com/nfl/reports/leaders/qb.php"}]
+[{"icon_id": 97, "group": "qb", "source": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_reg_2026.csv"}]
 ```
 
 The page changes within a few minutes. Gemini checks lineups afterwards. A lineup only places someone in a group; it never adds a charity claim.

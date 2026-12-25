@@ -28,6 +28,7 @@ The aim is to be the best source of truth for **athletes only**. Other sites, su
 
 **Strong:**
 - widely known, so fans will look for them
+- captured fans' attention this season, for any good reason (see "Who has fans' attention" in `SEASONS.md`)
 - a specific, lasting tie to a named charity the public can give to
 - a personal reason for the cause, where it's on record
 - recognised for community work, such as a Walter Payton or Roberto Clemente nominee

@@ -6,14 +6,15 @@
    "intro": "They carried your lineup. Say thank you by giving to a cause they champion.",
    "sport": "Football",
    "groups": [
-    {"key": "qb", "label": "Quarterback", "who": "The season's top 12 in PPR points at quarterback, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
-    {"key": "rb", "label": "Running back", "who": "The season's top 12 in PPR points at running back, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
-    {"key": "wr", "label": "Wide receiver", "who": "The season's top 12 in PPR points at wide receiver, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
-    {"key": "te", "label": "Tight end", "who": "The season's top 12 in PPR points at tight end, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true}
+    {"key": "qb", "label": "Quarterback", "who": "Every quarterback on the site who helped fantasy teams this season, highest PPR points first, with no cutoff. Move up anyone who has been among the leaders over the last three weeks. Then past top-five finishers.", "ranked": true},
+    {"key": "rb", "label": "Running back", "who": "Every running back on the site who helped fantasy teams this season, highest PPR points first, with no cutoff. Move up anyone who has been among the leaders over the last three weeks. Then past top-five finishers.", "ranked": true},
+    {"key": "wr", "label": "Wide receiver", "who": "Every wide receiver on the site who helped fantasy teams this season, highest PPR points first, with no cutoff. Move up anyone who has been among the leaders over the last three weeks. Then past top-five finishers.", "ranked": true},
+    {"key": "te", "label": "Tight end", "who": "Every tight end on the site who helped fantasy teams this season, highest PPR points first, with no cutoff. Move up anyone who has been among the leaders over the last three weeks. Then past top-five finishers.", "ranked": true},
+    {"key": "spotlight", "label": "In the spotlight", "who": "Football players and coaches fans are talking about this season for any other reason: defenders, linemen, kickers, rookies, comebacks, records, award races, or a big finish. Biggest names of the moment first. See 'Who has fans' attention' in pipeline/SEASONS.md."}
    ],
    "fallback": null,
    "refresh_days": 3,
-   "sources": ["https://www.fantasypros.com/nfl/reports/leaders/qb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-rb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-wr.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-te.php"],
+   "sources": ["https://github.com/nflverse/nflverse-data/releases/tag/stats_player", "https://www.fantasypros.com/nfl/reports/leaders/qb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-rb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-wr.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-te.php"],
    "see_all": {"label": "See all football", "href": "/#sport=Football"}
   },
   "fantasy-draft": {
@@ -21,10 +22,10 @@
    "intro": "Drafting this month? Get to know the causes behind the names on your board.",
    "sport": "Football",
    "groups": [
-    {"key": "qb", "label": "Quarterback", "who": "The top 12 in expert PPR draft rankings at quarterback, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
-    {"key": "rb", "label": "Running back", "who": "The top 12 in expert PPR draft rankings at running back, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
-    {"key": "wr", "label": "Wide receiver", "who": "The top 12 in expert PPR draft rankings at wide receiver, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true},
-    {"key": "te", "label": "Tight end", "who": "The top 12 in expert PPR draft rankings at tight end, best first. Then players who finished a season in the top five at the position in the last three years.", "ranked": true}
+    {"key": "qb", "label": "Quarterback", "who": "Every quarterback on the site in expert PPR draft rankings, best first, with no cutoff. Then past top-five finishers.", "ranked": true},
+    {"key": "rb", "label": "Running back", "who": "Every running back on the site in expert PPR draft rankings, best first, with no cutoff. Then past top-five finishers.", "ranked": true},
+    {"key": "wr", "label": "Wide receiver", "who": "Every wide receiver on the site in expert PPR draft rankings, best first, with no cutoff. Then past top-five finishers.", "ranked": true},
+    {"key": "te", "label": "Tight end", "who": "Every tight end on the site in expert PPR draft rankings, best first, with no cutoff. Then past top-five finishers.", "ranked": true}
    ],
    "fallback": null,
    "refresh_days": 7,
