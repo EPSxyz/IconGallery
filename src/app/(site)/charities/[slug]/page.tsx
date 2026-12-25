@@ -7,8 +7,9 @@ import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
 import SourceLinks from "@/components/SourceLinks";
+import { levelLabel } from "@/lib/awards";
 import { getIcons } from "@/lib/directory";
-import { countPeople, iconLabel, levelLabel, listNames, relationshipLabel } from "@/lib/format";
+import { countPeople, iconLabel, listNames, relationshipLabel } from "@/lib/format";
 import { buildCharities } from "@/lib/icons";
 import { pageMetadata, SERIF } from "@/lib/site";
 
@@ -86,7 +87,7 @@ export default async function CharityPage({ params }: Props) {
                   {awards.map((a) => (
                     <p key={a.id} className="flex items-center gap-1.5 text-sm text-[#3a2e1e] font-sans font-semibold">
                       <Award className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-                      {a.recognitions.name}, {levelLabel(a.level).toLowerCase()}, {a.year}
+                      {a.recognitions.name}, {levelLabel(a).toLowerCase()}, {a.year}
                     </p>
                   ))}
                   <SourceLinks sources={sources} />
