@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import DonateLink from "@/components/DonateLink";
 import { IconCard } from "@/components/FanFunds";
 import type { Icon } from "@/lib/icons";
 import type { Featured } from "@/lib/seasons";
@@ -68,16 +69,16 @@ export default function SeasonFeature({ seasons, icons }: { seasons: Featured[];
                 </Link>
                 , championed by {season.focus.supporter}
               </span>
-              <a
+              <DonateLink
                 href={season.focus.donate}
-                target="_blank"
-                rel="noopener noreferrer"
+                charityId={season.focus.charityId}
+                iconId={season.focus.iconId}
                 aria-label={`Donate to ${season.focus.name}`}
                 className="inline-flex items-center gap-1.5 rounded-sm bg-[#fdfbf7] text-[#2c2c2c] hover:bg-[#e8dfc8] text-[13px] font-semibold px-3 py-2 pointer-coarse:py-3 transition-colors"
               >
                 <Heart className="w-3.5 h-3.5" aria-hidden="true" />
                 Donate
-              </a>
+              </DonateLink>
             </p>
           )}
           {/* a plain link, because the directory listens for the address changing after the # */}

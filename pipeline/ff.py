@@ -9,6 +9,7 @@
   ff.py suggest RUN names.json    either: add names to the research queue
   ff.py finish RUN report.json    close the run
   ff.py season [YYYY-MM-DD]       what the home page features now and next, and what needs work
+  ff.py football [HOW MANY]       football players fans are watching who aren't on the site
   ff.py season-set SEASON picks.json      Claude: replace a season's lineup
   ff.py season-check SEASON checks.json   Gemini: confirm or remove people in a lineup
   ff.py season-dates SEASON dates.json    Claude: an event moved or was cancelled
@@ -19,14 +20,15 @@
 
 The agent key is normally added to requests by the platform's network secret (header x-agent-key).
 FF_AGENT_KEY is only for local testing."""
-import concurrent.futures as F, datetime, html, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
+import collections, concurrent.futures as F, csv, datetime, html, io, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
 
 BASE = os.environ.get("FF_URL", "https://pppgqnaapmqvesoglyvf.supabase.co")
 PUBLIC = "sb_publishable_bA6yLlgsdOk9p_Vca9FhNA_tuEMbeqm"  # public by design
 PP = "https://projects.propublica.org/nonprofits/api/v2/"
 REVIEWED = os.environ.get("FF_REVIEWED", "/mnt/project-files/pipeline/reviewed.json")  # private, only in the Claude project
 CALENDAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "data", "seasons.json")
-AHEAD = 60  # days before a season starts that research for it begins
+NFL_STATS = "https://github.com/nflverse/nflverse-data/releases/download/stats_player/"
+AHEAD = 60  # days before a season starts that research for it begins, unless its type sets `ahead`
 BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
 
 
@@ -100,8 +102,8 @@ def calendar(today):
         m = moved.get(s["id"], {})
         if m.get("cancelled"): continue
         s = s | {k: m[k] for k in ("shown", "lead") if m.get(k)}
-        if s["shown"][1] < today or days(today, s["shown"][0]) > AHEAD: continue
         t = cal["types"][s["type"]]
+        if s["shown"][1] < today or days(today, s["shown"][0]) > t.get("ahead", AHEAD): continue
         now = s["shown"][0] <= today
         out.append(s | {"title": s.get("title") or t["title"], "now": now, "leads_today": any(a <= today <= b for a, b in s["lead"]), "rules": t})
     out.sort(key=lambda s: (not s["now"], s["shown"][0]))
@@ -122,8 +124,8 @@ def timely():
         print(f"season calendar not read: {e}", file=sys.stderr); return {}, []
     sports = {}
     for s in seasons:
-        # an Olympic year asks for every sport, so it doesn't push any one of them forward
-        if s["type"] in ("olympics", "paralympics", "road-to-la", "giving-tuesday"): continue
+        # some events draw on every sport, so they don't push any one of them forward
+        if not s["rules"]["sport"] or s["type"] in ("olympics", "paralympics", "winter-olympics", "winter-paralympics", "road-to-la", "giving-tuesday"): continue
         sports.setdefault(s["rules"]["sport"], s["title"])
     return sports, seasons
 
@@ -178,6 +180,40 @@ def season(today):
             "sport": t["sport"], "sources": t["sources"], "lineup": state,
         })
     return {"today": today, "calendar_ends": ends, "calendar_running_out": days(today, ends) < 120, "seasons": out, "sports": sports}
+
+
+def football(depth):
+    """Players with a big season or a strong finish who aren't on the site and weren't checked recently. Reads only."""
+    today = datetime.date.today()
+    year = today.year - (today.month < 9)  # a season is named for the year it starts
+    text, err = curl("-L", "-f", "-m", "90", f"{NFL_STATS}stats_player_week_{year}.csv")
+    rows = list(csv.DictReader(io.StringIO(text)))
+    if not rows: sys.exit(f"no {year} football statistics: {err}")
+    num = lambda r, k: float(r[k] or 0)
+    last = max(int(r["week"]) for r in rows)
+    finish = [r for r in rows if int(r["week"]) > last - 3]
+    skip = {key(i["name"]) for i in public("icons?select=name")} | set(reviewed())
+    found = {}
+    def leaders(rows, stat, unit, when, many, positions=None):
+        for pos in positions or [None]:
+            total = collections.Counter()
+            for r in rows:
+                if pos in (None, r["position"]): total[r["player_id"]] += num(r, stat)
+            for rank, (id, n) in enumerate(total.most_common(many), 1):
+                if n > 0: found.setdefault(id, []).append((rank, f"{f'{pos} ' if pos else ''}no. {rank} in {unit} {when} ({n:g})"))
+    regular = [r for r in rows if r["season_type"] == "REG"]
+    recent = f"in weeks {max(1, last - 2)} to {last}"
+    fantasy = ("QB", "RB", "WR", "TE")
+    leaders(regular, "fantasy_points_ppr", "fantasy points", "this season", depth, fantasy)
+    leaders(finish, "fantasy_points_ppr", "fantasy points", recent, max(1, depth // 2), fantasy)
+    for stat, unit in (("def_sacks", "sacks"), ("def_interceptions", "interceptions")):
+        leaders(regular, stat, unit, "this season", max(1, depth // 2))
+        leaders(finish, stat, unit, recent, max(1, depth // 6))
+    who = {r["player_id"]: r for r in rows}  # the latest week, so the current team
+    out = [{"name": who[id]["player_display_name"], "position": who[id]["position"], "team": who[id].get("recent_team") or who[id].get("team"),
+            "why": [w for _, w in sorted(why)]} for id, why in sorted(found.items(), key=lambda x: min(x[1])[0])]
+    return {"season": year, "through_week": last, "source": f"{NFL_STATS}stats_player_week_{year}.csv",
+            "not_on_site": [p for p in out if key(p["name"]) not in skip]}
 
 
 def next_job(dry):
@@ -283,6 +319,7 @@ def main(a):
     elif cmd == "suggest":
         return suggest(int(a[1]), load(a[2]))
     elif cmd == "season": show(season(a[1] if len(a) > 1 else datetime.date.today().isoformat()))
+    elif cmd == "football": show(football(int(a[1]) if len(a) > 1 else 30))
     elif cmd == "season-set": show(rpc("ff_season_set", p_season=known_season(a[1]), p_picks=load(a[2])))
     elif cmd == "season-check":
         return each(load(a[2]), lambda c: c.get("icon_id"), lambda c: rpc(

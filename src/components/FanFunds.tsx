@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { CheckCircle2, ChevronDown, Heart, RotateCw, SlidersHorizontal } from "lucide-react";
+import DonateLink from "@/components/DonateLink";
 import SearchBox from "@/components/SearchBox";
 import SportArt, { SportArtDefs } from "@/components/SportArt";
 import { CAUSES } from "@/lib/causes";
@@ -101,16 +102,16 @@ function CardBack({
               {single && c.mission_statement && <p className="mt-1.5 line-clamp-4 max-sm:hidden">{c.mission_statement}</p>}
               {/* donate button — only when this charity has a donation url */}
               {donate && (
-                <a
+                <DonateLink
                   href={donate}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  charityId={c.id}
+                  iconId={icon.id}
                   onClick={(e) => e.stopPropagation()}
                   className="mt-2 w-full flex items-center justify-center gap-1.5 rounded-sm bg-[#3f6b4c] hover:bg-[#34593f] text-white text-[13px] font-semibold py-1.5 pointer-coarse:py-2.5 transition-colors duration-300"
                 >
                   <Heart className="w-3.5 h-3.5" aria-hidden="true" />
                   Donate
-                </a>
+                </DonateLink>
               )}
             </div>
           );

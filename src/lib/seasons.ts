@@ -42,7 +42,7 @@ export type Featured = {
   intro: string;
   sport: string;
   people: { id: number; tag: string | null }[];
-  focus: { name: string; slug: string; donate: string; supporter: string } | null;
+  focus: { charityId: number; iconId: number; name: string; slug: string; donate: string; supporter: string } | null;
   seeAll: { label: string; href: string };
 };
 
@@ -53,11 +53,6 @@ const STARTERS = starters.picks as Record<string, { icon_id: number; group: stri
 const MOST_PEOPLE = 5; // one row of the directory on a computer
 const FEWEST_PEOPLE = 3; // with fewer, the season waits and another one is shown
 const MOST_SEASONS = 3;
-
-// The day in New York, so that a season changes at midnight Eastern.
-export function sportsDay(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-}
 
 const covers = ([from, to]: Range, day: string) => from <= day && day <= to;
 const dayNumber = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
@@ -140,7 +135,7 @@ function feature(season: Season, icons: Icon[], picks: SeasonPick[], today: stri
     intro: type.intro,
     sport: type.sport,
     people: people.map(({ icon, tag }) => ({ id: icon.id, tag })),
-    focus: { name: charity.name, slug: charity.slug, donate: safeUrl(charity.donation_url)!, supporter: icon.name },
+    focus: { charityId: charity.id, iconId: icon.id, name: charity.name, slug: charity.slug, donate: safeUrl(charity.donation_url)!, supporter: icon.name },
     seeAll: type.see_all,
   };
 }

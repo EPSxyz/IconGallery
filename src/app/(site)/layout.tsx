@@ -1,4 +1,7 @@
-import { Footer, Navbar } from "@/components/SiteChrome";
+import Navbar from "@/components/Navbar";
+import { Footer } from "@/components/SiteChrome";
+import { sportsDay } from "@/lib/day";
+import { logoChanges } from "@/lib/logo";
 
 // Header and footer for every public page. /review sits outside this group on purpose.
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -10,7 +13,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar logo={logoChanges(sportsDay())} />
       <main id="main" className="flex-1">{children}</main>
       <Footer />
     </div>
