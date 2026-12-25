@@ -17,7 +17,8 @@ export default function PrivacyPage() {
         <>
           <p>
             You can browse all of Fan Funds without an account and without telling us who you are. We don&apos;t run ads,
-            use analytics or advertising trackers, or sell personal information.
+            use advertising trackers, or sell personal information. We count presses of our Donate buttons, but not who
+            presses them.
           </p>
           <p>
             This policy covers fanfunds.org, which is run by{" "}
@@ -60,6 +61,11 @@ export default function PrivacyPage() {
           We don&apos;t set cookies for visitors. If a reviewer signs in, their browser stores what it needs to keep them
           signed in. Because we don&apos;t track you across other websites, the site works the same way whether or not your
           browser sends a &ldquo;Do Not Track&rdquo; or Global Privacy Control signal.
+        </p>
+        <p>
+          When you press a Donate button, we add one to that day&apos;s total for the charity and, if you came from a
+          person&apos;s card or profile, for that person. The total doesn&apos;t include your IP address or anything else
+          about you, and nothing is stored in your browser.
         </p>
       </Section>
 

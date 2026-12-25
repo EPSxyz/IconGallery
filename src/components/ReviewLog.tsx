@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import DonateClicks, { type Clicks } from "@/components/DonateClicks";
 import MessageCard, { type Message } from "@/components/MessageCard";
 
 // Private page. Access is enforced in the database: every ff_* call checks the signed-in email.
@@ -268,7 +269,7 @@ function SignIn({ db }: { db: SupabaseClient }) {
   );
 }
 
-const TABS = ["To review", "Messages", "Spot check", "Decided", "Pipeline"] as const;
+const TABS = ["To review", "Messages", "Donate clicks", "Spot check", "Decided", "Pipeline"] as const;
 
 export default function ReviewLog({ url, anonKey }: { url: string; anonKey: string }) {
   const db = useMemo(() => (url && anonKey ? createClient(url, anonKey) : null), [url, anonKey]);
@@ -276,6 +277,8 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
   const [data, setData] = useState<Data | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [messagesError, setMessagesError] = useState("");
+  const [clicks, setClicks] = useState<Clicks | null>(null);
+  const [clicksError, setClicksError] = useState("");
   const [error, setError] = useState("");
   const [tab, setTab] = useState<(typeof TABS)[number]>("To review");
 
@@ -291,16 +294,19 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
     return out;
   }, [db]);
 
-  // Kept apart from the review list so a problem here can't hide the review queue.
+  // Messages and clicks are kept apart from the review list so a problem with them can't hide the review queue.
   const loadMessages = useCallback(() =>
     call("ff_messages").then((d) => { setMessages(d as Message[]); setMessagesError(""); }, (e: Error) => setMessagesError(e.message)), [call]);
+
+  const loadClicks = useCallback(() =>
+    call("ff_donate_clicks").then((d) => { setClicks(d as Clicks); setClicksError(""); }, (e: Error) => setClicksError(e.message)), [call]);
 
   const load = useCallback(() =>
     call("ff_review_list").then((d) => setData(d as Data), (e: Error) =>
       setError(e.message === "not a reviewer" ? "This email isn't on the reviewer list." : e.message)), [call]);
 
   const userId = session?.user.id;
-  useEffect(() => { if (userId) { void load(); void loadMessages(); } }, [userId, load, loadMessages]);
+  useEffect(() => { if (userId) { void load(); void loadMessages(); void loadClicks(); } }, [userId, load, loadMessages, loadClicks]);
 
   const run = async (fn: string, args: Json) => {
     setError("");
@@ -351,6 +357,14 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
               {messagesError && <p role="alert" className="text-sm text-[#c0392b]">Something went wrong with messages: {messagesError}</p>}
               {messages?.length === 0 && <p className="text-sm">No messages yet.</p>}
               {messages?.map((m) => <MessageCard key={m.id} m={m} onSet={(action) => void setMessage(m.id, action)} />)}
+            </div>
+          )}
+
+          {tab === "Donate clicks" && (
+            <div className="space-y-5">
+              <p className="text-sm text-[#7a7060]">How often each Donate button was pressed. Repeat presses count, and a press doesn&apos;t mean someone gave.</p>
+              {clicksError && <p role="alert" className="text-sm text-[#c0392b]">Something went wrong with the counts: {clicksError}</p>}
+              {clicks && <DonateClicks clicks={clicks} />}
             </div>
           )}
 

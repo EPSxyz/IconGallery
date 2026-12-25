@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { Heart, X } from "lucide-react";
+import DonateLink from "@/components/DonateLink";
 import DonationForm, { donationThanks, greenButton } from "@/components/DonationForm";
 import { SERIF } from "@/lib/site";
 
@@ -11,7 +12,12 @@ const small = "flex-1 flex items-center justify-center gap-2 text-[11px] trackin
 // Donate opens the charity's site in a new tab and leaves a question here for when they come back.
 // Nothing is remembered in the browser: closing the page forgets it.
 // With no `charity`, the gift went to one of the visitor's choosing, so the form asks which.
-export default function DonateAndTell({ person, charity, href, trial }: { person: string; charity: string | null; href: string | null; trial: boolean }) {
+export default function DonateAndTell({ person, charity, donate, trial }: {
+  person: string;
+  charity: string | null;
+  donate: { href: string; charityId: number; iconId?: number } | null;
+  trial: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [step, setStep] = useState<"ask" | "form" | "sent">("ask");
@@ -27,11 +33,11 @@ export default function DonateAndTell({ person, charity, href, trial }: { person
 
   return (
     <>
-      {href && (
-        <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => open("ask")} className={`${small} bg-[#3f6b4c] hover:bg-[#34593f] text-white`}>
+      {donate && (
+        <DonateLink {...donate} onClick={() => open("ask")} className={`${small} bg-[#3f6b4c] hover:bg-[#34593f] text-white`}>
           <Heart className="w-3.5 h-3.5" aria-hidden="true" />
           Donate
-        </a>
+        </DonateLink>
       )}
       <button type="button" onClick={() => open("form")} className={`${small} border border-[#3f6b4c] text-[#34593f] hover:bg-[#3f6b4c] hover:text-white`}>
         I Donated
