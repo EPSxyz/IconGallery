@@ -7,12 +7,18 @@ Two files decide it. The site and `ff.py` read both.
 - `src/data/seasons.json`: the calendar. `types` holds the wording and the rules, `seasons` holds the dates. `lead` is when a season is the main feature. `shown` is when it can be picked from the buttons above it. `lead` ranges must cover every day and never overlap: run `python3 pipeline/tests/seasons.py` after any edit.
 - `src/data/season-picks.json`: starter lineups, used until a run has set one. Only people already on the site may be in it, because this repository is public.
 
+**Golf majors** are featured from a day or two before play through the Friday after the final round. The site's logo turns to golf from the Saturday of a major to that same Friday. The logo reads each major's `event` dates from this calendar, so `event` must end on the last day of play.
+
+**The Olympics come every two years.** Los Angeles is in July 2028. The next Winter Games are planned for February 1 to 17, 2030, and the Winter Paralympics for March 1 to 10, so whoever extends the calendar past 2028 must add them. Their types, `winter-olympics` and `winter-paralympics`, are ready. Research for any Olympics starts 180 days ahead (`ahead`) instead of 60.
+
+**Cause-led events,** such as the ESPYS, the Invictus Games and the Special Olympics World Games, have no `sport`. They bring together people from every sport by the cause they support, so match them on the charity, using the site's public list.
+
 ## Who is featured
 
 1. The person is on the site with a live charity tie, and at least one of their charities has a donate link. Nobody is added just because they're in the news.
 2. They fit one of the season's groups. Each group's `who` says exactly who belongs. Groups with an `award` fill themselves from awards on the site.
 3. Five people show at a time, one from each group in turn. Ranked groups, such as fantasy positions, keep their order. The others move along one place each day, so everyone gets a turn.
-4. If the groups give fewer than five, others from the sport fill in where the season has a `fallback`. Fantasy football, women's competitions, the Olympics and college basketball have none, because "same sport" isn't enough there.
+4. If the groups give fewer than five, others from the sport fill in where the season has a `fallback`. Fantasy football, women's competitions, the Olympics, the Euros, college championships and cause-led events other than the ESPYS have none, because "same sport" isn't enough there.
 5. With fewer than three people, the season waits and the next one in `shown` takes its place. If none is ready, a daily mix of sports appears.
 
 **Charity in focus:** one of the five people each day, in turn. It's their first charity with a donate link, their own organization first.

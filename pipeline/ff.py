@@ -28,7 +28,7 @@ PP = "https://projects.propublica.org/nonprofits/api/v2/"
 REVIEWED = os.environ.get("FF_REVIEWED", "/mnt/project-files/pipeline/reviewed.json")  # private, only in the Claude project
 CALENDAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "data", "seasons.json")
 NFL_STATS = "https://github.com/nflverse/nflverse-data/releases/download/stats_player/"
-AHEAD = 60  # days before a season starts that research for it begins
+AHEAD = 60  # days before a season starts that research for it begins, unless its type sets `ahead`
 BROWSER = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
 
 
@@ -102,8 +102,8 @@ def calendar(today):
         m = moved.get(s["id"], {})
         if m.get("cancelled"): continue
         s = s | {k: m[k] for k in ("shown", "lead") if m.get(k)}
-        if s["shown"][1] < today or days(today, s["shown"][0]) > AHEAD: continue
         t = cal["types"][s["type"]]
+        if s["shown"][1] < today or days(today, s["shown"][0]) > t.get("ahead", AHEAD): continue
         now = s["shown"][0] <= today
         out.append(s | {"title": s.get("title") or t["title"], "now": now, "leads_today": any(a <= today <= b for a, b in s["lead"]), "rules": t})
     out.sort(key=lambda s: (not s["now"], s["shown"][0]))
@@ -124,8 +124,8 @@ def timely():
         print(f"season calendar not read: {e}", file=sys.stderr); return {}, []
     sports = {}
     for s in seasons:
-        # an Olympic year asks for every sport, so it doesn't push any one of them forward
-        if s["type"] in ("olympics", "paralympics", "road-to-la", "giving-tuesday"): continue
+        # some events draw on every sport, so they don't push any one of them forward
+        if not s["rules"]["sport"] or s["type"] in ("olympics", "paralympics", "winter-olympics", "winter-paralympics", "road-to-la", "giving-tuesday"): continue
         sports.setdefault(s["rules"]["sport"], s["title"])
     return sports, seasons
 
