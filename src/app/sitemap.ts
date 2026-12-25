@@ -4,7 +4,7 @@ import { buildCharities } from "@/lib/icons";
 import { SITE_URL } from "@/lib/site";
 
 // Add new public pages here. Profiles and charities add themselves.
-const PATHS = ["", "/charities", "/awards", "/about", "/claim", "/terms", "/privacy"];
+const PATHS = ["", "/charities", "/awards", "/about", "/donated", "/claim", "/terms", "/privacy"];
 
 export const revalidate = 300;
 

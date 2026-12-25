@@ -1,4 +1,5 @@
-import { Footer, Navbar } from "@/components/SiteChrome";
+import Navbar from "@/components/Navbar";
+import { Footer } from "@/components/SiteChrome";
 
 // Header and footer for every public page. /review sits outside this group on purpose.
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
