@@ -69,3 +69,7 @@ Where `dates_confirmed` is false and the event is within 60 days, look for the o
 A cancelled season never appears. Move `lead` only as far as the event itself moved.
 
 If `calendar_running_out` is true, say in your report that the calendar needs another year.
+
+## The logo's heart
+
+The heart beside the name in the header wears one sport's lines and changes on its own, from `src/lib/logo.ts`. It has a slower schedule than the home page, with takeovers for the biggest events: the Olympics and Paralympics for the whole event, and golf and tennis majors, the Daytona 500 and the Indianapolis 500 for the last weekend of play and the five weekdays after it. Those dates come from each season's `event` in `seasons.json`, so `event` must end on the last day of play. When the calendar gets another year, add that year to `SPORT_OF_THE_SEASON` too. The browser tab icon never changes.

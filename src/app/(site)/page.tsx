@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import FanFunds from "@/components/FanFunds";
 import SeasonFeature from "@/components/SeasonFeature";
+import { sportsDay } from "@/lib/day";
 import { getIcons, getSeasonData } from "@/lib/directory";
 import { toCard } from "@/lib/icons";
-import { featuredOn, sportsDay } from "@/lib/seasons";
+import { featuredOn } from "@/lib/seasons";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
