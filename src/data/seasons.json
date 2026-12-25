@@ -13,7 +13,7 @@
    ],
    "fallback": null,
    "refresh_days": 3,
-   "sources": ["https://www.fantasypros.com/nfl/reports/leaders/qb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-rb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-wr.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-te.php"],
+   "sources": ["https://github.com/nflverse/nflverse-data/releases/tag/stats_player", "https://www.fantasypros.com/nfl/reports/leaders/qb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-rb.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-wr.php", "https://www.fantasypros.com/nfl/reports/leaders/ppr-te.php"],
    "see_all": {"label": "See all football", "href": "/#sport=Football"}
   },
   "fantasy-draft": {
