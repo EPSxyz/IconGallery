@@ -88,13 +88,17 @@ Fix and resend anything marked `ERROR`. `duplicate` and `already_decided` need n
 
 ## 4. Refill the queue
 
-Skip this step if every item in your batch was `backfill`. Otherwise, `funnel_pending` counts waiting names by category. If fewer than 40 are waiting, use "Who is worth adding" in `PROJECT.md` as your guide and open one or two pages from `sources.json` and add names with `ff.py suggest RUN names.json`:
+Skip this step if every item in your batch was `backfill`.
+
+**First, who has fans' attention now?** Do this however many names are waiting. During the football season (September to mid-February), run `ff.py football` and add the names it lists, best known first, up to 25 a run. For every sport in season, follow "Who has fans' attention" in `SEASONS.md`. Put the reason in plain words, such as "Led the NFL in sacks" or "Three touchdowns in the playoff win". Score by how much fans are talking about the person, not by statistics alone.
+
+**Then top up the queue.** `funnel_pending` counts waiting names by category. If fewer than 40 are waiting, use "Who is worth adding" in `PROJECT.md` as your guide and open one or two pages from `sources.json` and add names with `ff.py suggest RUN names.json`:
 
 ```json
 [{"name": "", "category": "Athlete", "subcategory": "Football", "reason": "2026 Walter Payton nominee", "score": 80, "source_url": "https://"}]
 ```
 
-**Look ahead.** Aim for about two thirds of the names you add to fit the current and coming seasons in `ff.py season`, using each group's `who` and `sources`: for example tournament coaches in January and February, or likely Olympians in spring 2028. Start with the season that has the fewest people on the site. Keep the last third for `PROJECT.md`'s balance, whatever the season. In-season names get 15 extra points on their own, so score them as usual.
+**Look ahead.** Aim for about two thirds of the names you add to fit the current and coming seasons in `ff.py season`, using each group's `who` and `sources` and the attention list above: for example tournament coaches in January and February, or likely Olympians in spring 2028. Start with the season that has the fewest people on the site. Keep the last third for `PROJECT.md`'s balance, whatever the season. In-season names get 15 extra points on their own, so score them as usual.
 
 Score by how widely known the person is and how likely you'll find a well-documented tie: household name 90, league or chart star 70, known mainly to fans 40. Also add people you noticed while researching others. `already_known` or `already_reviewed` in the reply means the name was skipped, which is fine. Record award nominees as `recognition` claims only when you research that person.
 
