@@ -2,7 +2,7 @@
  "about": "The featured sports calendar. The home page and pipeline/ff.py both read it. pipeline/SEASONS.md explains every field.",
  "types": {
   "fantasy": {
-   "title": "Fantasy football finals",
+   "title": "Fantasy football playoffs",
    "intro": "They carried your lineup. Say thank you by giving to a cause they champion.",
    "sport": "Football",
    "groups": [
@@ -18,7 +18,7 @@
    "see_all": {"label": "See all football", "href": "/#sport=Football"}
   },
   "fantasy-draft": {
-   "title": "Fantasy draft season",
+   "title": "Fantasy football draft season",
    "intro": "Drafting this month? Get to know the causes behind the names on your board.",
    "sport": "Football",
    "groups": [
@@ -46,7 +46,7 @@
    "see_all": {"label": "See all football", "href": "/#sport=Football"}
   },
   "super-bowl": {
-   "title": "Super Bowl season",
+   "title": "The Super Bowl",
    "intro": "The players in the big game, and past winners of the Walter Payton NFL Man of the Year award.",
    "sport": "Football",
    "groups": [
@@ -60,11 +60,11 @@
    "see_all": {"label": "See all football", "href": "/#sport=Football"}
   },
   "nfl-kickoff": {
-   "title": "NFL kickoff",
+   "title": "NFL Kickoff",
    "intro": "A new season is here. Meet the players, and the causes they play for.",
    "sport": "Football",
    "groups": [
-    {"key": "captains", "label": "Kickoff week", "who": "Starters and head coaches in the opening-night game and the Sunday and Monday night games."}
+    {"key": "captains", "label": "Playing in Week 1", "who": "Starters and head coaches in the opening-night game and the Sunday and Monday night games."}
    ],
    "fallback": {"sports": ["Football"]},
    "refresh_days": 7,
@@ -228,7 +228,7 @@
    "see_all": {"label": "See all golf", "href": "/#sport=Golf"}
   },
   "nba-all-star": {
-   "title": "NBA All-Star weekend",
+   "title": "NBA All-Star Weekend",
    "intro": "Basketball stars, and the communities they lift up.",
    "sport": "Basketball",
    "groups": [
@@ -254,7 +254,7 @@
   },
   "nba-finals": {
    "title": "The NBA Finals",
-   "intro": "Finals basketball, and the causes the stars have chosen.",
+   "intro": "The players on basketball's biggest stage, past champions, and the causes they've chosen.",
    "sport": "Basketball",
    "groups": [
     {"key": "playing", "label": "In the Finals", "who": "Players and head coaches on the two Finals teams."},
@@ -266,7 +266,7 @@
    "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
   },
   "nba-opens": {
-   "title": "NBA tip-off",
+   "title": "NBA Tip-Off",
    "intro": "A new season tips off. Meet the players, and the causes they play for.",
    "sport": "Basketball",
    "groups": [
@@ -279,7 +279,7 @@
    "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
   },
   "wnba-opens": {
-   "title": "WNBA tip-off",
+   "title": "WNBA Tip-Off",
    "intro": "The women of the WNBA, and the causes they play for.",
    "sport": "Basketball",
    "groups": [
@@ -319,7 +319,7 @@
    "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
   },
   "college-tip-off": {
-   "title": "College basketball tips off",
+   "title": "College hoops tip-off",
    "intro": "Coaches and former college stars, and the causes they stand behind.",
    "sport": "Basketball",
    "groups": [
@@ -332,7 +332,7 @@
    "see_all": {"label": "See all basketball", "href": "/#sport=Basketball"}
   },
   "mlb-opens": {
-   "title": "Baseball is back",
+   "title": "MLB Opening Day",
    "intro": "A new season begins. Meet the players, and the causes they play for.",
    "sport": "Baseball",
    "groups": [
@@ -344,7 +344,7 @@
    "see_all": {"label": "See all baseball", "href": "/#sport=Baseball"}
   },
   "mlb-all-star": {
-   "title": "Baseball's All-Star week",
+   "title": "MLB All-Star Week",
    "intro": "Baseball's best, and the causes they play for.",
    "sport": "Baseball",
    "groups": [
@@ -356,7 +356,7 @@
    "see_all": {"label": "See all baseball", "href": "/#sport=Baseball"}
   },
   "mlb-postseason": {
-   "title": "Baseball's postseason",
+   "title": "The MLB postseason",
    "intro": "October baseball, and players honored with the Roberto Clemente Award for giving back.",
    "sport": "Baseball",
    "groups": [
@@ -422,7 +422,7 @@
    "see_all": {"label": "See all hockey", "href": "/#sport=Hockey"}
   },
   "soccer-opens": {
-   "title": "Soccer season",
+   "title": "MLS and NWSL kickoff",
    "intro": "Soccer stars, and the communities they support.",
    "sport": "Soccer",
    "groups": [
@@ -460,7 +460,7 @@
    "see_all": {"label": "See all motorsport", "href": "/#sport=Motorsport"}
   },
   "indy-500": {
-   "title": "The Indianapolis 500",
+   "title": "The Indy 500",
    "intro": "Racing drivers, and the causes they drive for.",
    "sport": "Motorsport",
    "groups": [
@@ -473,8 +473,8 @@
    "see_all": {"label": "See all motorsport", "href": "/#sport=Motorsport"}
   },
   "racing-finish": {
-   "title": "Racing's title run",
-   "intro": "Racing drivers, and the causes they drive for.",
+   "title": "F1 and NASCAR title races",
+   "intro": "NASCAR's Chase, Formula 1's title fight, and the causes these drivers race for.",
    "sport": "Motorsport",
    "groups": [
     {"key": "playing", "label": "In the title race", "who": "Drivers still able to win this year's Formula 1 or NASCAR Cup title."},
@@ -486,7 +486,7 @@
    "see_all": {"label": "See all motorsport", "href": "/#sport=Motorsport"}
   },
   "road-to-la": {
-   "title": "The road to Los Angeles",
+   "title": "The road to LA28",
    "intro": "The Olympics are almost here. Meet Olympians, and the causes they champion.",
    "sport": "Gymnastics",
    "groups": [
@@ -499,7 +499,7 @@
    "see_all": {"label": "See everyone", "href": "/#directory"}
   },
   "olympics": {
-   "title": "The Olympics in Los Angeles",
+   "title": "The LA Olympics",
    "intro": "The Games are on home soil. Meet Olympians, and the causes they champion.",
    "sport": "Gymnastics",
    "ahead": 180,
@@ -513,7 +513,7 @@
    "see_all": {"label": "See everyone", "href": "/#directory"}
   },
   "paralympics": {
-   "title": "The Paralympics in Los Angeles",
+   "title": "The LA Paralympics",
    "intro": "Meet Paralympians, and the causes they champion.",
    "sport": "Swimming",
    "ahead": 180,
@@ -537,7 +537,7 @@
    "see_all": {"label": "See everyone", "href": "/#directory"}
   },
   "cfp-final": {
-   "title": "The college football championship",
+   "title": "The CFP National Championship",
    "intro": "The coaches and players of college football's biggest night, and the causes they champion.",
    "sport": "Football",
    "groups": [
@@ -602,7 +602,7 @@
   },
   "world-athletics": {
    "title": "The World Athletics Championships",
-   "intro": "The fastest and strongest on earth, and the causes they champion.",
+   "intro": "The best in track and field, and the causes they champion.",
    "sport": "Track and Field",
    "groups": [
     {"key": "playing", "label": "At the championships", "who": "Athletes aged 18 or over competing this year, new medalists first."},
@@ -686,12 +686,12 @@
   {"id": "nfl-playoffs-2027", "type": "nfl-playoffs", "event": ["2027-01-16", "2027-01-31"], "confirmed": true, "lead": [["2027-01-05", "2027-01-24"]], "shown": ["2027-01-05", "2027-01-31"], "award_year": 2026, "dates_from": "https://en.wikipedia.org/wiki/2026_NFL_season"},
   {"id": "australian-open-2027", "type": "australian-open", "event": ["2027-01-17", "2027-01-31"], "confirmed": true, "lead": [["2027-01-25", "2027-01-31"]], "shown": ["2027-01-15", "2027-01-31"], "dates_from": "https://en.wikipedia.org/wiki/2027_Australian_Open"},
   {"id": "cfp-final-2027", "type": "cfp-final", "event": ["2027-01-25", "2027-01-25"], "confirmed": true, "lead": [], "shown": ["2027-01-18", "2027-01-26"], "dates_from": "https://collegefootballplayoff.com/news/2026/2/3/2627-2728-bowls.aspx"},
-  {"id": "super-bowl-2027", "type": "super-bowl", "event": ["2027-02-14", "2027-02-14"], "confirmed": true, "lead": [["2027-02-01", "2027-02-15"]], "shown": ["2027-02-01", "2027-02-15"], "award_year": 2026, "dates_from": "https://en.wikipedia.org/wiki/Super_Bowl_LXI"},
+  {"id": "super-bowl-2027", "type": "super-bowl", "title": "Super Bowl LXI", "event": ["2027-02-14", "2027-02-14"], "confirmed": true, "lead": [["2027-02-01", "2027-02-15"]], "shown": ["2027-02-01", "2027-02-15"], "award_year": 2026, "dates_from": "https://en.wikipedia.org/wiki/Super_Bowl_LXI"},
   {"id": "soccer-opens-2027", "type": "soccer-opens", "event": ["2027-02-11", "2027-02-19"], "confirmed": true, "note": "NWSL opens Feb 11, MLS Feb 19", "lead": [["2027-02-24", "2027-03-09"]], "shown": ["2027-02-11", "2027-03-09"], "dates_from": "https://deadspin.com/nwsl-season-to-start-earlier-than-ever-in-2027/"},
   {"id": "nba-all-star-2027", "type": "nba-all-star", "event": ["2027-02-19", "2027-02-21"], "confirmed": true, "lead": [["2027-02-16", "2027-02-20"]], "shown": ["2027-02-12", "2027-02-22"], "dates_from": "https://www.nba.com/news/key-dates"},
   {"id": "daytona-2027", "type": "daytona", "event": ["2027-02-21", "2027-02-21"], "confirmed": true, "lead": [["2027-02-21", "2027-02-23"]], "shown": ["2027-02-13", "2027-02-23"], "dates_from": "https://www.nascar.com/news-media/2026/08/12/2027-nascar-schedule-confirmed-dates-tracks-for-all-three-national-series/"},
   {"id": "march-madness-2027", "type": "march-madness", "event": ["2027-03-14", "2027-04-05"], "confirmed": true, "note": "Finals: women April 4, men April 5", "lead": [["2027-03-10", "2027-04-06"]], "shown": ["2027-03-10", "2027-04-06"], "dates_from": "https://www.ncaa.com/news/basketball-men/article/2026-05-07/2027-march-madness-mens-ncaa-tournament-schedule-dates"},
-  {"id": "mlb-opens-2027", "type": "mlb-opens", "event": ["2027-03-24", "2027-03-25"], "confirmed": false, "note": "Players have been locked out since December 2, 2026. Skip this season if there are no games.", "lead": [], "shown": ["2027-03-22", "2027-04-16"], "dates_from": "https://www.mlb.com/news/mlb-2027-schedule-released"},
+  {"id": "mlb-opens-2027", "type": "mlb-opens", "event": ["2027-03-24", "2027-03-25"], "confirmed": false, "note": "Players have been locked out since December 2, 2026. Skip this season if there are no games.", "lead": [], "shown": ["2027-03-22", "2027-03-31"], "dates_from": "https://www.mlb.com/news/mlb-2027-schedule-released"},
   {"id": "masters-2027", "type": "masters", "event": ["2027-04-08", "2027-04-11"], "confirmed": true, "lead": [["2027-04-07", "2027-04-16"]], "shown": ["2027-04-05", "2027-04-16"], "dates_from": "https://en.wikipedia.org/wiki/2027_Masters_Tournament"},
   {"id": "stanley-cup-2027", "type": "stanley-cup", "event": ["2027-04-14", "2027-06-20"], "confirmed": false, "lead": [["2027-05-11", "2027-05-17"]], "shown": ["2027-04-14", "2027-06-20"]},
   {"id": "nba-playoffs-2027", "type": "nba-playoffs", "event": ["2027-04-17", "2027-06-02"], "confirmed": true, "note": "Start confirmed, end expected", "lead": [["2027-04-17", "2027-04-28"], ["2027-05-02", "2027-05-03"]], "shown": ["2027-04-17", "2027-06-02"], "dates_from": "https://www.nba.com/news/key-dates"},
@@ -735,13 +735,13 @@
   {"id": "nfl-playoffs-2028", "type": "nfl-playoffs", "event": ["2028-01-15", "2028-01-30"], "confirmed": false, "lead": [["2028-01-04", "2028-01-23"]], "shown": ["2028-01-04", "2028-01-30"], "award_year": 2027, "dates_from": "https://en.wikipedia.org/wiki/2027_NFL_season"},
   {"id": "australian-open-2028", "type": "australian-open", "event": ["2028-01-17", "2028-01-30"], "confirmed": false, "lead": [["2028-01-24", "2028-01-30"]], "shown": ["2028-01-14", "2028-01-30"]},
   {"id": "cfp-final-2028", "type": "cfp-final", "event": ["2028-01-24", "2028-01-24"], "confirmed": true, "lead": [], "shown": ["2028-01-17", "2028-01-25"], "dates_from": "https://collegefootballplayoff.com/news/2026/2/3/2627-2728-bowls.aspx"},
-  {"id": "super-bowl-2028", "type": "super-bowl", "event": ["2028-02-13", "2028-02-13"], "confirmed": true, "lead": [["2028-01-31", "2028-02-14"]], "shown": ["2028-01-31", "2028-02-14"], "award_year": 2027, "dates_from": "https://en.wikipedia.org/wiki/Super_Bowl_LXII"},
+  {"id": "super-bowl-2028", "type": "super-bowl", "title": "Super Bowl LXII", "event": ["2028-02-13", "2028-02-13"], "confirmed": true, "lead": [["2028-01-31", "2028-02-14"]], "shown": ["2028-01-31", "2028-02-14"], "award_year": 2027, "dates_from": "https://en.wikipedia.org/wiki/Super_Bowl_LXII"},
   {"id": "world-cup-of-hockey-2028", "type": "world-cup-of-hockey", "event": ["2028-02-01", "2028-02-29"], "confirmed": false, "note": "February is confirmed, exact dates are not", "lead": [["2028-02-22", "2028-02-29"]], "shown": ["2028-02-01", "2028-02-29"], "dates_from": "https://www.nhl.com/news/world-cup-of-hockey-2028-to-be-played-in-calgary-edmonton-prague"},
   {"id": "nba-all-star-2028", "type": "nba-all-star", "event": ["2028-02-18", "2028-02-20"], "confirmed": false, "lead": [["2028-02-15", "2028-02-18"]], "shown": ["2028-02-11", "2028-02-21"]},
   {"id": "daytona-2028", "type": "daytona", "event": ["2028-02-20", "2028-02-20"], "confirmed": false, "lead": [["2028-02-19", "2028-02-21"]], "shown": ["2028-02-12", "2028-02-22"]},
   {"id": "soccer-opens-2028", "type": "soccer-opens", "event": ["2028-03-01", "2028-03-15"], "confirmed": false, "lead": [["2028-03-01", "2028-03-07"]], "shown": ["2028-03-01", "2028-03-15"]},
   {"id": "march-madness-2028", "type": "march-madness", "event": ["2028-03-12", "2028-04-03"], "confirmed": true, "note": "Men's Final Four April 1 and 3 confirmed. Selection Sunday and the women's dates are expected.", "lead": [["2028-03-08", "2028-04-04"]], "shown": ["2028-03-08", "2028-04-04"], "dates_from": "https://www.ncaa.org/championships/future-division-i-mens-basketball-championship-sites"},
-  {"id": "mlb-opens-2028", "type": "mlb-opens", "event": ["2028-03-30", "2028-03-30"], "confirmed": false, "lead": [], "shown": ["2028-03-28", "2028-04-14"]},
+  {"id": "mlb-opens-2028", "type": "mlb-opens", "event": ["2028-03-30", "2028-03-30"], "confirmed": false, "lead": [], "shown": ["2028-03-28", "2028-04-05"]},
   {"id": "masters-2028", "type": "masters", "event": ["2028-04-06", "2028-04-09"], "confirmed": false, "lead": [["2028-04-05", "2028-04-14"]], "shown": ["2028-04-03", "2028-04-14"]},
   {"id": "stanley-cup-2028", "type": "stanley-cup", "event": ["2028-04-12", "2028-06-18"], "confirmed": false, "lead": [["2028-05-10", "2028-05-15"]], "shown": ["2028-04-12", "2028-06-18"]},
   {"id": "nba-playoffs-2028", "type": "nba-playoffs", "event": ["2028-04-15", "2028-05-31"], "confirmed": false, "lead": [["2028-04-15", "2028-04-26"], ["2028-04-30", "2028-05-02"]], "shown": ["2028-04-15", "2028-05-31"]},
@@ -754,7 +754,7 @@
   {"id": "us-womens-open-2028", "type": "womens-golf-major", "title": "The U.S. Women's Open", "event": ["2028-06-01", "2028-06-04"], "confirmed": false, "lead": [], "shown": ["2028-05-30", "2028-06-09"]},
   {"id": "nba-finals-2028", "type": "nba-finals", "event": ["2028-06-01", "2028-06-18"], "confirmed": false, "lead": [["2028-06-07", "2028-06-12"]], "shown": ["2028-06-01", "2028-06-18"]},
   {"id": "euro-2028", "type": "euros", "event": ["2028-06-09", "2028-07-09"], "confirmed": true, "lead": [["2028-07-07", "2028-07-09"]], "shown": ["2028-06-09", "2028-07-10"], "dates_from": "https://en.wikipedia.org/wiki/UEFA_Euro_2028"},
-  {"id": "road-to-la-2028", "type": "road-to-la", "event": ["2028-06-10", "2028-07-09"], "confirmed": false, "note": "US team trials", "lead": [["2028-06-24", "2028-07-02"]], "shown": ["2028-06-10", "2028-07-11"]},
+  {"id": "road-to-la-2028", "type": "road-to-la", "event": ["2028-06-09", "2028-06-22"], "confirmed": true, "note": "US Olympic trials: swimming June 9 to 17, gymnastics June 16 to 19, track and field June 17 to 22", "lead": [["2028-06-24", "2028-07-02"]], "shown": ["2028-06-09", "2028-07-11"], "dates_from": "https://www.nbcsports.com/olympics/news/la-2028-olympics-daily-competition-schedule"},
   {"id": "us-open-golf-2028", "type": "us-open-golf", "event": ["2028-06-15", "2028-06-18"], "confirmed": true, "lead": [["2028-06-13", "2028-06-23"]], "shown": ["2028-06-13", "2028-06-23"], "dates_from": "https://www.golfcompendium.com/2024/06/2028-us-open.html"},
   {"id": "wimbledon-2028", "type": "wimbledon", "event": ["2028-07-03", "2028-07-16"], "confirmed": false, "lead": [["2028-07-03", "2028-07-06"], ["2028-07-10", "2028-07-11"]], "shown": ["2028-07-01", "2028-07-17"], "dates_from": "https://www.puntodebreak.com/en/2026/07/25/angeles-2028-puts-tennis-against-the-ropes-wimbledon-the-games-and-an-impossible-calendar"},
   {"id": "espys-2028", "type": "espys", "event": ["2028-07-12", "2028-07-12"], "confirmed": false, "note": "Usually mid-July, but the Olympics open July 14, so this may move.", "lead": [], "shown": ["2028-07-09", "2028-07-13"]},
@@ -769,7 +769,7 @@
   {"id": "wnba-playoffs-2028", "type": "wnba-playoffs", "event": ["2028-09-17", "2028-10-15"], "confirmed": false, "lead": [["2028-09-12", "2028-09-25"]], "shown": ["2028-09-12", "2028-10-15"]},
   {"id": "mlb-postseason-2028", "type": "mlb-postseason", "event": ["2028-10-03", "2028-10-24"], "confirmed": false, "lead": [["2028-09-26", "2028-10-09"]], "shown": ["2028-09-26", "2028-10-24"], "award_year": 2028},
   {"id": "nhl-opens-2028", "type": "nhl-opens", "event": ["2028-10-03", "2028-10-16"], "confirmed": false, "lead": [["2028-10-10", "2028-10-15"]], "shown": ["2028-10-01", "2028-10-16"]},
-  {"id": "cricket-t20-world-cup-2028", "type": "cricket-world-cup", "title": "The cricket T20 World Cup", "event": ["2028-10-12", "2028-11-12"], "confirmed": true, "lead": [], "shown": ["2028-10-12", "2028-11-13"], "dates_from": "https://en.wikipedia.org/wiki/2028_Men%27s_T20_World_Cup"},
+  {"id": "cricket-t20-world-cup-2028", "type": "cricket-world-cup", "title": "The Men's T20 World Cup", "event": ["2028-10-12", "2028-11-12"], "confirmed": true, "lead": [], "shown": ["2028-10-12", "2028-11-13"], "dates_from": "https://en.wikipedia.org/wiki/2028_Men%27s_T20_World_Cup"},
   {"id": "nba-opens-2028", "type": "nba-opens", "event": ["2028-10-17", "2028-10-17"], "confirmed": false, "lead": [["2028-10-16", "2028-10-23"]], "shown": ["2028-10-14", "2028-10-28"]},
   {"id": "racing-finish-2028", "type": "racing-finish", "event": ["2028-10-22", "2028-12-10"], "confirmed": false, "lead": [["2028-11-06", "2028-11-09"]], "shown": ["2028-10-18", "2028-12-11"]},
   {"id": "world-series-2028", "type": "world-series", "event": ["2028-10-27", "2028-11-04"], "confirmed": false, "lead": [["2028-10-24", "2028-11-05"]], "shown": ["2028-10-24", "2028-11-05"], "award_year": 2028},
