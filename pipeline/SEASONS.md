@@ -13,6 +13,8 @@ Two files decide it. The site and `ff.py` read both.
 
 **Cause-led events,** such as the ESPYS, the Invictus Games and the Special Olympics World Games, have no `sport`. They bring together people from every sport by the cause they support, so match them on the charity, using the site's public list.
 
+**Names.** Call each event what fans and its league call it now: "fantasy football playoffs", "NBA Tip-Off", "MLB Opening Day". Names change (NASCAR's playoffs became the Chase again in 2026), so when you confirm a season's dates, check its `title` too, and say in your report if it needs changing. Don't let a name outlast its event: "Opening Day" isn't shown into mid-April.
+
 ## Who is featured
 
 1. The person is on the site with a live charity tie, and at least one of their charities has a donate link. Nobody is added just because they're in the news.
