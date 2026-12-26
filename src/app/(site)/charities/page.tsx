@@ -7,7 +7,7 @@ import { buildCharities } from "@/lib/icons";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Charities",
+  title: "Charities Athletes Support",
   description: "Every charity on Fan Funds, and the athletes, coaches and sports broadcasters who support each one.",
   path: "/charities",
 });

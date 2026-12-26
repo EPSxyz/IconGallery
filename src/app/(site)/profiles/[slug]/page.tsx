@@ -8,13 +8,16 @@ import { CharityActions, CharityFacts, Fact } from "@/components/CharityDetails"
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
+import StructuredData from "@/components/StructuredData";
 import SourceLinks from "@/components/SourceLinks";
 import { profileAwards } from "@/lib/awards";
 import { getIcons } from "@/lib/directory";
 import { donationForm } from "@/lib/donations";
-import { countPeople, iconLabel, listNames, relationshipLabel, safeUrl } from "@/lib/format";
+import { anchor, countPeople, iconLabel, relationshipLabel, safeUrl } from "@/lib/format";
 import { buildCharities, type Icon } from "@/lib/icons";
 import { pageMetadata, SERIF } from "@/lib/site";
+import { profileData } from "@/lib/structuredData";
+import { profileSummary } from "@/lib/summary";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -28,11 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const icon = (await getIcons()).find((i) => i.slug === slug);
   if (!icon) return {};
-  return pageMetadata({
-    title: `${icon.name}: Charities and Causes`,
-    description: `${icon.name} champions ${listNames(icon.charities.map((c) => c.name))}. See how they are involved, and how you can support the same work.`,
-    path: `/profiles/${slug}`,
-  });
+  const { title, description } = profileSummary(icon);
+  return pageMetadata({ title, description, path: `/profiles/${slug}` });
 }
 
 export default async function ProfilePage({ params }: Props) {
@@ -49,6 +49,7 @@ export default async function ProfilePage({ params }: Props) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <StructuredData data={profileData(icon)} />
       <Breadcrumb href="/" label="Directory" current={icon.name} />
       <RuledFrame>
         <header className="px-6 py-10 sm:px-10 text-center">
@@ -60,6 +61,7 @@ export default async function ProfilePage({ params }: Props) {
               Claimed profile
             </p>
           )}
+          <p className="mt-4 max-w-xl mx-auto text-base text-[#4a3e2e] font-sans leading-relaxed">{profileSummary(icon).opening}</p>
           <div className="mt-6">
             <ShareButton title={`${icon.name} on Fan Funds`} />
           </div>
@@ -105,6 +107,8 @@ export default async function ProfilePage({ params }: Props) {
 
         <AwardsPanel awards={profileAwards(icon)} />
 
+        <SameSport icon={icon} icons={icons} />
+
         <MissedSomething about={`${icon.name} (/profiles/${icon.slug})`} />
 
         {!icon.claimed && (
@@ -125,6 +129,38 @@ export default async function ProfilePage({ params }: Props) {
 
 const SHOWN = 6;
 
+// The next few names in the same sport, going round the list, so every profile is linked from others.
+function SameSport({ icon, icons }: { icon: Icon; icons: Icon[] }) {
+  const sport = iconLabel(icon);
+  const all = icons.filter((i) => iconLabel(i) === sport);
+  if (all.length < 2) return null;
+  const at = all.findIndex((i) => i.id === icon.id);
+  const next = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, SHOWN);
+  return (
+    <section className="px-6 py-8 sm:px-10">
+      <SectionHeading>More in {sport}</SectionHeading>
+      <ul className="flex flex-wrap gap-2 font-sans text-sm">
+        {next.map((i) => <li key={i.id}><ProfileChip icon={i} /></li>)}
+        {all.length > SHOWN + 1 && (
+          <li>
+            <Link href={`/profiles#${anchor(sport)}`} className="inline-block px-1 py-2 underline underline-offset-2 text-[#6b6252] hover:text-[#2c2c2c]">
+              See all {all.length}
+            </Link>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+function ProfileChip({ icon }: { icon: Icon }) {
+  return (
+    <Link href={`/profiles/${icon.slug}`} prefetch={false} className="inline-block border border-[#d4c9b0] hover:border-[#2c2c2c] px-3 py-2 rounded-sm transition-colors">
+      {icon.name}
+    </Link>
+  );
+}
+
 function AlsoSupporting({ charity, others }: { charity: { name: string; slug: string }; others: Icon[] }) {
   if (others.length === 0) return null;
   return (
@@ -132,11 +168,7 @@ function AlsoSupporting({ charity, others }: { charity: { name: string; slug: st
       <SectionHeading>Also supporting {charity.name}</SectionHeading>
       <ul className="flex flex-wrap gap-2 font-sans text-sm">
         {others.slice(0, SHOWN).map((i) => (
-          <li key={i.id}>
-            <Link href={`/profiles/${i.slug}`} className="inline-block border border-[#d4c9b0] hover:border-[#2c2c2c] px-3 py-2 rounded-sm transition-colors">
-              {i.name}
-            </Link>
-          </li>
+          <li key={i.id}><ProfileChip icon={i} /></li>
         ))}
         {others.length > SHOWN && (
           <li>

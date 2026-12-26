@@ -6,12 +6,15 @@ import { CharityActions, CharityFacts } from "@/components/CharityDetails";
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
+import StructuredData from "@/components/StructuredData";
 import SourceLinks from "@/components/SourceLinks";
 import { levelLabel } from "@/lib/awards";
 import { getIcons } from "@/lib/directory";
-import { countPeople, iconLabel, listNames, relationshipLabel } from "@/lib/format";
+import { countPeople, iconLabel, relationshipLabel } from "@/lib/format";
 import { buildCharities } from "@/lib/icons";
 import { pageMetadata, SERIF } from "@/lib/site";
+import { charityData } from "@/lib/structuredData";
+import { charitySummary } from "@/lib/summary";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,13 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = await findCharity(slug);
   if (!entry) return {};
-  const names = entry.supporters.map((s) => s.icon.name);
-  const shown = names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more`] : names;
-  return pageMetadata({
-    title: `${entry.charity.name}: Who Supports It`,
-    description: `See how ${listNames(shown)} ${names.length === 1 ? "is" : "are"} involved with ${entry.charity.name}, what it does, and how you can support it.`,
-    path: `/charities/${slug}`,
-  });
+  const { title, description } = charitySummary(entry);
+  return pageMetadata({ title, description, path: `/charities/${slug}` });
 }
 
 export default async function CharityPage({ params }: Props) {
@@ -46,6 +44,7 @@ export default async function CharityPage({ params }: Props) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <StructuredData data={charityData(entry)} />
       <Breadcrumb href="/charities" label="Charities" current={charity.name} />
       <RuledFrame>
         <header className="px-6 py-10 sm:px-10 text-center">
@@ -53,6 +52,7 @@ export default async function CharityPage({ params }: Props) {
             Supported by {countPeople(supporters.map((s) => s.icon))}
           </p>
           <h1 className="mt-3 text-3xl sm:text-5xl font-bold text-[#2c2c2c] leading-tight text-balance" style={SERIF}>{charity.name}</h1>
+          <p className="mt-4 max-w-xl mx-auto text-base text-[#4a3e2e] font-sans leading-relaxed">{charitySummary(entry).opening}</p>
           <div className="mt-6">
             <ShareButton title={`${charity.name} on Fan Funds`} />
           </div>

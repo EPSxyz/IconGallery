@@ -60,6 +60,9 @@ export function formatGift(amount: string): string {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: n % 1 ? 2 : 0 });
 }
 
+// A section's address within a page: "All sports" becomes "all-sports"
+export const anchor = (label: string) => label.toLowerCase().replace(/ /g, "-");
+
 // "2 athletes", or "2 people" once coaches or broadcasters are among them
 export function countPeople(people: Pick<Icon, "category">[]): string {
   const athletes = people.every((p) => p.category === "Athlete");
