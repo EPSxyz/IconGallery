@@ -15,7 +15,7 @@ import { useBatches } from "@/lib/useBatches";
 import { useHashFilters } from "@/lib/useHashFilters";
 import type { Icon } from "@/lib/icons";
 import { SERIF } from "@/lib/site";
-import { sportStyle } from "@/lib/sports";
+import { hasDrawing, sportStyle } from "@/lib/sports";
 
 const PAGE_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
@@ -26,18 +26,23 @@ const CARD = "card-face rounded-md h-full flex flex-col bg-[#e8dfc8] border-2 bo
 // Card Front
 function CardFront({ icon, tag, hidden, onFlip }: { icon: Icon; tag?: string | null; hidden: boolean; onFlip: (e: MouseEvent) => void }) {
   const sport = iconLabel(icon);
+  // The drawing says which sport it is, so words appear only when they add something.
+  const label = tag ?? (hasDrawing(sport) ? null : sport);
   const [main, ...others] = icon.charities;
   return (
     <div inert={hidden} className={`${CARD} card-front`}>
       {/* the sport's color and drawing */}
       <div className="relative overflow-hidden h-[38%] max-sm:h-[33%] flex-shrink-0" style={{ background: sportStyle(sport).color }}>
         <SportArt sport={sport} className="absolute h-[142%] aspect-square -top-[16%] -right-[12%]" />
-        <span className="absolute left-0 bottom-0 flex items-center gap-1.5 bg-[#3a2e1e] text-[#e8dfc8] text-[13px] max-[374px]:text-xs leading-none font-medium font-sans px-2.5 py-[7px]">
-          {tag ?? sport}
-          {icon.claimed && (
-            <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
-          )}
-        </span>
+        {!label && <span className="sr-only">{sport}</span>}
+        {(label || icon.claimed) && (
+          <span className="absolute left-0 bottom-0 flex items-center gap-1.5 bg-[#3a2e1e] text-[#e8dfc8] text-[13px] max-[374px]:text-xs leading-none font-medium font-sans px-2.5 py-[7px]">
+            {label}
+            {icon.claimed && (
+              <CheckCircle2 className="w-3.5 h-3.5 text-white flex-shrink-0" style={{ fill: "#2e7d32" }} role="img" aria-label="Claimed profile" />
+            )}
+          </span>
+        )}
         {/* flips the card for touch and keyboard; a mouse does it by hovering */}
         <button
           type="button"
@@ -149,7 +154,7 @@ function CardBack({
 // Keyboard: the controls on each face do the same two jobs.
 const FLIP_SECONDS = 0.55;
 
-// `tag` replaces the sport on the front, such as "Quarterback" in the featured section.
+// `tag` is a label for the front, such as "Quarterback" in the featured section.
 export function IconCard({ icon, tag }: { icon: Icon; tag?: string | null }) {
   const router = useRouter();
   const href = `/profiles/${icon.slug}`;
