@@ -2,7 +2,8 @@
 """FanFunds pipeline helper. Needs only Python 3 and curl.
 
   ff.py next [--dry]              get today's job (prints JSON; job "none" means stop)
-  ff.py quotes claims.json        Claude: check every quote really is on its page (do this before submit)
+  ff.py check claims.json         Claude: find common mistakes and quotes that aren't on their page (do this before submit)
+  ff.py quotes claims.json        Claude: only the quotes
   ff.py submit RUN claims.json    Claude: submit a list of claims
   ff.py withdraw RUN drops.json   Claude: drop claims that were sent back and can't be supported
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
@@ -20,7 +21,8 @@
 
 The agent key is normally added to requests by the platform's network secret (header x-agent-key).
 FF_AGENT_KEY is only for local testing."""
-import collections, concurrent.futures as F, csv, datetime, html, io, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
+import collections, concurrent.futures as F, csv, datetime, functools, html, io, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
+import check
 
 BASE = os.environ.get("FF_URL", "https://pppgqnaapmqvesoglyvf.supabase.co")
 PUBLIC = "sb_publishable_bA6yLlgsdOk9p_Vca9FhNA_tuEMbeqm"  # public by design
@@ -272,6 +274,31 @@ def quotes(claims):
     return 1 if bad else 0
 
 
+def precheck(claims):
+    """Everything Claude should settle before submitting: common mistakes first, then the quotes."""
+    @functools.cache
+    def get(u):
+        # Wikidata asks scripts to say they are scripts, and slows down ones that look like a browser
+        agent = "nonprofit-directory-check/1.0" if "wikidata.org" in u else BROWSER
+        out, _ = curl("-L", "-m", "20", "-A", agent, "-w", "\n%{http_code} %{url_effective}", "--", u)
+        body, _, tail = out.rpartition("\n"); code, _, final = tail.partition(" ")
+        return code if code != "000" else "", final, body
+    found, people = check.check(claims, get, org, key)
+    print("Is this the right person? Compare sport, team and age:")
+    for name, q, about, born in people: print(f"  {name}: {q}, {about}, born {born}")
+    for who, message in found: print(f"CHECK {who}: {message}")
+    print(f"{len(found)} things to check\n")
+    return quotes(claims) or int(bool(found))
+
+
+def noted(text, limit, needed):
+    """The database cuts long notes without saying so, and takes empty ones."""
+    text = (text or "").strip()
+    if needed and not text: raise RuntimeError("needs a note")
+    if len(text) > limit: raise RuntimeError(f"note is {len(text)} characters; the limit is {limit}")
+    return text or None
+
+
 def figures(run):
     """Compare every stored figure with ProPublica's latest filing and record the differences."""
     out, _ = curl("-m", "30", "-H", f"apikey: {PUBLIC}", f"{BASE}/rest/v1/charities?select=id,name,ein,entity_type,annual_revenue,net_assets,financials_year&ein=not.is.null&order=id")
@@ -307,6 +334,7 @@ def main(a):
         return each(load(a[2]), lambda c: c.get("payload", {}).get("icon", {}).get("name") or c.get("kind"), lambda c: rpc(
             "ff_submit", p_run=int(a[1]), p_kind=c["kind"], p_payload=c["payload"], p_evidence=c["evidence"],
             p_concerns=c.get("concerns", []), p_replaces=c.get("replaces"), p_response=c.get("response")))
+    elif cmd == "check": return precheck(load(a[1]))
     elif cmd == "quotes": return quotes(load(a[1]))
     elif cmd == "withdraw":
         return each(load(a[2]), lambda c: c.get("candidate_id"), lambda c: rpc(
@@ -315,7 +343,7 @@ def main(a):
     elif cmd == "audit":
         return each(load(a[2]), lambda c: c.get("candidate_id"), lambda c: rpc(
             "ff_audit", p_run=int(a[1]), p_candidate=c["candidate_id"], p_verdict=c["verdict"], p_evidence=c["evidence"],
-            p_note=c.get("note"), p_suggestion=c.get("suggestion"), p_concerns=c.get("concerns", [])))
+            p_note=noted(c.get("note"), 1000, c["verdict"] != "agree"), p_suggestion=c.get("suggestion"), p_concerns=c.get("concerns", [])))
     elif cmd == "suggest":
         return suggest(int(a[1]), load(a[2]))
     elif cmd == "season": show(season(a[1] if len(a) > 1 else datetime.date.today().isoformat()))
@@ -329,7 +357,7 @@ def main(a):
         show(rpc("ff_season_dates", p_season=known_season(a[1]), p_cancelled=d.get("cancelled", False), p_shown=d.get("shown"), p_lead=d.get("lead"), p_source=d.get("source")))
     elif cmd == "finish":
         r = load(a[2]) if len(a) > 2 else {}
-        show(rpc("ff_finish", p_run=int(a[1]), p_note=r.get("note"), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))
+        show(rpc("ff_finish", p_run=int(a[1]), p_note=noted(r.get("note"), 2000, True), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))
     elif cmd == "org": show(org(a[1]))
     elif cmd == "private": show(public("charities?select=id,name,ein,website,donation_url&entity_type=eq.990-PF&order=name"))
     elif cmd == "links":

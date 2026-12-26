@@ -18,6 +18,8 @@ Run `python3 pipeline/ff.py season`. It opens no run, so it's safe even when ano
 - **Stand by it.** You checked again and the claim is right as written. Resubmit with stronger evidence.
 - **Drop it.** It can't be properly supported. Don't resubmit a weak claim in the hope the owner approves it.
 
+**Then find the root cause.** For each one, ask why the mistake got past you, not only what was wrong. Sort it into one of these causes: `wrong person`, `wrong organization`, `hidden sponsor`, `donate link`, `says more than the source`, `source class`, `source wouldn't open`, `open concern`, `auditor was wrong`, or a new one you name. Before you resubmit, look for the same mistake in this run's other claims. Step 6 says what to do with the causes.
+
 To resubmit, add `"replaces": <id>` and `"response": "what you changed, or why it stands"` to the claim. Gemini and the owner both read the response. To drop, run `ff.py withdraw RUN drops.json`:
 
 ```json
@@ -33,10 +35,10 @@ If an item has `already_reviewed`, it was checked recently: don't research it. G
 Items marked `in_season` come first: finish them before the rest, because the home page features that sport now or within 60 days.
 
 For each other icon:
-1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the description matches. If you can't tell two people apart, add the concern `identity_uncertain`.
-2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA.
+1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the birth year, sport and team or position match, not only the name: many athletes share one. If you can't tell two people apart, add the concern `identity_uncertain`.
+2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA. Before using a website, check that the site names this organization; similar initials often belong to someone else.
 3. **Find the official source.** If news reports a tie, check the charity's or icon's own site too. One `primary` source, or two `news` sources from different outlets, is the bar for publishing automatically.
-4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If you give an `ein` but aren't sure, add `ein_uncertain`. If you can't find one for a US charity, leave it out and say so in your run report. Never skip this step silently: without a tax ID the site can't show the charity's size.
+4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If you can't find one for a US charity, or aren't sure of it, leave it out and say so in your run report. That is not a concern. Never skip this step silently: without a tax ID the site can't show the charity's size.
 5. **Find the donate page** on the charity's own site, following "Donate links" in `RULES.md`. For a private foundation, open the page, read it closely, and add it as evidence. If it doesn't take gifts from the public, leave `donation_url` out and say so in your run report.
 6. **Note awards** from `pipeline/sources.json` that you come across, as `recognition` claims.
 
@@ -53,6 +55,21 @@ For each other icon:
  "payload": {"table": "icon_charities", "id": 57, "label": "Name, Supporter of Charity. Searched: where you looked.", "changes": {"status": "ended"}}}
 ```
 
+### Concerns
+
+A concern is a doubt only the owner can settle. **Any concern sends the claim back even when Gemini agrees, and then puts it in front of the owner**, so try to settle the doubt first and leave `concerns` empty when you have.
+
+- `ein_uncertain`: only if you give an `ein` that might be wrong. Better to leave the tax ID out, with no concern.
+- `charity_status`: first look for a filing or activity in the last three years. If there is none, say in the past tense what the charity did, and keep the concern.
+- `identity_uncertain` and `sources_conflict`: only if more searching didn't settle it.
+
+### Say only what the quotes say
+
+- Every year, season, role, amount and program in `significance` or `description` needs a quoted source that states it. For three seasons of a campaign, cite three pages or name only the season you can cite.
+- The source must name both the person and the organization.
+- `level` is `winner` only if a page says they won. A nominee list supports `nominee` and nothing more.
+- For something that ended, or a single past event, use the past tense and the year.
+
 Descriptions must be neutral and sourced. Replace promotional wording ("massive", "unprecedented") and any number you can't find. If `financials_year` is older than three years, check whether the charity still operates.
 
 Then look for what July missed: other ties and awards.
@@ -61,7 +78,9 @@ Finding nothing solid is a valid result: record `no_ties`.
 
 ## 3. Submit
 
-Write a JSON list. Run `ff.py quotes claims.json` and fix every quote that isn't on its page; for `blocked` pages, confirm the quote with a page reader. Then run `ff.py submit RUN claims.json`. One organization per claim.
+Write a JSON list and run `ff.py check claims.json`. It names the person behind each Wikidata ID, lists common mistakes, and finds quotes that aren't on their page. Settle every line before you submit: fix the claim, or be sure it's right as written. Run it again after your fixes. For `blocked` pages, confirm the quote with a page reader. If a donate page won't open for you, Gemini probably can't open it either: look for another official donate page, or leave the link out.
+
+Then run `ff.py submit RUN claims.json`. One organization per claim.
 
 ```json
 [{"kind": "link",
@@ -112,3 +131,13 @@ Score by how widely known the person is and how likely you'll find a well-docume
 ```
 
 If you're running low, submit what you have and finish. Anything unfinished returns to the queue.
+
+## 6. Learn from what came back
+
+Do this after `finish`, and only if the run had `follow_ups` sent back by Gemini or the owner. The aim is that each kind of mistake happens once.
+
+1. Add one line per returned claim to `returns-log.md`, in the same private folder as the list of reviewed names: date, claim number, root cause, and what now prevents it. Add the share of that batch that came back, so the trend shows.
+2. For each cause, see whether a check in `pipeline/check.py` or a rule already covers it. If one does and you missed it, make it clearer. If none does, add a check where a script can catch it, and a short rule only where it can't. If Gemini was wrong, improve `AUDIT.md` the same way.
+3. Test a new check on the returned claims **and** on published ones: it should catch the first without burying you in warnings about the second.
+4. If anything changed, open one pull request for the owner to approve and say in one or two sentences what it prevents. Never name people who aren't on the site in it, because the repository is public. Pull requests are fine here because the run is over.
+5. If a check finds a mistake that is already live, put the correction in the next run.

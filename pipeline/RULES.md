@@ -9,17 +9,19 @@ FanFunds lists athletes, coaches and sports broadcasters ("icons") and the chari
 | Type | Use when a source says the icon | Notes |
 |---|---|---|
 | Founder | started or co-started the organization | |
-| Fiscally sponsored program | runs a program that a **named** nonprofit legally hosts | Having no tax filing is not proof. The source must name the sponsor |
+| Fiscally sponsored program | runs a program that a **named** nonprofit legally hosts | Having no tax filing is not proof. The source must name the sponsor. Look for it before choosing Founder: see below |
 | Ambassador | holds a public, named role or formal partnership | A board member who publicly represents the charity counts |
 | Supporter | gives, fundraises, advocates or volunteers, without a named role | Wearing a cause on My Cause My Cleats counts as this and nothing more |
 
 If two fit, use the higher one.
 
+**Founder or fiscally sponsored?** Many athletes' foundations are legally run by another nonprofit. Before using Founder, read the footer, About page and donate page for wording such as "fiscally sponsored by", "a program of" or "a fund of", and check whose name and tax ID receive the gift. If it's a sponsor's, use Fiscally sponsored program and give the sponsor's name and tax ID.
+
 ## Source classes
 
 - `primary`: the charity, league or team, award body, or the icon's own official site or verified statement
 - `news`: an independent newsroom reporting it. Reprints of one wire story are one source
-- `other`: databases, blogs, fan sites, Wikipedia, Look to the Stars, and pages that only repeat other sites. Fine for leads; doesn't count towards publishing
+- `other`: databases, blogs, fan sites, Wikipedia, Look to the Stars, and pages that only repeat other sites. Fine for leads; doesn't count towards publishing. Press-release wires (PR Newswire, Business Wire) and pages of a venue or event host are `other` too: find the same news on the charity's, team's or award body's own site
 
 ## Donate links
 
@@ -28,6 +30,7 @@ A donate link promises a fan that the organization takes gifts from the public. 
 - Look for a form, payment button or mailing address for gifts. A homepage counts only if the form or button is on it.
 - **Read the wording.** Leave the link out if the page says the foundation isn't raising money, sends people to give elsewhere, or is about applying for grants.
 - **Check who receives the gift.** Some foundations send donors to a donor-advised fund or a partner charity, and some have a separate public charity with its own tax ID. Match the name or tax ID on the donate page to the entry.
+- **Look at where the link lands.** A sign-up, login, error or parked page, or a form still marked as a test or template, is not a donate page.
 - If you can't open the page or can't tell, leave it out. The site then shows no Donate button and says so. A tax-deductible status isn't proof that a foundation wants gifts.
 - If the foundation's own site suggests giving to another charity or a similar cause, say that in one sentence of its `description`.
 

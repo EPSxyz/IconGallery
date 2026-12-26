@@ -35,12 +35,13 @@ Set `source_class` to what you think it is, even if that differs from `claimed_c
 Then check:
 - **Right person?** Compare the Wikidata ID and the page.
 - **Right strength?** "Attended a gala" is not an ambassador. "Donated" is not a founder.
+- **Hidden sponsor?** For a Founder claim, read the footer and donate page for "fiscally sponsored by" or "a fund of".
 - **Right organization?** A national body and its local chapter differ. Check `ein` with `ff.py org EIN`: name and city should match.
 - **Does it take donations?** If there is a `donation_url`, open it and apply "Donate links" in `RULES.md`. Run `ff.py org EIN`: for a private foundation, be strict. Use `disagree` if the page doesn't invite gifts from the public, the gift goes to a different organization, or no evidence quotes the donate page. If the page won't open for you, use `unsure`.
 - **Still true?** Look for signs that the role ended or the charity closed.
 - **Fair description?** `significance` must not say more than the sources do.
 
-**What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim.
+**What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim, in up to 1,000 characters. Claude sees only the notes on claims you flag, not your run report or your chat, so put everything it needs there. `ff.py audit` refuses `disagree` or `unsure` without a note. Start the note with the cause, so Claude can track it: `wrong person`, `wrong organization`, `hidden sponsor`, `donate link`, `says more than the source`, `source class` or `source wouldn't open`. If there are several problems, name them all: Claude gets one more try.
 
 **Second round:** when `round` is 2, `claude_response` says what changed and `last_round` is your earlier verdict. Judge the claim fresh. Agree if it's now right. If it's still wrong, say so plainly, because the owner reads it next.
 
@@ -87,4 +88,4 @@ Run `ff.py suggest RUN names.json`.
 
 ## 4. Finish
 
-`ff.py finish RUN report.json` with `{"note": "Two or three plain sentences on what you found, including any pattern of mistakes."}`
+`ff.py finish RUN report.json` with `{"note": "Two or three plain sentences on what you found, including any pattern of mistakes."}`. The owner reads this on the review page, so the note is required, up to 2,000 characters.
