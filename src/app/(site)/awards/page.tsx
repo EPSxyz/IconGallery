@@ -4,10 +4,11 @@ import { PageIntro } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
 import { buildAwards, type AwardGroup, type AwardYear, type Honoree } from "@/lib/awards";
 import { getIcons } from "@/lib/directory";
+import { anchor } from "@/lib/format";
 import { pageMetadata, SERIF } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Honored for Giving Back",
+  title: "Athletes Honored for Charity Work: Award Winners and Nominees",
   description: "The winners and nominees of the awards that honor charity and community work in sports.",
   path: "/awards",
 });
@@ -15,7 +16,6 @@ export const metadata = pageMetadata({
 export const revalidate = 300;
 
 const RECENT = 9; // award years shown before "Earlier winners"
-const anchor = (sport: string) => sport.toLowerCase().replace(/ /g, "-");
 
 export default async function AwardsPage() {
   const sports = buildAwards(await getIcons());

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
-import { ABOUT, CLAIM, DONATED, MAIN_LINKS } from "@/lib/links";
+import { ABOUT, BY_SPORT, CLAIM, DONATED, MAIN_LINKS } from "@/lib/links";
 
-const QUICK_LINKS = [...MAIN_LINKS, ABOUT, DONATED, CLAIM];
+const QUICK_LINKS = [...MAIN_LINKS, BY_SPORT, ABOUT, DONATED, CLAIM];
 
 const LEGAL_LINKS = [
   { label: "Terms of Use", href: "/terms" },
