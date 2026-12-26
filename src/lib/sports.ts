@@ -1,6 +1,7 @@
 // Each sport's color and line drawing on the cards. Drawings are single strokes in a 100 x 100 box.
-// A sport that isn't listed here gets OTHER_SPORT, so new entries never break a card. To add one,
-// use its name exactly as the database spells it, and a color that white text can be read on.
+// A sport that isn't listed here gets OTHER_SPORT and its name in words, so new entries never break
+// a card. To add one, use its name exactly as the database spells it, and a color that white text
+// can be read on.
 
 export type SportStyle = { color: string; path: string };
 
@@ -43,11 +44,11 @@ const SPORTS: Record<string, SportStyle> = {
   },
   Skiing: {
     color: "#486b8c",
-    path: "M0 88L36 22L55 57L67 38L100 88M36 22L28 46L36 40L42 48L47 42M67 38L62 54L68 50L74 56M20 100Q50 80 40 60M26 100Q56 80 46 62",
+    path: "M46.3 20.7Q48.5 13.9 53 10.8Q54.7 15.9 52.5 22.7L34.2 78.9L28.1 76.9L46.3 20.7M39.2 42.6L45.4 44.6M35.6 53.6L41.8 55.6M58.6 24.7Q60.9 17.9 65.3 14.8Q67 19.9 64.8 26.7L46.6 82.9L40.4 80.9L58.6 24.7M51.5 46.6L57.7 48.6M48 57.6L54.1 59.6M36.8 16.1L19.5 69.5M18.1 62.3L24.9 64.5M35.1 15.6L38.5 16.7M75.2 28.6L57.8 82M56.4 74.7L63.3 76.9M73.5 28L76.9 29.1",
   },
   Snowboarding: {
     color: "#2f7288",
-    path: "M0 88L36 22L55 57L67 38L100 88M36 22L28 46L36 40L42 48L47 42M67 38L62 54L68 50L74 56M50 100Q20 84 44 70",
+    path: "M53.6 18.4A10.4 10.4 0 0 1 71.2 29.4L42.4 75.6A10.4 10.4 0 0 1 24.8 64.6L53.6 18.4M47.2 28.6L66.6 36.9M43.8 34L63.2 42.3M32.8 51.7L52.2 60M29.4 57.1L48.8 65.4",
   },
   Swimming: {
     color: "#176a92",
@@ -72,6 +73,8 @@ const OTHER_SPORT: SportStyle = {
   path: "M50 8L62 38L94 40L69 60L78 92L50 74L22 92L31 60L6 40L38 38Z",
 };
 
+export const hasDrawing = (sport: string) => Object.hasOwn(SPORTS, sport);
+
 export function sportStyle(sport: string): SportStyle {
-  return Object.hasOwn(SPORTS, sport) ? SPORTS[sport] : OTHER_SPORT;
+  return hasDrawing(sport) ? SPORTS[sport] : OTHER_SPORT;
 }
