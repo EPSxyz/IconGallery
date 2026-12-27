@@ -7,6 +7,7 @@ import concurrent.futures as F, html, json, re, time, urllib.parse
 WIRES = ("prnewswire.com", "businesswire.com", "globenewswire.com", "accesswire.com", "einpresswire.com", "newswire.com", "thegolfwire.com")
 SPONSOR = re.compile(r"fiscal(?:ly)?[ -]sponsor\w*|(?:program|project|fund|initiative) (?:of|at) (?:the )?[A-Z][\w.&' ]{3,60}(?:Foundation|Fund|Philanthropy|Impact)\b|donor[ -]advised fund")
 BROKEN = re.compile(r"test donation|offline donation|lorem ipsum|account (?:has been )?suspended|domain (?:is )?for sale", re.I)
+PARKED = re.compile(r"""href\s*=\s*["']/lander["']|sedoparking|parkingcrew|hugedomains\.com|bodis\.com""", re.I)
 WON = re.compile(r"\b(?:won|wins|winner|named|earn(?:s|ed)|receiv(?:es|ed)|recipient|honored)\b", re.I)
 STOP = {"the", "foundation", "inc", "fund", "of", "for", "and", "family", "charity", "charitable"}
 
@@ -36,13 +37,30 @@ def years(text):
     return found
 
 
+def dbpedia(ids, get):
+    """The same facts from DBpedia, a copy of Wikipedia that knows each Wikidata ID. It can't say who has died."""
+    query = ("SELECT ?w ?l ?b WHERE { VALUES ?w {" + " ".join(f"<http://www.wikidata.org/entity/{q}>" for q in ids) + "} "
+             "?s <http://www.w3.org/2002/07/owl#sameAs> ?w ; <http://www.w3.org/2000/01/rdf-schema#label> ?l . FILTER(lang(?l) = 'en') "
+             "OPTIONAL { ?s <http://dbpedia.org/ontology/birthDate> ?b } }")
+    rows = []
+    for attempt in range(3):  # it drops a connection now and then
+        try: rows = json.loads(get(f"https://dbpedia.org/sparql?format=json&attempt={attempt}&query=" + urllib.parse.quote(query, safe=""))[2])["results"]["bindings"]; break
+        except (ValueError, KeyError): pass
+    out = {}
+    for r in rows:
+        title = r["l"]["value"]
+        out[r["w"]["value"].rsplit("/", 1)[-1]] = ([title, re.sub(r" \(.*\)$", "", title)], f"\"{title}\" on Wikipedia, so check the sport, team and whether they are living",
+                                                  r["b"]["value"][:4] if "b" in r else "?", False)
+    return out
+
+
 def wikidata(ids, get):
     """Wikidata ID -> (names, description, birth year, has died)."""
     out, ids = {}, sorted(ids)
     for i in range(0, len(ids), 40):
         url = ("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|aliases|descriptions|claims&languages=en|mul&ids="
                + "|".join(ids[i:i + 40]))
-        for wait in (0, 15, 40):  # Wikidata limits how fast it answers
+        for wait in (0, 10):  # Wikidata limits how fast it answers
             time.sleep(wait)
             try: found = json.loads(get(url + f"&maxage={wait}")[2]).get("entities", {}); break
             except ValueError: found = {}
@@ -50,6 +68,8 @@ def wikidata(ids, get):
             names = [v["value"] for v in e.get("labels", {}).values()] + [a["value"] for v in e.get("aliases", {}).values() for a in v]
             born = [c["mainsnak"].get("datavalue", {}).get("value", {}).get("time", "")[1:5] for c in e.get("claims", {}).get("P569", [])]
             out[q] = names, e.get("descriptions", {}).get("en", {}).get("value", "no description"), born[0] if born else "?", "P570" in e.get("claims", {})
+    missing = [q for q in ids if q not in out]
+    if missing: out |= dbpedia(missing, get)
     return out
 
 
@@ -92,6 +112,9 @@ def check(claims, get, org, key):
                 warn(f"{d} is primary only if it runs the charity or gave the award")
 
         # the right organization, its sponsor, and a donate page that works
+        if site and not pages[site][0].startswith(("2", "401", "403", "406", "429")):
+            warn(f"website answered {pages[site][0] or 'nothing'}, so it may be parked or out of date: {site}")
+        elif site and PARKED.search(pages[site][2]): warn(f"website looks parked, with nobody using it: {site}")
         if site and pages[site][0].startswith("2") and p.get("charity"):
             name = [w for w in words(h.get("name", "")) if w not in STOP]
             page = set(words(text_of(pages[site][2])))

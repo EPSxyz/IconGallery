@@ -5,6 +5,8 @@ import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import check, ff
 
+check.time.sleep = lambda seconds: None
+
 PAGES = {
     "https://good.org": ("200", "https://good.org/", "<p>The Sample Hoops Foundation helps children.</p>"),
     "https://good.org/donate": ("200", "https://good.org/donate/", "<p>Give today</p>"),
@@ -15,11 +17,17 @@ PAGES = {
     "https://shut.org/donate": ("403", "https://shut.org/donate", ""),
     "https://other.org": ("200", "https://other.org/", "<p>" + " ".join(f"word{i}" for i in range(40)) + "</p>"),
 }
+PAGES["https://gone.org"] = ("", "https://gone.org", "")
+PAGES["https://robots.org"] = ("403", "https://robots.org", "")
+PAGES["https://parked.org"] = ("200", "https://parked.org/", '<script>window.location.href="/lander"</script>')
 PEOPLE = {"Q1": ("Pat Sample", False), "Q2": ("Someone Else", False), "Q3": ("Pat Sample", True)}
 
 
 def get(url):
+    if "dbpedia.org" in url:
+        return "200", url, json.dumps({"results": {"bindings": [{"w": {"value": "http://www.wikidata.org/entity/Q9"}, "l": {"value": "Pat Sample (golfer)"}}] if "Q9" in url else []}})
     if "wikidata.org" not in url: return PAGES[url]
+    if "Q9" in url or "Q8" in url: return "429", url, "Too many requests"
     ids = url.split("&ids=")[1].split("&")[0].split("|")
     return "200", url, json.dumps({"entities": {q: {"labels": {"en": {"value": PEOPLE[q][0]}}, "claims": {"P570": []} if PEOPLE[q][1] else {}} for q in ids}})
 
@@ -35,6 +43,8 @@ CASES = [
     ("a good claim", dict(give="https://good.org/donate"), ""),
     ("another person", dict(q="Q2"), "is for"),
     ("someone who died", dict(q="Q3"), "has died"),
+    ("a person Wikidata wouldn't confirm but DBpedia does", dict(q="Q9"), ""),
+    ("a person neither would confirm", dict(q="Q8"), "didn't answer"),
     ("a year with no source", dict(text="Helped from 2022 to 2024."), "2022, 2023"),
     ("a winner on a nominee list", dict(level="winner"), "no quote says they won"),
     ("a wire as primary", dict(source="primary", url="https://www.prnewswire.com/a"), "press-release wire"),
@@ -45,6 +55,9 @@ CASES = [
     ("a test donate form", dict(give="https://test.org/donate"), "unfinished or broken"),
     ("a blocked donate page", dict(give="https://shut.org/donate"), "answered 403"),
     ("another group's website", dict(site="https://other.org"), "doesn't seem to name"),
+    ("a website that doesn't answer", dict(site="https://gone.org"), "answered nothing"),
+    ("a parked website", dict(site="https://parked.org"), "looks parked"),
+    ("a website that blocks robots", dict(site="https://robots.org"), ""),
     ("an open concern", dict(concerns=["ein_uncertain"]), "will be sent back"),
 ]
 bad = 0
