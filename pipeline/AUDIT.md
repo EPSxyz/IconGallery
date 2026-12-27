@@ -72,7 +72,7 @@ If `suggest_cap` is 0, skip this step.
 Use "Who is in scope", "Who is worth adding" and "The balance we want" in `PROJECT.md`.
 
 1. Look through `already_known` for gaps: which sports, teams, eras, causes or groups of people are thin? Aim for about two thirds to fit the current and coming seasons in `ff.py season`, and the rest to fill other gaps.
-2. Suggest living, widely known athletes, coaches and broadcasters who fill those gaps. No other kinds of celebrity.
+2. Suggest widely known athletes, coaches and broadcasters who fill those gaps. People who have died count too, if their charity still operates. No other kinds of celebrity.
 3. Skip anyone in `already_known`. Fewer strong names beat a full list.
 
 Each `reason` must name the cause or the kind of work the person is known for. "Known for being charitable" isn't enough.

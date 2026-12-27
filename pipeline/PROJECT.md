@@ -15,7 +15,7 @@ The aim is to be the best source of truth for **athletes only**. Other sites, su
 
 ## Who is in scope
 
-**Categories:** `Athlete`, `Coach`, `Broadcaster` (commentators and pundits). Current or retired. A former player who now broadcasts is an `Athlete` if fans know them mainly for playing.
+**Categories:** `Athlete`, `Coach`, `Broadcaster` (commentators and pundits). Current, retired or no longer living (see "Icons who have died" in `RULES.md`). A former player who now broadcasts is an `Athlete` if fans know them mainly for playing.
 
 **Where, in order of priority:**
 1. **Core leagues:** NFL, NBA, WNBA, MLB, NHL, MLS, NWSL, including the Canadian teams in hockey, baseball, basketball and soccer

@@ -35,10 +35,10 @@ For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`)
 
 ## Icons who have died
 
-- Keep them while their charity still operates. Write about them in the past tense.
-- Don't suggest or queue anyone who has died.
+- List them while their charity still operates. Write about them in the past tense.
+- They're in scope: suggest, queue and add them like anyone else, above all those whose giving still carries on, such as Jim Valvano.
+- The connection must be their own: a charity they founded, supported or spoke for in their lifetime. If others set up a charity in their memory, never call them its `Founder`. Add it only if a source shows they were part of it.
 - Treat a death as fact only when a `primary` source or two `news` sources report it. Until then, change nothing and mention it in your run report.
-- If someone in your batch has died, research them as usual and say so in your report.
 
 ## Never include
 
