@@ -1,8 +1,9 @@
-import { FileText, Heart } from "lucide-react";
+import { FileText, Heart, Info } from "lucide-react";
 import DonateAndTell from "@/components/DonateAndTell";
 import DonateLink from "@/components/DonateLink";
 import { charityNavigatorUrl } from "@/lib/charityNavigator";
 import { filingLabel, filingUrl, formatMoney, headlineMetric, isOldFiling, safeUrl } from "@/lib/format";
+import { standingNotice } from "@/lib/standing";
 import { isPublicCharity, type CharityEntry, type SponsorFigures } from "@/lib/icons";
 
 type CharityInfo = CharityEntry["charity"];
@@ -38,6 +39,21 @@ function FigureRows({ c }: { c: SponsorFigures }) {
         </div>
       ))}
     </>
+  );
+}
+
+// Shown above everything else about a charity that lost its tax-exempt status or dissolved
+export function StandingNotice({ c }: { c: Pick<CharityInfo, "ein"> }) {
+  const notice = standingNotice(c.ein);
+  if (!notice) return null;
+  return (
+    <div role="note" className="flex gap-3 border border-[#b45309] bg-[#fdf3e0] rounded-sm px-4 py-3">
+      <Info className="w-5 h-5 shrink-0 text-[#8a3f06]" aria-hidden="true" />
+      <div className="text-sm text-[#2c2c2c] font-sans leading-relaxed">
+        <p className="font-bold text-[#8a3f06]">{notice.title}</p>
+        <p>{notice.text}</p>
+      </div>
+    </div>
   );
 }
 

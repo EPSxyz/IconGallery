@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, UserCheck } from "lucide-react";
 import AwardsPanel from "@/components/AwardsPanel";
 import DonateAndTell from "@/components/DonateAndTell";
-import { CharityActions, CharityFacts, Fact } from "@/components/CharityDetails";
+import { CharityActions, CharityFacts, Fact, StandingNotice } from "@/components/CharityDetails";
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
@@ -78,6 +78,7 @@ export default async function ProfilePage({ params }: Props) {
                 </Link>
               </h2>
             </div>
+            <StandingNotice c={c} />
             {c.description && <p className="text-[#2c2c2c] font-sans text-sm leading-relaxed">{c.description}</p>}
             <CharityFacts c={c}>
               {c.significance && <Fact label="How They're Involved">{c.significance}</Fact>}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Award } from "lucide-react";
-import { CharityActions, CharityFacts } from "@/components/CharityDetails";
+import { CharityActions, CharityFacts, StandingNotice } from "@/components/CharityDetails";
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
@@ -59,6 +59,7 @@ export default async function CharityPage({ params }: Props) {
         </header>
 
         <section aria-label="About this charity" className="px-6 py-8 sm:px-10 space-y-4">
+          <StandingNotice c={charity} />
           {charity.description && <p className="text-[#2c2c2c] font-sans text-sm leading-relaxed">{charity.description}</p>}
           <CharityFacts c={charity} />
           <CharityActions c={charity} />
