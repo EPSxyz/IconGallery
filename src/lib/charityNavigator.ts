@@ -6,6 +6,7 @@ const NO_PAGE = new Set([
   "275173981", // Cam Newton Foundation
   "475626803", // Wins for Warriors Foundation
   "582359589", // Dikembe Mutombo Foundation
+  "591452787", // Wolfson Children's Hospital
   "841758885", // More Than 4 Athletics
   "842954542", // Buddy Hield Foundation
   "843444028", // OBJ Foundation
