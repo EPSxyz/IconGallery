@@ -4,9 +4,11 @@ Each warning is a question to settle, not a verdict: fix the claim, or be sure i
 """
 import concurrent.futures as F, html, json, re, time, urllib.parse
 
-WIRES = ("prnewswire.com", "businesswire.com", "globenewswire.com", "accesswire.com", "einpresswire.com", "newswire.com", "thegolfwire.com")
+WIRES = ("prnewswire.com", "businesswire.com", "globenewswire.com", "accesswire.com", "einpresswire.com", "newswire.com", "thegolfwire.com", "firstcallgolf.com")
 SPONSOR = re.compile(r"fiscal(?:ly)?[ -]sponsor\w*|(?:program|project|fund|initiative) (?:of|at) (?:the )?[A-Z][\w.&' ]{3,60}(?:Foundation|Fund|Philanthropy|Impact)\b|donor[ -]advised fund")
 BROKEN = re.compile(r"test donation|offline donation|lorem ipsum|account (?:has been )?suspended|domain (?:is )?for sale", re.I)
+EIN = re.compile(r"(?:\bEIN\b|tax[ -]?(?:exempt )?id\w*)[^0-9]{0,40}(\d\d-?\d{7})\b", re.I)
+ROLE = re.compile(r"\btrustees?\b|\bboard (?:member|chair)|\bboard of directors\b", re.I)
 PARKED = re.compile(r"""href\s*=\s*["']/lander["']|sedoparking|parkingcrew|hugedomains\.com|bodis\.com""", re.I)
 WON = re.compile(r"\b(?:won|wins|winner|named|earn(?:s|ed)|receiv(?:es|ed)|recipient|honored)\b", re.I)
 STOP = {"the", "foundation", "inc", "fund", "of", "for", "and", "family", "charity", "charitable"}
@@ -52,6 +54,13 @@ def dbpedia(ids, get):
         out[r["w"]["value"].rsplit("/", 1)[-1]] = ([title, re.sub(r" \(.*\)$", "", title)], f"\"{title}\" on Wikipedia, so check the sport, team and whether they are living",
                                                   r["b"]["value"][:4] if "b" in r else "?", False)
     return out
+
+
+def same_story(a, b, run=8):
+    """Two news sources that are one story: both credit the same wire, or they share a run of words."""
+    if all(re.search(r"\bassociated press\b|\bAP\b", e.get("publisher") or "", re.I) for e in (a, b)): return True
+    x, y = words(a["quote"]), words(b["quote"])
+    return bool({tuple(x[i:i + run]) for i in range(len(x) - run + 1)} & {tuple(y[i:i + run]) for i in range(len(y) - run + 1)})
 
 
 def wikidata(ids, get):
@@ -111,6 +120,12 @@ def check(claims, get, org, key):
             elif e["source_class"] == "primary" and d.endswith((".edu", ".gov")) and d != host(site):
                 warn(f"{d} is primary only if it runs the charity or gave the award")
 
+        news = [e for e in ev if e["source_class"] == "news"]
+        if not any(e["source_class"] == "primary" for e in ev) and any(host(a["url"]) != host(b["url"]) and same_story(a, b) for i, a in enumerate(news) for b in news[i + 1:]):
+            warn("two of the news sources look like one wire story, which counts once. Find a primary source or a second newsroom's own report")
+        if p.get("relationship_type") == "Supporter" and ROLE.search(quoted + " " + " ".join(re.sub(r"[-_/]", " ", e["url"]) for e in ev)):
+            warn("a source mentions a board or trustee role. If it's this person's, Ambassador may fit better than Supporter")
+
         # the right organization, its sponsor, and a donate page that works
         if site and not pages[site][0].startswith(("2", "401", "403", "406", "429")):
             warn(f"website answered {pages[site][0] or 'nothing'}, so it may be parked or out of date: {site}")
@@ -120,6 +135,9 @@ def check(claims, get, org, key):
             page = set(words(text_of(pages[site][2])))
             if name and page and len(page) > 30 and sum(w in page for w in name) < len(name) / 2:
                 warn(f"{site} doesn't seem to name {h.get('name')}")
+        if h.get("ein"):
+            shown = {n.replace("-", "") for u in {site, give} - {None} for n in EIN.findall(text_of(pages[u][2]))}
+            if shown and h["ein"].replace("-", "") not in shown: warn(f"tax ID {h['ein']} isn't the one on its own pages ({', '.join(sorted(shown))}). Find out which is right, and who receives the gift")
         if p.get("relationship_type") == "Founder":
             for u in {site, give} - {None}:
                 hit = SPONSOR.search(text_of(pages[u][2]))

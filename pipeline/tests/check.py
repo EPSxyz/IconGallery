@@ -20,6 +20,7 @@ PAGES = {
 PAGES["https://gone.org"] = ("", "https://gone.org", "")
 PAGES["https://robots.org"] = ("403", "https://robots.org", "")
 PAGES["https://parked.org"] = ("200", "https://parked.org/", '<script>window.location.href="/lander"</script>')
+PAGES["https://taxid.org"] = ("200", "https://taxid.org/", "<p>Sample Hoops Foundation. Tax ID: 12-3456789</p>")
 PEOPLE = {"Q1": ("Pat Sample", False), "Q2": ("Someone Else", False), "Q3": ("Pat Sample", True)}
 
 
@@ -32,10 +33,10 @@ def get(url):
     return "200", url, json.dumps({"entities": {q: {"labels": {"en": {"value": PEOPLE[q][0]}}, "claims": {"P570": []} if PEOPLE[q][1] else {}} for q in ids}})
 
 
-def found(q="Q1", site="https://good.org", give=None, kind="Supporter", text="Helped in 2024.", quote="Pat Sample helped in 2024", url="https://news.com/a", source="news", concerns=(), **more):
+def found(q="Q1", site="https://good.org", give=None, kind="Supporter", text="Helped in 2024.", quote="Pat Sample helped in 2024", url="https://news.com/a", source="news", also=(), ein=None, concerns=(), **more):
     claim = {"payload": {"icon": {"name": "Pat Sample", "wikidata_id": q}, "relationship_type": kind, "significance": text,
-                         "charity": {"name": "Sample Hoops Foundation", "website": site, "donation_url": give}, **more},
-             "evidence": [{"url": url, "quote": quote, "source_class": source}], "concerns": list(concerns)}
+                         "charity": {"name": "Sample Hoops Foundation", "website": site, "donation_url": give, "ein": ein}, **more},
+             "evidence": [{"url": url, "quote": quote, "source_class": source}, *also], "concerns": list(concerns)}
     return " ".join(m for _, m in check.check([claim], get, lambda ein: {}, ff.key)[0])
 
 
@@ -58,6 +59,12 @@ CASES = [
     ("a website that doesn't answer", dict(site="https://gone.org"), "answered nothing"),
     ("a parked website", dict(site="https://parked.org"), "looks parked"),
     ("a website that blocks robots", dict(site="https://robots.org"), ""),
+    ("one wire story on two sites", dict(also=[{"url": "https://other-news.com/b", "source_class": "news",
+        "quote": "Pat Sample helped in 2024 and gave ten thousand dollars to the group"}], quote="Pat Sample helped in 2024 and gave ten thousand dollars today"), "one wire story"),
+    ("two newsrooms' own reports", dict(also=[{"url": "https://other-news.com/b", "source_class": "news", "quote": "Sample gave to the charity"}]), ""),
+    ("a trustee called a supporter", dict(quote="Pat Sample, a trustee since 2024"), "board or trustee role"),
+    ("a tax ID the charity's site contradicts", dict(site="https://taxid.org", ein="987654321"), "isn't the one on its own pages"),
+    ("a tax ID the charity's site confirms", dict(site="https://taxid.org", ein="123456789"), ""),
     ("an open concern", dict(concerns=["ein_uncertain"]), "will be sent back"),
 ]
 bad = 0
