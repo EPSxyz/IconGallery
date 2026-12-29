@@ -28,7 +28,7 @@ function FigureRows({ c }: { c: SponsorFigures }) {
     <>
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
         <span className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans">
-          {metric.label}{c.financials_year ? ` · ${isOldFiling(c.financials_year) ? "last filed " : ""}${c.financials_year}` : ""}
+          {metric.label}{c.financials_year ? ` · ${isOldFiling(c.financials_year) ? "latest figures " : ""}${c.financials_year}` : ""}
         </span>
         <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
       </div>
