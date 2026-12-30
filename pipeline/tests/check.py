@@ -21,7 +21,13 @@ PAGES["https://gone.org"] = ("", "https://gone.org", "")
 PAGES["https://robots.org"] = ("403", "https://robots.org", "")
 PAGES["https://parked.org"] = ("200", "https://parked.org/", '<script>window.location.href="/lander"</script>')
 PAGES["https://taxid.org"] = ("200", "https://taxid.org/", "<p>Sample Hoops Foundation. Tax ID: 12-3456789</p>")
-PEOPLE = {"Q1": ("Pat Sample", False), "Q2": ("Someone Else", False), "Q3": ("Pat Sample", True)}
+PAGES["https://pay.org/sample"] = ("200", "https://pay.org/sample", "<p>Operating through a fiscal sponsorship with Big Host.</p>")
+PAGES["https://button.org"] = ("200", "https://button.org/", '<p>Sample Hoops Foundation</p><a href="https://pay.org/sample"><b>Donate now</b></a>')
+PAGES["https://button.org/shut"] = ("200", "https://button.org/shut", '<a href="https://shut.org/donate">Donate</a>')
+PAGES["https://button.org/other"] = ("200", "https://button.org/other", '<p>Sample Hoops Foundation</p><a href="https://other.org">Donate</a>')
+PAGES["https://button.org/gone"] = ("200", "https://button.org/gone", '<a href="/missing">Donate</a>')
+PAGES["https://button.org/missing"] = ("404", "https://button.org/missing", "Not found")
+PEOPLE = {"Q4": ("Pat Sample", False), "Q1": ("Pat Sample", False), "Q2": ("Someone Else", False), "Q3": ("Pat Sample", True)}
 
 
 def get(url):
@@ -30,7 +36,7 @@ def get(url):
     if "wikidata.org" not in url: return PAGES[url]
     if "Q9" in url or "Q8" in url: return "429", url, "Too many requests"
     ids = url.split("&ids=")[1].split("&")[0].split("|")
-    return "200", url, json.dumps({"entities": {q: {"labels": {"en": {"value": PEOPLE[q][0]}}, "claims": {"P570": []} if PEOPLE[q][1] else {}} for q in ids}})
+    return "200", url, json.dumps({"entities": {q: {"labels": {"en": {"value": PEOPLE[q][0]}}, "descriptions": {"en": {"value": "Wikimedia disambiguation page" if q == "Q4" else "athlete"}}, "claims": {"P570": []} if PEOPLE[q][1] else {}} for q in ids}})
 
 
 def found(q="Q1", site="https://good.org", give=None, kind="Supporter", text="Helped in 2024.", quote="Pat Sample helped in 2024", url="https://news.com/a", source="news", also=(), ein=None, concerns=(), **more):
@@ -65,6 +71,13 @@ CASES = [
     ("a trustee called a supporter", dict(quote="Pat Sample, a trustee since 2024"), "board or trustee role"),
     ("a tax ID the charity's site contradicts", dict(site="https://taxid.org", ein="987654321"), "isn't the one on its own pages"),
     ("a tax ID the charity's site confirms", dict(site="https://taxid.org", ein="123456789"), ""),
+    ("a list of people with one name", dict(q="Q4"), "a list of people"),
+    ("a founder called a supporter", dict(quote="Pat Sample established the Sample Hoops Foundation in 2024"), "use Founder"),
+    ("an event page as news", dict(url="https://sample.edu/news/a"), "news only if"),
+    ("a sponsor named only behind the donate button", dict(site="https://button.org", kind="Founder"), "possible fiscal sponsor"),
+    ("a donate button that can't be read, and no tax ID", dict(site="https://button.org/shut", kind="Founder"), "who receives the gift"),
+    ("a donate button for another group", dict(site="https://button.org", give="https://button.org/other"), "another group may get the gift"),
+    ("a donate button that is broken", dict(site="https://button.org", give="https://button.org/gone"), "answered 404"),
     ("an open concern", dict(concerns=["ein_uncertain"]), "will be sent back"),
 ]
 bad = 0
