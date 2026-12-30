@@ -9,10 +9,9 @@ export function Fact({ value, open }: { value: string | null; open: string }) {
   return value ? <>{value}</> : <mark className="bg-[#f6e7b4] px-1">[To be confirmed: {open}]</mark>;
 }
 
-export function ContactEmail() {
-  return LEGAL.contactEmail
-    ? <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>
-    : <Fact value={null} open="contact email" />;
+/** The way to reach us: the form in the footer of every page. */
+export function ContactFormLink() {
+  return <a href="#get-in-touch">contact form</a>;
 }
 
 export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {

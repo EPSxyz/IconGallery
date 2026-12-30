@@ -50,7 +50,7 @@ export function Footer() {
             </p>
           </div>
 
-          <div>
+          <div id="get-in-touch" className="scroll-mt-24">
             <FooterHeading>Get in Touch</FooterHeading>
             <p className="text-xs text-[#6b6252] font-sans leading-relaxed mb-3">
               Spotted a mistake, or know someone we should add? We&apos;d love to hear from you.

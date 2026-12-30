@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import LegalPage, { ContactEmail, Fact, Section } from "@/components/LegalPage";
+import LegalPage, { ContactFormLink, Fact, Section } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          You can change your mind at any time by writing to <ContactEmail />. We will stop emailing you and, if we have already
+          You can change your mind at any time by using the <ContactFormLink /> at the foot of the site. We will stop emailing you and, if we have already
           passed your address on, ask the person or their team to stop too. They handle what they receive under their own privacy
           practices. If you didn&apos;t leave an email address, tell us the charity, date and amount so that we can find your note.
         </p>
@@ -166,7 +166,7 @@ export default function PrivacyPage() {
           The law where you live may give you further rights. We won&apos;t treat you differently for using them.
         </p>
         <p>
-          Write to <ContactEmail /> or use the contact form at the foot of the site. We may need to confirm who you are
+          Use the <ContactFormLink /> at the foot of the site. We may need to confirm who you are
           first. Sometimes we have to keep certain information, for example when the law requires it, and we will tell you if
           so.
         </p>
@@ -195,7 +195,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section id="contact" title="13. Contact us">
-        <p>For any privacy question or request, use the contact form at the foot of the site or write to <ContactEmail />.</p>
+        <p>For any privacy question or request, use the <ContactFormLink /> at the foot of the site.</p>
       </Section>
     </LegalPage>
   );
