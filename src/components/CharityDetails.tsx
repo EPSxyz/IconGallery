@@ -2,19 +2,20 @@ import { FileText, Heart, Info } from "lucide-react";
 import DonateAndTell from "@/components/DonateAndTell";
 import DonateLink from "@/components/DonateLink";
 import { charityNavigatorUrl } from "@/lib/charityNavigator";
-import { filingLabel, filingUrl, formatMoney, headlineMetric, isOldFiling, safeUrl } from "@/lib/format";
+import { filingLabel, filingUrl, formatMoney, headlineMetric, safeUrl } from "@/lib/format";
+import { lastFiledYear } from "@/lib/filings";
 import { standingNotice } from "@/lib/standing";
 import { isPublicCharity, type CharityEntry, type SponsorFigures } from "@/lib/icons";
 
 type CharityInfo = CharityEntry["charity"];
 
 // Financial rows from the latest tax filing
-function FigureRows({ c }: { c: SponsorFigures }) {
+function FigureRows({ c, filed }: { c: SponsorFigures; filed: number | null }) {
   const metric = headlineMetric(c);
   if (!metric) {
     return (
       <div className="px-4 py-2.5 border-b border-[#d4c9b0]">
-        <p className="text-[11px] text-[#6b6252] font-sans">US tax filing figures aren&apos;t available for this organization.</p>
+        <p className="text-[11px] text-[#6b6252] font-sans">US tax filing figures aren&apos;t available for this organization.{filed && ` It last filed for ${filed}.`}</p>
       </div>
     );
   }
@@ -28,7 +29,7 @@ function FigureRows({ c }: { c: SponsorFigures }) {
     <>
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#d4c9b0]">
         <span className="text-[11px] uppercase tracking-widest text-[#6b6252] font-sans">
-          {metric.label}{c.financials_year ? ` · ${isOldFiling(c.financials_year) ? "latest figures " : ""}${c.financials_year}` : ""}
+          {metric.label}{c.financials_year ? ` · ${c.financials_year}` : ""}
         </span>
         <span className="font-mono text-base font-bold text-[#2c2c2c]">{metric.value}</span>
       </div>
@@ -38,7 +39,29 @@ function FigureRows({ c }: { c: SponsorFigures }) {
           <span className="font-mono text-sm font-bold text-[#2c2c2c]">{value}</span>
         </div>
       ))}
+      {c.financials_year && filed && <LastFiled figures={c.financials_year} filed={filed} small={(c.annual_revenue ?? 0) < SMALL} />}
     </>
+  );
+}
+
+// Charities taking in $50,000 or less may send the postcard. Figures here are a few years old, so allow for some change.
+const SMALL = 250_000;
+
+// Beside old figures, so they don't read as if the charity stopped filing
+function LastFiled({ figures, filed, small }: { figures: number; filed: number; small: boolean }) {
+  return (
+    <div className="px-4 py-2.5 border-b border-[#d4c9b0]">
+      <p className="text-[11px] text-[#6b6252] font-sans leading-relaxed">
+        {filed > figures ? (
+          <>
+            <strong>Last filed with the IRS for {filed}.</strong> The latest figures available to us are from {figures}.
+            {small && " Charities that usually take in $50,000 or less a year can file a short electronic postcard, which has no figures."}
+          </>
+        ) : (
+          <>The latest tax filing on record is for {filed}.</>
+        )}
+      </p>
+    </div>
   );
 }
 
@@ -58,7 +81,10 @@ export function StandingNotice({ c }: { c: Pick<CharityInfo, "ein"> }) {
 }
 
 // Size and mission, plus who runs the money for a sponsored program
-export function CharityFacts({ c, children }: { c: CharityInfo; children?: React.ReactNode }) {
+export async function CharityFacts({ c, children }: { c: CharityInfo; children?: React.ReactNode }) {
+  const figures = c.fiscal_sponsor ?? c;
+  // The notice above already says when one of these last filed
+  const filed = standingNotice(figures.ein) ? null : await lastFiledYear(figures);
   return (
     <div className="border border-[#d4c9b0] rounded-sm [&>*:last-child]:border-b-0">
       {c.fiscal_sponsor && (
@@ -69,7 +95,7 @@ export function CharityFacts({ c, children }: { c: CharityInfo; children?: React
           </p>
         </div>
       )}
-      <FigureRows c={c.fiscal_sponsor ?? c} />
+      <FigureRows c={figures} filed={filed} />
       {c.mission_statement && <Fact label="Mission">{c.mission_statement}</Fact>}
       {children}
     </div>

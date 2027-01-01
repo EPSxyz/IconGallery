@@ -19,7 +19,7 @@ If there's no working page, or the foundation doesn't take gifts from the public
 - `icons`: name, category, subcategory, wikidata_id
 - `icon_charities` (use `link_id`): relationship_type, significance, status (`live`, `ended`)
 
-Financials refresh themselves. Don't look them up. For charities whose latest filing is over three years old, check whether they still operate.
+Financials refresh themselves. Don't look them up. An old `financials_year` doesn't mean a charity stopped filing: follow "Is the charity still filing and active?" in `RULES.md`.
 
 ## 2. Icons
 

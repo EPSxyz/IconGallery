@@ -36,9 +36,19 @@ A donate link promises a fan that the organization takes gifts from the public. 
 
 For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`), Claude and Gemini each check this separately, and any donate link needs its own evidence: the donate page's address and exact words inviting gifts.
 
+## Is the charity still filing and active?
+
+**A 990-N postcard counts as filing.** Charities that usually take in $50,000 or less a year may send this short electronic notice instead of a full return. It carries no figures, so our figures can be years old while the charity files every year.
+
+- Run `ff.py org EIN` and read `last_filed` (the year and month its latest filing of any kind covers), not `latest_figures_year` or the site's `financials_year`. Never write that a charity last filed in the year of its figures.
+- One missing year proves nothing: a return can be filed and not yet published, and filings are due up to 11 months after the year ends. If `group_member` is true, its parent may file for it.
+- Before saying a charity stopped filing, look for its postcards and returns in the IRS search at https://apps.irs.gov/app/eos/. If you can't open it, say in your run report that you couldn't confirm it.
+
+**Look back ten years, and keep the history.** Fan Funds is meant to be the source of truth, including when the answer is "no, it isn't active anymore". List a charity that closed, lost its tax-exempt status or stopped filing if it was active in the last ten years. Write about it in the past tense, with what it did and the years. Never drop or skip one only because it is inactive, and never remove an old tie because a newer one exists: list both. Leave `donation_url` out if it has closed. The site adds its own notice about lost status, so don't repeat that in the description.
+
 ## Icons who have died
 
-- List them while their charity still operates. Write about them in the past tense.
+- List them if their charity still operates or was active in the last ten years. Write about them in the past tense.
 - They're in scope: suggest, queue and add them like anyone else, above all those whose giving still carries on, such as Jim Valvano.
 - The connection must be their own: a charity they founded, supported or spoke for in their lifetime. If others set up a charity in their memory, never call them its `Founder`. Add it only if a source shows they were part of it.
 - Treat a death as fact only when a `primary` source or two `news` sources report it. Until then, change nothing and mention it in your run report.

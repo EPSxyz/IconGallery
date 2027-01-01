@@ -38,7 +38,7 @@ Then check:
 - **Hidden sponsor?** For a Founder claim, read the footer and donate page for "fiscally sponsored by" or "a fund of".
 - **Right organization?** A national body and its local chapter differ. Check `ein` with `ff.py org EIN`: name and city should match.
 - **Does it take donations?** If there is a `donation_url`, open it and apply "Donate links" in `RULES.md`. Run `ff.py org EIN`: for a private foundation, be strict. Use `disagree` if the page doesn't invite gifts from the public, the gift goes to a different organization, or no evidence quotes the donate page. If the page won't open for you, use `unsure`.
-- **Still true?** Look for signs that the role ended or the charity closed.
+- **Still true?** Look for signs that the role ended or the charity closed. Apply "Is the charity still filing and active?" in `RULES.md`. A postcard counts as filing. Don't flag a claim only because the charity is inactive, if it was active in the last ten years and the wording says so.
 - **Fair description?** `significance` must not say more than the sources do.
 
 **What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim, in up to 1,000 characters. Claude sees only the notes on claims you flag, not your run report or your chat, so put everything it needs there. `ff.py audit` refuses `disagree` or `unsure` without a note. Start the note with the cause, so Claude can track it: `wrong person`, `wrong organization`, `hidden sponsor`, `donate link`, `says more than the source`, `source class` or `source wouldn't open`. If there are several problems, name them all: Claude gets one more try.
@@ -66,6 +66,8 @@ Concerns: `sources_conflict`, `identity_uncertain`, `charity_status`, `ein_uncer
 
 Run `ff.py figures RUN`. The script compares every stored figure with ProPublica's copy of the IRS filing and records differences for the owner. Don't correct anything yourself. Mention the result in your report.
 
+These are the latest *figures*, not the latest filing. Never report that a charity stopped filing because its figures are old: compare `last_filed` from `ff.py org EIN`.
+
 ## 3. Suggest up to `suggest_cap` new icons
 
 If `suggest_cap` is 0, skip this step.
@@ -73,7 +75,7 @@ If `suggest_cap` is 0, skip this step.
 Use "Who is in scope", "Who is worth adding" and "The balance we want" in `PROJECT.md`.
 
 1. Look through `already_known` for gaps: which sports, teams, eras, causes or groups of people are thin? Aim for about two thirds to fit the current and coming seasons in `ff.py season`, and the rest to fill other gaps.
-2. Suggest widely known athletes, coaches and broadcasters who fill those gaps. People who have died count too, if their charity still operates. No other kinds of celebrity.
+2. Suggest widely known athletes, coaches and broadcasters who fill those gaps. People who have died count too, if their charity operated in the last ten years. No other kinds of celebrity.
 3. Skip anyone in `already_known`. Fewer strong names beat a full list.
 
 Each `reason` must name the cause or the kind of work the person is known for. "Known for being charitable" isn't enough.

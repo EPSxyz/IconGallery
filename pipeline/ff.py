@@ -70,9 +70,12 @@ def org(q):
         d = json.loads(curl("-m", "20", f"{PP}organizations/{int(q.replace('-', ''))}.json")[0])
         o, fs = d.get("organization") or {}, d.get("filings_with_data") or []
         latest = max(fs, key=lambda f: f["tax_prd"]) if fs else {}
+        # The IRS's own latest tax period counts every return, including the 990-N postcard, which carries no figures
+        ends = [str(f["tax_prd"]) for f in fs + (d.get("filings_without_data") or [])] + [(o.get("tax_period") or "").replace("-", "")[:6]]
         # IRS foundation codes 2 to 4 are private foundations; the rest are public charities
         return {k: o.get(k) for k in ("ein", "name", "address", "city", "state", "exempt_organization_status_code")} | {
-            "latest_filing_year": latest.get("tax_prd_yr"), "private_foundation": o.get("foundation_code") in (2, 3, 4) if o.get("foundation_code") else None}
+            "last_filed": max(ends) or None, "latest_figures_year": latest.get("tax_prd_yr"), "group_member": o.get("affiliation_code") == 9,
+            "private_foundation": o.get("foundation_code") in (2, 3, 4) if o.get("foundation_code") else None}
     d = json.loads(curl("-m", "20", f"{PP}search.json?q={U.quote(q)}")[0])
     return [{"ein": str(o["ein"]).zfill(9), "name": o["name"], "city": o["city"], "state": o["state"]} for o in (d.get("organizations") or [])[:10]]
 
