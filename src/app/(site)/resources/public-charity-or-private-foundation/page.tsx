@@ -11,6 +11,26 @@ export const metadata = pageMetadata(ARTICLE);
 const IRS = "https://www.irs.gov/charities-non-profits";
 const CODE = "https://www.law.cornell.edu/uscode/text/26";
 
+// Articles by Adler & Colvin, a law firm that focuses on tax-exempt organizations
+const AC = "https://www.adlercolvin.com";
+const AC_FOUNDATIONS = `${AC}/wp-content/uploads/2017/12/Private-Foundations-What-You-Need-to-Know.pdf`;
+const AC_PUBLIC_CHARITY = `${AC}/wp-content/uploads/2017/12/Qualifying-for-PC-Status-509a1-and-509a2-00936453-2xA3536.pdf`;
+const AC_EXCESS_BENEFIT = `${AC}/blog/2012/03/22/automatic-excess-benefit-transactions/`;
+const AC_SIX_WAYS = `${AC}/wp-content/uploads/2017/12/Fiscal-Sponorship-Six-Ways-To-Do-It-Right-A-Synopsis.pdf`; // their spelling
+const AC_SPONSOR_GRANTS = `${AC}/wp-content/themes/adlercolvin/pdf/Model-C-Fiscal-Sponsorship-The-More-Formal-the-Better.pdf`;
+const AC_SPONSOR_FAILURE = `${AC}/blog/2012/02/16/doing-right-by-the-projects-fiscal-sponsorship-after-ihc-2/`;
+const AC_BILL = `${AC}/blog/2026/08/20/h-r-9721-fiscal-sponsorship-in-the-halls-of-congress/`;
+
+const FURTHER_READING = [
+  { title: "Private Foundations: What You Need to Know", by: "Erik Dryburgh, 2012", href: AC_FOUNDATIONS },
+  { title: "Qualifying for Public Charity Status", by: "undated", href: AC_PUBLIC_CHARITY },
+  { title: "Automatic Excess Benefit Transactions", by: "David A. Levitt, 2012", href: AC_EXCESS_BENEFIT },
+  { title: "Fiscal Sponsorship: Six Ways to Do It Right, a Synopsis", by: "Gregory L. Colvin, 1993", href: AC_SIX_WAYS },
+  { title: "Model C Fiscal Sponsorship: The More Formal, the Better", by: "Steven R. Chiodini, 2012", href: AC_SPONSOR_GRANTS },
+  { title: "Doing Right by the Projects: Fiscal Sponsorship After IHC", by: "Gregory L. Colvin, 2012", href: AC_SPONSOR_FAILURE },
+  { title: "H.R. 9721: Fiscal Sponsorship in the Halls of Congress", by: "Wendy Hernandez, 2026", href: AC_BILL },
+];
+
 const COMPARISON = [
   {
     topic: "Who usually pays for it",
@@ -152,7 +172,11 @@ export default function CharityTypesPage() {
                 at least a third of their support from public sources
               </Source>
               , measured over five years, though there are other ways to meet the test. An athlete&apos;s charity that relies too heavily on the
-              athlete&apos;s own money can become a private foundation, so gifts from fans can help it stay a public charity.
+              athlete&apos;s own money can become a private foundation. Under the main test, gifts from any one donor and their
+              family{" "}
+              <Source href={AC_PUBLIC_CHARITY}>count as public support only up to 2 percent</Source> of the charity&apos;s
+              total support. So one large gift from the athlete helps little, while many small gifts from fans can help the
+              charity stay public.
             </p>
             <Comparison />
           </Section>
@@ -198,13 +222,16 @@ export default function CharityTypesPage() {
               </Source>
               . If an insider is overpaid, that person can owe a{" "}
               <Source href={`${CODE}/4958`}>tax on the excess</Source> and have to pay it back.
+              Perks that aren&apos;t documented as pay, such as a spouse&apos;s travel,{" "}
+              <Source href={AC_EXCESS_BENEFIT}>can be taxed in full</Source> even if they were reasonable.
             </p>
             <p>
               <strong>A private foundation mostly can&apos;t, even on fair terms.</strong> The{" "}
               <Source href={`${CODE}/4941`}>self-dealing rules</Source> cover the foundation&apos;s major donors and
               managers, their close family, and businesses in which those people together hold more than 35 percent. With few exceptions, the
-              foundation can&apos;t buy from them, sell to them, rent from them or lend to them, even at a bargain price. The main
-              exceptions:
+              foundation can&apos;t buy from them, sell to them, rent from them or lend to them, even at a bargain price. For most of
+              these deals there is <Source href={AC_FOUNDATIONS}>no exception for paying fair market value</Source>. The main
+              exceptions to the ban:
             </p>
             <ul>
               <li>The athlete can give the foundation goods, space or services for free.</li>
@@ -230,20 +257,30 @@ export default function CharityTypesPage() {
             <p>
               Starting a charity takes time and paperwork. Instead, an athlete can run a charitable project through an
               existing public charity, called a fiscal sponsor. The sponsor receives the gifts, handles much of the
-              administration and is responsible for how the money is used. The project may be a program inside the sponsor, or
-              a separate organization that receives grants from it.
+              administration and is responsible for how the money is used. Often the
+              project is{" "}
+              <Source href={AC_SIX_WAYS}>a program inside the sponsor</Source>. It can also be a separate organization that
+              receives grants from the sponsor.
             </p>
             <p>If an athlete&apos;s charity is fiscally sponsored:</p>
             <ul>
               <li>
                 <strong>Your gift legally goes to the sponsor.</strong> The sponsor&apos;s name and tax ID should be on your
                 receipt, and the sponsor&apos;s status decides whether the gift is deductible. An unfamiliar name there is
-                normal.
+                normal. If you give by check,{" "}
+                <Source href={AC_SPONSOR_GRANTS}>make it out to the sponsor</Source>, not the project.
               </li>
               <li>
                 <strong>The sponsor has the final say over the money, not the athlete.</strong> It must keep{" "}
                 <Source href="https://www.irs.gov/pub/irs-tege/rr68-489.pdf">control and discretion</Source> over how the
-                funds are used. It can&apos;t simply pass them along.
+                funds are used. It can&apos;t simply pass them along. But it isn&apos;t free to spend them on anything: money
+                given for a project is generally{" "}
+                <Source href={AC_SPONSOR_FAILURE}>held in trust for that project&apos;s purposes</Source>.
+              </li>
+              <li>
+                <strong>The sponsor&apos;s financial health matters.</strong> The sponsor holds the money, so if it fails, the
+                project can lose access to its funds. That has happened, including to projects of{" "}
+                <Source href={AC_SPONSOR_FAILURE}>one California sponsor</Source>.
               </li>
               <li>
                 <strong>The project&apos;s own finances can be hard to see.</strong> The sponsor&apos;s tax return covers all of
@@ -251,11 +288,14 @@ export default function CharityTypesPage() {
                 <Source href="https://www.federalregister.gov/documents/2026/12/30/2026-26568/form-990-fiscal-sponsorship-reporting">
                   proposed rules
                 </Source>{" "}
-                that would require sponsors to report on their sponsored projects. They are not final.
+                that would require sponsors to report on their sponsored projects. A 2026 House bill{" "}
+                <Source href={AC_BILL}>would go further</Source>, taxing sponsors that don&apos;t keep proper control. Neither
+                was in effect as of January 2027.
               </li>
               <li>
-                <strong>The sponsor usually keeps a fee.</strong> It is often a percentage of each gift, in return for
-                running the back office. It&apos;s fair to ask how much.
+                <strong>The sponsor may keep a fee.</strong> It is often{" "}
+                <Source href={AC_SIX_WAYS}>a percentage of the money raised</Source>, to cover administration. It&apos;s fair to
+                ask how much.
               </li>
               <li>
                 <strong>Payments to the athlete go through the sponsor.</strong> As a public charity, it can pay the athlete
@@ -286,6 +326,19 @@ export default function CharityTypesPage() {
               On Fan Funds, we name the fiscal sponsor where we know of one, and we say so when we haven&apos;t
               found a way for the public to give to a private foundation.
             </p>
+          </Section>
+
+          <Section title="Further reading">
+            <p>
+              These articles are by attorneys at Adler &amp; Colvin, a San Francisco law firm that focuses on nonprofit and
+              tax-exempt organizations. They are written mostly for the people who run them. Some are older, and details such as
+              tax rates and deduction limits have since changed.
+            </p>
+            <ul>
+              {FURTHER_READING.map(({ title, by, href }) => (
+                <li key={href}><Source href={href}>{title}</Source> ({by})</li>
+              ))}
+            </ul>
           </Section>
 
           <div className="border-t border-[#d4c9b0] pt-8 space-y-6">
