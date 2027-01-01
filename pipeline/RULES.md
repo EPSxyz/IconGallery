@@ -17,6 +17,13 @@ If two fit, use the higher one.
 
 **Founder or fiscally sponsored?** Many athletes' foundations are legally run by another nonprofit. Before using Founder, read the footer, About page and donate page for wording such as "fiscally sponsored by", "a program of" or "a fund of", and check whose name and tax ID receive the gift. If it's a sponsor's, use Fiscally sponsored program and give the sponsor's name and tax ID.
 
+**Both at once?** Some charities have their own tax-exempt status and recent tax returns, and also say they operate through a fiscal sponsor. Check with `ff.py org EIN`. If both are true, keep Founder and the charity's own tax ID, leave `fiscal_sponsor` out so its own figures still show, and state both facts in the `description`, with a source for each.
+
+## Wording
+
+- **Foundation or charity?** Call an organization a "foundation" only if it is a private foundation (`ff.py org EIN` says `"private_foundation": true`). Any other 501(c)(3) is a "public charity", then "the charity", even if its name includes "Foundation". Official names stay as they are.
+- **When facts conflict,** never write that something is "not clear". State what is true, then set out the facts that conflict. For example: "It is a tax-exempt public charity that files its own tax returns. Its website also calls it a fiscally sponsored project of the Edward Charles Foundation."
+
 ## Source classes
 
 - `primary`: the charity, league or team, award body, or the icon's own official site or verified statement
