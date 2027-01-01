@@ -10,8 +10,11 @@ Migrations run once each, in order, in Supabase's SQL Editor:
 6. `migrations/006_wording.sql`: plainer, warmer profile text and tidier charity names. Skips any text that has changed since.
 7. `migrations/007_seasons_and_donations.sql`: lets the daily run keep the home page's seasonal lineup current (the section works without it, using `src/data/season-picks.json`), and lets the "I donated" form save (it stays hidden on the live site until this has run).
 9. `migrations/009_donate_clicks.sql`: counts presses of each Donate button by day, person and charity, with nothing about the visitor. Totals are on the Donate clicks tab of `/review`. Works before or after 008.
+10. `migrations/010_message_alerts.sql`: phone alerts for new messages. Until it has run, the Messages tab says alerts aren't set up yet and everything else works as before.
 
 Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so every function must include one. Load the `safeupdate` extension when running the tests to catch this.
+
+`migrations/011_wording_only_updates.sql` lets a rewording that changes no facts publish once Gemini agrees, without waiting on `/review`. Run it after 009. It doesn't depend on 008 or 010, or they on it.
 
 `tests/rules.sql` checks the rules. It writes test rows, so run it only against a disposable local copy.
 
@@ -24,3 +27,4 @@ The `*.json` files are the July 2026 import, kept for history. Their financial f
 - The reviewer signs in at `/review`. Allowed emails are in `private.reviewers`.
 - Anyone can send a message through the site's forms. Only the reviewer can read or delete them, on the Messages tab of `/review`.
 - Financials: an hourly database job reads ProPublica by tax ID (`private.refresh_financials`). No model supplies a figure.
+- Message alerts: a new row in `private.messages` makes the database call `/api/alerts` on the site, which signs the alert and sends it to the reviewer's devices. Alerts say what kind of message arrived, never who sent it or what it says.
