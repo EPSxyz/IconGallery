@@ -4,6 +4,7 @@
 import { charityNavigatorUrl } from "@/lib/charityNavigator";
 import { safeUrl } from "@/lib/format";
 import type { Charity, CharityEntry, Icon } from "@/lib/icons";
+import type { Article } from "@/lib/resources";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const profileUrl = (i: Pick<Icon, "slug">) => `${SITE_URL}/profiles/${i.slug}`;
@@ -50,6 +51,21 @@ export function charityData({ charity, supporters }: CharityEntry) {
   return graph(
     organization(charity, supporters.filter((s) => s.relationship_type === "Founder").map((s) => s.icon)),
     breadcrumbs({ name: "Charities", url: `${SITE_URL}/charities` }, charity.name)
+  );
+}
+
+export function articleData(a: Article) {
+  return graph(
+    {
+      "@type": "Article",
+      "@id": `${SITE_URL}${a.path}`,
+      url: `${SITE_URL}${a.path}`,
+      headline: a.title,
+      description: a.description,
+      dateModified: a.updated,
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    },
+    breadcrumbs({ name: "Resources", url: `${SITE_URL}/resources` }, a.title)
   );
 }
 

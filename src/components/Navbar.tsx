@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Heart, Menu, X } from "lucide-react";
 import SeasonHeart from "@/components/SeasonHeart";
 import { sportsDay } from "@/lib/day";
-import { ABOUT, CLAIM, DONATED, MAIN_LINKS } from "@/lib/links";
+import { ABOUT, CLAIM, DONATED, MAIN_LINKS, RESOURCES } from "@/lib/links";
 import type { LogoChange } from "@/lib/logo";
 import { SERIF } from "@/lib/site";
 
@@ -66,6 +66,7 @@ export default function Navbar({ logo }: { logo: LogoChange[] }) {
           {MAIN_LINKS.map(({ label, href }) => (
             <Link key={href} href={href} aria-current={current(href)} className={text}>{label}</Link>
           ))}
+          <Link href={RESOURCES.href} aria-current={current(RESOURCES.href)} className={`${text} hidden md:block`}>{RESOURCES.label}</Link>
           <Link href={ABOUT.href} aria-current={current(ABOUT.href)} className={`${text} hidden lg:block`}>{ABOUT.label}</Link>
         </nav>
 
@@ -100,7 +101,7 @@ export default function Navbar({ logo }: { logo: LogoChange[] }) {
         className="lg:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto bg-[#fdfbf7] border-y border-[#d4c9b0] shadow-[0_12px_24px_rgba(44,34,20,0.12)]"
       >
         <ul className="max-w-7xl mx-auto px-4 sm:px-6 py-2 divide-y divide-[#e8dfc8]">
-          {[...MAIN_LINKS, ABOUT, CLAIM].map(({ label, href, note }) => (
+          {[...MAIN_LINKS, RESOURCES, ABOUT, CLAIM].map(({ label, href, note }) => (
             <li key={href}>
               {/* the logo's page may already be showing, so close the menu either way */}
               <Link href={href} aria-current={current(href)} onClick={() => setOpenOn(null)} className="group block py-3 font-sans">
