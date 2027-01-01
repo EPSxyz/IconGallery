@@ -5,6 +5,8 @@ import ReviewLog from "@/components/ReviewLog";
 export const metadata: Metadata = {
   title: "Review log — Fan Funds",
   robots: { index: false, follow: false },
+  manifest: "/review/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "FF Review" },
 };
 
 export default async function ReviewPage() {
