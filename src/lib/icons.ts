@@ -29,7 +29,7 @@ export type Source = { url: string; publisher?: string | null };
 
 export type SponsorFigures = Pick<
   Charity,
-  "name" | "entity_type" | "annual_revenue" | "total_expenses" | "net_assets" | "grant_expense_ratio" | "financials_year" | "propublica_url"
+  "name" | "ein" | "entity_type" | "annual_revenue" | "total_expenses" | "net_assets" | "grant_expense_ratio" | "financials_year" | "propublica_url"
 >;
 
 export type Recognition = {
