@@ -60,7 +60,7 @@ For each other icon:
 A concern is a doubt only the owner can settle. **Any concern sends the claim back even when Gemini agrees, and then puts it in front of the owner**, so try to settle the doubt first and leave `concerns` empty when you have.
 
 - `ein_uncertain`: only if you give an `ein` that might be wrong. Better to leave the tax ID out, with no concern.
-- `charity_status`: first look for a filing or activity in the last three years. If there is none, say in the past tense what the charity did, and keep the concern.
+- `charity_status`: follow "Is the charity still filing and active?" in `RULES.md` first. Use this concern only if the facts conflict after that.
 - `identity_uncertain` and `sources_conflict`: only if more searching didn't settle it.
 
 ### Say only what the quotes say
@@ -70,7 +70,7 @@ A concern is a doubt only the owner can settle. **Any concern sends the claim ba
 - `level` is `winner` only if a page says they won. A nominee list supports `nominee` and nothing more.
 - For something that ended, or a single past event, use the past tense and the year.
 
-Descriptions must be neutral and sourced. Replace promotional wording ("massive", "unprecedented") and any number you can't find. If `financials_year` is older than three years, check whether the charity still operates.
+Descriptions must be neutral and sourced. Replace promotional wording ("massive", "unprecedented") and any number you can't find. An old `financials_year` doesn't mean the charity stopped filing: follow "Is the charity still filing and active?" in `RULES.md`.
 
 Then look for what July missed: other ties and awards.
 
