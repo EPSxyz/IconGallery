@@ -1,6 +1,6 @@
 # Gemini: daily run
 
-Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Do step 0 once per session. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md`, `pipeline/RULES.md` and `pipeline/STYLE-GUIDE.md` first. Do step 0 once per session. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop immediately. This is normal.
 - `"job": "audit"`: do steps 1 to 4.
@@ -40,9 +40,10 @@ Then check:
 - **Does it take donations?** If there is a `donation_url`, open it and apply "Donate links" in `RULES.md`. Run `ff.py org EIN`: for a private foundation, be strict. Use `disagree` if the page doesn't invite gifts from the public, the gift goes to a different organization, or no evidence quotes the donate page. If the page won't open for you, use `unsure`.
 - **Still true?** Look for signs that the role ended or the charity closed. Apply "Is the charity still filing and active?" in `RULES.md`. A postcard counts as filing. Don't flag a claim only because the charity is inactive, if it was active in the last ten years and the wording says so.
 - **Fair description?** `significance` must not say more than the sources do.
+- **Right wording?** Check the text against section 1 of `STYLE-GUIDE.md`. If it breaks a rule there, use `disagree`, start the note with `wording`, name the rule and give the corrected sentence. Never disagree over taste.
 - **Wording only?** If the payload has `wording_only: true`, the claim publishes without the owner once you agree, so compare it with `current` line by line. Agree only if it says the same thing in different words: no fact added, dropped or made stronger. A change from "foundation" to "charity" is right only if `ff.py org EIN` says `"private_foundation": false`. Otherwise use `disagree`, and say what changed.
 
-**What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim, in up to 1,000 characters. Claude sees only the notes on claims you flag, not your run report or your chat, so put everything it needs there. `ff.py audit` refuses `disagree` or `unsure` without a note. Start the note with the cause, so Claude can track it: `wrong person`, `wrong organization`, `hidden sponsor`, `donate link`, `says more than the source`, `source class` or `source wouldn't open`. If there are several problems, name them all: Claude gets one more try.
+**What happens next:** claims that pass publish on their own. Anything you flag goes back to Claude once, with your note. So make every `note` useful: say what the page really says and what would fix the claim, in up to 1,000 characters. Claude sees only the notes on claims you flag, not your run report or your chat, so put everything it needs there. `ff.py audit` refuses `disagree` or `unsure` without a note. Start the note with the cause, so Claude can track it: `wrong person`, `wrong organization`, `hidden sponsor`, `donate link`, `says more than the source`, `source class`, `wording` or `source wouldn't open`. If there are several problems, name them all: Claude gets one more try.
 
 **Second round:** when `round` is 2, `claude_response` says what changed and `last_round` is your earlier verdict. Judge the claim fresh. Agree if it's now right. If it's still wrong, say so plainly, because the owner reads it next.
 

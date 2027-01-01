@@ -78,6 +78,9 @@ CASES = [
     ("a donate button that can't be read, and no tax ID", dict(site="https://button.org/shut", kind="Founder"), "who receives the gift"),
     ("a donate button for another group", dict(site="https://button.org", give="https://button.org/other"), "another group may get the gift"),
     ("a donate button that is broken", dict(site="https://button.org", give="https://button.org/gone"), "answered 404"),
+    ("a public charity called a foundation", dict(text="Helped the foundation in 2024."), "only for a private foundation"),
+    ("an official name with Foundation in it", dict(text="Helped the Sample Hoops Foundation in 2024."), ""),
+    ("vague wording", dict(text="Helped in 2024. Its setup is not fully clear."), "don't write that"),
     ("an open concern", dict(concerns=["ein_uncertain"]), "will be sent back"),
 ]
 bad = 0

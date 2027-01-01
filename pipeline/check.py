@@ -13,6 +13,8 @@ FOUNDED = re.compile(r"\b(?:co-?)?found(?:er|ed)\b|\bchair(?:man|woman|person)?\
 GIVE = re.compile(r"\b(?:donate|donation|give (?:now|today)|make a gift)\b", re.I)
 PARKED = re.compile(r"""href\s*=\s*["']/lander["']|sedoparking|parkingcrew|hugedomains\.com|bodis\.com""", re.I)
 WON = re.compile(r"\b(?:won|wins|winner|named|earn(?:s|ed)|receiv(?:es|ed)|recipient|honored)\b", re.I)
+VAGUE = re.compile(r"\b(?:not|isn't|aren't) (?:fully |entirely |completely |quite )?clear\b|\bunclear\b", re.I)
+CALLED = re.compile(r"\b(?:the|a|an|this|its|his|her|their) (?:[a-z-]+ )?foundation\b(?! of\b)")
 STOP = {"the", "foundation", "inc", "fund", "of", "for", "and", "family", "charity", "charitable"}
 
 
@@ -121,6 +123,12 @@ def check(claims, get, org, key):
 
         for x in c.get("concerns", []):
             if x != "unverified": warn(f"concern {x}: this claim will be sent back even if Gemini agrees with it. Settle the doubt and remove it if you can")
+
+        # the owner's wording rules
+        text = " ".join(h.get(k) or p.get(k) or "" for k in ("description", "mission_statement", "significance"))
+        if VAGUE.search(text): warn("don't write that something is unclear. State what is true, then the facts that conflict")
+        if (hit := CALLED.search(text[:1].lower() + text[1:])) and not (h.get("ein") and (org(h["ein"]) or {}).get("private_foundation")):
+            warn(f"\"{hit.group(0)}\" is only for a private foundation. Any other 501(c)(3) is a \"public charity\", then \"the charity\"")
 
         # the source has to say it
         dated = " ".join([quoted] + [e["url"] + " " + (e.get("published_on") or "") for e in ev])

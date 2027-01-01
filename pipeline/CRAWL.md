@@ -1,6 +1,6 @@
 # Claude: daily run
 
-Read `pipeline/PROJECT.md` and `pipeline/RULES.md` first. Do step 0, which happens every day. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md`, `pipeline/RULES.md` and `pipeline/STYLE-GUIDE.md` first. Do step 0, which happens every day. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop there. This is normal on rest days.
 - `"job": "refresh"`: follow `pipeline/REFRESH.md`.
@@ -18,7 +18,7 @@ Run `python3 pipeline/ff.py season`. It opens no run, so it's safe even when ano
 - **Stand by it.** You checked again and the claim is right as written. Resubmit with stronger evidence.
 - **Drop it.** It can't be properly supported. Don't resubmit a weak claim in the hope the owner approves it.
 
-**Then find the root cause.** For each one, ask why the mistake got past you, not only what was wrong. Sort it into one of these causes: `wrong person`, `wrong organization`, `hidden sponsor`, `donate link`, `says more than the source`, `source class`, `source wouldn't open`, `open concern`, `auditor was wrong`, or a new one you name. Before you resubmit, look for the same mistake in this run's other claims. Step 6 says what to do with the causes.
+**Then find the root cause.** For each one, ask why the mistake got past you, not only what was wrong. Sort it into one of these causes: `wrong person`, `wrong organization`, `hidden sponsor`, `donate link`, `says more than the source`, `source class`, `wording`, `source wouldn't open`, `open concern`, `auditor was wrong`, or a new one you name. Before you resubmit, look for the same mistake in this run's other claims. Step 6 says what to do with the causes.
 
 To resubmit, add `"replaces": <id>` and `"response": "what you changed, or why it stands"` to the claim. Gemini and the owner both read the response. To drop, run `ff.py withdraw RUN drops.json`:
 
@@ -46,7 +46,7 @@ For each other icon:
 
 `known_ties` holds the live text from July 2026. It has never been checked. **Trust it as a starting point, then verify it.** For each tie where `has_sources` is false, check every fact: role, amounts, dates, and whether it's still true.
 
-- **Confirmed:** submit it as a `link` with sources. Use the charity name exactly as it appears and keep the wording.
+- **Confirmed:** submit it as a `link` with sources. Use the charity name exactly as it appears and keep the wording, unless it breaks a rule in `STYLE-GUIDE.md`.
 - **Partly right:** submit it with the corrected type or `significance`, and sources. For a wrong charity name, description, mission, donate link, website or missing tax ID, also submit one `update` for that charity, using `charity_id`, with all its corrections together (format in `REFRESH.md`).
 - **Can't be verified** after a real search: submit this, with no evidence. It stays live until the owner decides.
 
