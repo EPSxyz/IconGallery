@@ -13,6 +13,8 @@ Migrations run once each, in order, in Supabase's SQL Editor:
 
 Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so every function must include one. Load the `safeupdate` extension when running the tests to catch this.
 
+`migrations/011_wording_only_updates.sql` lets a rewording that changes no facts publish once Gemini agrees, without waiting on `/review`. Run it after 009. It doesn't depend on 008 or 010, or they on it.
+
 `tests/rules.sql` checks the rules. It writes test rows, so run it only against a disposable local copy.
 
 The `*.json` files are the July 2026 import, kept for history. Their financial figures are out of date.

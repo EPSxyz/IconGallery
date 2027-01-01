@@ -19,6 +19,8 @@ If there's no working page, or the foundation doesn't take gifts from the public
 - `icons`: name, category, subcategory, wikidata_id
 - `icon_charities` (use `link_id`): relationship_type, significance, status (`live`, `ended`)
 
+**Wording only:** to reword live text without changing what it says, add `"wording_only": true` to the payload, next to `changes`. It then publishes once Gemini agrees, without going to the owner. It works only for a charity's `description` and `mission_statement` and a tie's `significance`, only where there is already text, and only if the new text has no number the old text lacks. Never use it to add, drop or correct a fact. It needs evidence like any other claim. A private foundation is a "foundation"; any other 501(c)(3) is a "public charity", then "the charity", even if its name includes "Foundation". Check with `ff.py org EIN`.
+
 Financials refresh themselves. Don't look them up. For charities whose latest filing is over three years old, check whether they still operate.
 
 ## 2. Icons
