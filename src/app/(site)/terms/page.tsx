@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import LegalPage, { ContactEmail, Fact, Section } from "@/components/LegalPage";
+import LegalPage, { ContactFormLink, Fact, Section } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -75,7 +75,7 @@ export default function TermsPage() {
       <Section id="corrections" title="4. Corrections and concerns">
         <p>
           If something is wrong, or if you are listed here and have a concern about your profile, please tell us through
-          the contact form at the foot of the site or at <ContactEmail />. Include the profile, what should change and, if
+          the <ContactFormLink /> at the foot of the site. Include the profile, what should change and, if
           you can, a source. We will review it and correct what we find to be inaccurate.
         </p>
         <p>
@@ -179,7 +179,7 @@ export default function TermsPage() {
       </Section>
 
       <Section id="contact" title="14. Contact us">
-        <p>Questions about these terms are welcome. Use the contact form at the foot of the site, or write to <ContactEmail />.</p>
+        <p>Questions about these terms are welcome. Use the <ContactFormLink /> at the foot of the site.</p>
       </Section>
     </LegalPage>
   );

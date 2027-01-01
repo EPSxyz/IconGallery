@@ -9,6 +9,8 @@ SPONSOR = re.compile(r"fiscal(?:ly)?[ -]sponsor\w*|(?:program|project|fund|initi
 BROKEN = re.compile(r"test donation|offline donation|lorem ipsum|account (?:has been )?suspended|domain (?:is )?for sale", re.I)
 EIN = re.compile(r"(?:\bEIN\b|tax[ -]?(?:exempt )?id\w*)[^0-9]{0,40}(\d\d-?\d{7})\b", re.I)
 ROLE = re.compile(r"\btrustees?\b|\bboard (?:member|chair)|\bboard of directors\b", re.I)
+FOUNDED = re.compile(r"\b(?:co-?)?found(?:er|ed)\b|\bchair(?:man|woman|person)?\b|\b(?:his|her|their) own (?:foundation|charity)\b|\b(?:established|started|launched|created|formed) (?:the|his|her|their) (?:[\w.'&-]+ ){0,5}(?:foundation|fund|charity)\b|\bestablishment of the\b", re.I)
+GIVE = re.compile(r"\b(?:donate|donation|give (?:now|today)|make a gift)\b", re.I)
 PARKED = re.compile(r"""href\s*=\s*["']/lander["']|sedoparking|parkingcrew|hugedomains\.com|bodis\.com""", re.I)
 WON = re.compile(r"\b(?:won|wins|winner|named|earn(?:s|ed)|receiv(?:es|ed)|recipient|honored)\b", re.I)
 STOP = {"the", "foundation", "inc", "fund", "of", "for", "and", "family", "charity", "charitable"}
@@ -56,6 +58,13 @@ def dbpedia(ids, get):
     return out
 
 
+def button(url, body):
+    """Where a page's donate button leads, if that's another page. The text or address of the link has to say so."""
+    for address, label in re.findall(r"""(?is)<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>(.*?)</a>""", body):
+        there = urllib.parse.urljoin(url, html.unescape(address).strip())
+        if GIVE.search(text_of(label)) and there.startswith("http") and bare(there).split("?")[0] != bare(url).split("?")[0]: return there
+
+
 def same_story(a, b, run=8):
     """Two news sources that are one story: both credit the same wire, or they share a run of words."""
     if all(re.search(r"\bassociated press\b|\bAP\b", e.get("publisher") or "", re.I) for e in (a, b)): return True
@@ -90,11 +99,15 @@ def check(claims, get, org, key):
         urls |= {u for u in (h.get("website"), h.get("donation_url")) if u}
         if (p.get("icon") or {}).get("wikidata_id"): people[p["icon"]["wikidata_id"]] = p["icon"]["name"]
     with F.ThreadPoolExecutor(10) as pool: pages = dict(zip(sorted(urls), pool.map(get, sorted(urls))))
+    # a donate button often leads to a payment page that names who really receives the gift
+    buttons = {u: b for u in pages if pages[u][0].startswith("2") and (b := button(pages[u][1] or u, pages[u][2]))}
+    with F.ThreadPoolExecutor(10) as pool: pages |= dict(zip(more := sorted(set(buttons.values()) - set(pages)), pool.map(get, more)))
     known, out = wikidata(people, get), []
 
     for q, name in people.items():
         if q not in known: out.append((name, f"Wikidata didn't answer for {q}. Open its page and compare it by hand, or run this again in a few minutes")); continue
         names, about, born, died = known[q]
+        if "disambiguation" in about: out.append((name, f"Wikidata {q} is a list of people with that name, not a person. Find the right one")); continue
         if key(name) not in {key(n) for n in names}: out.append((name, f"Wikidata {q} is for {names[:1]}"))
         if died: out.append((name, f"Wikidata {q} says this person has died"))
 
@@ -119,12 +132,17 @@ def check(claims, get, org, key):
             if e["source_class"] == "primary" and d.endswith(WIRES): warn(f"{d} is a press-release wire, not a primary source")
             elif e["source_class"] == "primary" and d.endswith((".edu", ".gov")) and d != host(site):
                 warn(f"{d} is primary only if it runs the charity or gave the award")
+            elif e["source_class"] == "news" and d.endswith((".edu", ".gov")):
+                warn(f"{d} is news only if it's a newsroom, such as a student paper. An event or press page is `other`")
 
         news = [e for e in ev if e["source_class"] == "news"]
         if not any(e["source_class"] == "primary" for e in ev) and any(host(a["url"]) != host(b["url"]) and same_story(a, b) for i, a in enumerate(news) for b in news[i + 1:]):
             warn("two of the news sources look like one wire story, which counts once. Find a primary source or a second newsroom's own report")
         if p.get("relationship_type") == "Supporter" and ROLE.search(quoted + " " + " ".join(re.sub(r"[-_/]", " ", e["url"]) for e in ev)):
             warn("a source mentions a board or trustee role. If it's this person's, Ambassador may fit better than Supporter")
+
+        if p.get("relationship_type") in ("Supporter", "Ambassador") and (hit := FOUNDED.search(quoted)):
+            warn(f"a source says \"{hit.group(0)}\". If that's this person and this charity, use Founder, or Ambassador for a chair, and source it")
 
         # the right organization, its sponsor, and a donate page that works
         if site and not pages[site][0].startswith(("2", "401", "403", "406", "429")):
@@ -138,19 +156,28 @@ def check(claims, get, org, key):
         if h.get("ein"):
             shown = {n.replace("-", "") for u in {site, give} - {None} for n in EIN.findall(text_of(pages[u][2]))}
             if shown and h["ein"].replace("-", "") not in shown: warn(f"tax ID {h['ein']} isn't the one on its own pages ({', '.join(sorted(shown))}). Find out which is right, and who receives the gift")
-        if p.get("relationship_type") == "Founder":
-            for u in {site, give} - {None}:
+        own = p.get("icon") and set(words(p["icon"]["name"])) & set(words(h.get("name", "")))
+        if p.get("relationship_type") != "Fiscally sponsored program" and (own or p.get("relationship_type") == "Founder"):
+            for u in sorted({site, give, buttons.get(site), buttons.get(give)} - {None}):
                 hit = SPONSOR.search(text_of(pages[u][2]))
                 if hit: warn(f"possible fiscal sponsor on {u}: \"{hit.group(0)}\"")
+                elif u == buttons.get(site) and not h.get("ein") and pages[u][0] in ("401", "403", "406", "429"):
+                    warn(f"no tax ID, and its donate button leads to a page this can't read. Open it to see who receives the gift: {u}")
         if give:
             code, final, body = pages[give]
             if not code.startswith("2"): warn(f"donate link answered {code or 'nothing'}, so Gemini may not be able to open it: {give}")
             else:
                 if bare(final) != bare(give): warn(f"donate link lands elsewhere: {give} -> {final}")
                 hit = BROKEN.search(text_of(body))
+                there = buttons.get(give)
+                if there and not pages[there][0].startswith(("2", "401", "403", "406", "429")): warn(f"the donate page's button leads to a page that answered {pages[there][0] or 'nothing'}: {there}")
+                elif there and pages[there][0].startswith("2"):
+                    name, page = [w for w in words(h.get("name", "")) if w not in STOP], set(words(text_of(pages[there][2])))
+                    if name and len(page) > 30 and sum(w in page for w in name) < len(name) / 2:
+                        warn(f"the donate page's button leads to a page that doesn't name {h.get('name')}, so another group may get the gift: {there}")
                 if hit: warn(f"donate page looks unfinished or broken (\"{hit.group(0)}\"): {give}")
-            if host(give) != host(site) and not any(bare(e["url"]) == bare(give) for e in ev):
+            if not any(bare(e["url"]) == bare(give) for e in ev):
                 record = org(h["ein"]) if h.get("ein") else {}
-                if record.get("private_foundation") or p.get("changes"): warn(f"no evidence quotes the donate page: {give}")
+                if record.get("private_foundation") or (p.get("changes") and host(give) != host(site)): warn(f"no evidence quotes the donate page: {give}")
 
     return out, [(name, q, *known[q][1:3]) for q, name in people.items() if q in known]

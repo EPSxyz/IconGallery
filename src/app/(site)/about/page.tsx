@@ -17,6 +17,16 @@ function Heading({ children }: { children: React.ReactNode }) {
   );
 }
 
+const LINK = "text-[#3f6b4c] underline underline-offset-2 hover:text-[#2c2c2c]";
+
+function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
+      {children}
+    </a>
+  );
+}
+
 export default function AboutPage() {
   return (
     <FramedPage eyebrow="About Us" title="The people we cheer for care about something, too." wide>
@@ -64,10 +74,38 @@ export default function AboutPage() {
           profile and tell us what to update. Claimed profiles carry a green badge.
         </p>
 
+        <Heading>Who&apos;s behind Fan Funds</Heading>
+        <p>
+          I&apos;m Ethan Silverman, a sports fan and a corporate lawyer in San Francisco. I am a member of{" "}
+          <TextLink href="https://www.mofo.com/capabilities/social-enterprise-impact-investing">
+            Morrison Foerster&apos;s Social Enterprise + Impact Investing group
+          </TextLink>
+          , where I help impact investors and purpose-driven businesses structure, build, buy and sell companies in ways
+          that serve both their financial and their impact goals. That means putting capital to work across the full range
+          of risk, return and impact, and working with for-profits, tax-exempt organizations, hybrids of the two, newer
+          corporate forms like public benefit corporations, and mission-lock mechanisms like golden shares and perpetual
+          purpose trusts. Sometimes it overlaps with sports: I recently co-wrote{" "}
+          <TextLink href="https://www.mofo.com/resources/insights/260914-model-investing-future-college-athletics">
+            an article on college athletics
+          </TextLink>
+          , about how private investors can come in without compromising a university&apos;s mission.
+        </p>
+        <p>
+          The cause I champion is <strong className="font-semibold">neurodiversity</strong>. I support{" "}
+          <Link href="/charities/best-buddies-international" className={LINK}>
+            Best Buddies International
+          </Link>
+          , which has helped neurodiverse members of my own family live more independent and fulfilling lives. Everyone has
+          a cause that they champion. I have spent the past decade helping people act to further their own causes. I am
+          focused on building the scaffolding for impact, so that my friends, family, clients and fellow sports fans can
+          drive forward the causes they champion. Fan Funds is part of that work.
+        </p>
+
         <div className="border-t border-[#d4c9b0] pt-8 mt-8">
           <p className="text-[#6b6252] text-sm mb-6">
-            Fan Funds is an independent project. We are not affiliated with or endorsed by any person, team, league or
-            charity listed in this directory, and a listing is not a recommendation to give.
+            Fan Funds is an independent, personal project, not affiliated with Morrison Foerster LLP in any way. We are
+            also not affiliated with or endorsed by any person, team, league or charity listed in this directory, unless
+            otherwise specified, and a listing is not a recommendation to give.
           </p>
           <Link
             href="/claim"
