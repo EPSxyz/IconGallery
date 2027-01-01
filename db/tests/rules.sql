@@ -201,7 +201,7 @@ select t.ok('switching publishing on releases only clean claims', exists(select 
 reset role;
 select t.ok('summary record used when no filing', private.apply_financials(2,'{"organization":{"revenue_amount":500,"asset_amount":90,"tax_period":"2025-12-01","pf_filing_requirement_code":0}}')='summary only');
 
--- wording-only updates (010): publish once Gemini agrees, but only when nothing but the words changes
+-- wording-only updates (011): publish once Gemini agrees, but only when nothing but the words changes
 update public.charities set verified=true, description='The foundation has run 12 camps since 2010.', mission_statement='Helps children.' where id=3;
 update public.icon_charities set status='live', significance='Founded the foundation in 2010.', sources='[{"url":"https://a.org"}]' where id=3;
 create function t.reword(tb text, rid bigint, ch jsonb, flag jsonb default 'true', verdict text default 'agree', res text default 'supported', conc text[] default '{}') returns text language plpgsql as $$

@@ -63,7 +63,7 @@ begin
     if not (p->>'table' = 'charities' and (p->'changes') - 'donation_url' = '{}'
             and exists (select 1 from public.charities where id = (p->>'id')::bigint and website is not null
                         and private.domain(website) = private.domain(p#>>'{changes,donation_url}')))
-       -- routine since 010: rewording that changes no facts
+       -- routine since 011: rewording that changes no facts
        and not private.wording_only(p)
        and (ends
          or p->>'table' = 'icons'
