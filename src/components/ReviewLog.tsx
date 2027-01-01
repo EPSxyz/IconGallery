@@ -159,7 +159,7 @@ function ItemCard({ item, onDecide }: { item: OpenItem; onDecide: (id: number, d
   const now = current(item);
 
   return (
-    <article className="bg-white border border-[#d4c9b0] rounded-sm p-5 space-y-4">
+    <article className="bg-white border border-[#d4c9b0] rounded-sm p-5 space-y-4 wrap-anywhere">
       <header>
         <h3 className="text-lg font-semibold leading-snug">{item.question}</h3>
         <ul className="flex flex-wrap gap-2 mt-2">
