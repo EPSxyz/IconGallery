@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import DonateClicks, { type Clicks } from "@/components/DonateClicks";
 import MessageCard, { type Message } from "@/components/MessageCard";
+import PhoneAlerts from "@/components/PhoneAlerts";
+import { isApp, isIphone, showBadge } from "@/lib/phoneApp";
 
 // Private page. Access is enforced in the database: every ff_* call checks the signed-in email.
 
@@ -251,12 +253,36 @@ function ItemCard({ item, onDecide }: { item: OpenItem; onDecide: (id: number, d
 function SignIn({ db }: { db: SupabaseClient }) {
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
+  const [code, setCode] = useState("");
+  const [codeMsg, setCodeMsg] = useState("");
+  // An iPhone opens email links in the browser, which doesn't share its sign-in with the app, so the app takes a code.
+  const needsCode = isIphone() && isApp();
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg("Sending…");
     const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/review` } });
     setMsg(error ? `Couldn't send the link: ${error.message}` : "Check your email for a sign-in link.");
   };
+  const signInWithCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCodeMsg("Signing in…");
+    const { error } = await db.auth.refreshSession({ refresh_token: code.trim() });
+    if (error) setCodeMsg("That code has been used or isn't complete. Get a new one in your browser.");
+  };
+  if (needsCode) {
+    return (
+      <form onSubmit={signInWithCode} className="max-w-sm mx-auto mt-16 space-y-4">
+        <h1 className="text-2xl font-semibold">Review log</h1>
+        <p className="text-sm">Paste the code you copied in your browser. You only need to do this once.</p>
+        <label className="block text-sm">App code
+          <input className={input} required autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} />
+        </label>
+        <button className={solid}>Sign in</button>
+        <p className="text-sm" role="status">{codeMsg}</p>
+        <p className="text-sm text-[#7a7060]">No code? Open fanfunds.org/review in Safari, sign in, and tap &quot;Set up the app&quot; on the Messages tab.</p>
+      </form>
+    );
+  }
   return (
     <form onSubmit={send} className="max-w-sm mx-auto mt-24 space-y-4">
       <h1 className="text-2xl font-semibold">Review log</h1>
@@ -269,10 +295,53 @@ function SignIn({ db }: { db: SupabaseClient }) {
   );
 }
 
+// Hands this browser's sign-in to the Home Screen app. A sign-in can't be shared, so the browser gives its own up.
+function MoveToApp({ code, onCopied, onCancel }: { code: string; onCopied: () => void; onCancel: () => void }) {
+  const [step, setStep] = useState<"start" | "copied" | "manual">("start");
+  const [copied, setCopied] = useState(""); // kept, because the sign-in it came from is forgotten next
+  const copy = async () => {
+    let next: "copied" | "manual" = "copied";
+    try { await navigator.clipboard.writeText(code); } catch { next = "manual"; }
+    setCopied(code);
+    setStep(next);
+    onCopied();
+  };
+  return (
+    <div className="max-w-sm mx-auto mt-16 space-y-4 text-sm">
+      <h1 className="text-2xl font-semibold">Set up the app</h1>
+      {step === "start" ? (
+        <>
+          <p>This copies a code that signs the app in, and signs you out here. The code works once, so don&apos;t share it.</p>
+          <div className="flex flex-wrap gap-2">
+            <button className={solid} onClick={copy}>Copy the code</button>
+            <button className={line} onClick={onCancel}>Cancel</button>
+          </div>
+        </>
+      ) : (
+        <>
+          {step === "copied" ? <p><strong>Code copied.</strong> Now:</p> : (
+            <label className="block">Copy this code, then follow the steps below.
+              <input className={input} readOnly value={copied} onFocus={(e) => e.target.select()} />
+            </label>
+          )}
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Tap the Share button, then <strong>Add to Home Screen</strong>, then Add.</li>
+            <li>Open <strong>FF Review</strong> from your Home Screen and paste the code.</li>
+            <li>On the Messages tab, tap <strong>Turn on alerts</strong> and allow notifications.</li>
+          </ol>
+        </>
+      )}
+    </div>
+  );
+}
+
+// The library's usual name for it, spelled out because moving to the app needs it
+const signInKey = (url: string) => `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
+
 const TABS = ["To review", "Messages", "Donate clicks", "Spot check", "Decided", "Pipeline"] as const;
 
 export default function ReviewLog({ url, anonKey }: { url: string; anonKey: string }) {
-  const db = useMemo(() => (url && anonKey ? createClient(url, anonKey) : null), [url, anonKey]);
+  const db = useMemo(() => (url && anonKey ? createClient(url, anonKey, { auth: { storageKey: signInKey(url) } }) : null), [url, anonKey]);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [data, setData] = useState<Data | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
@@ -280,7 +349,8 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
   const [clicks, setClicks] = useState<Clicks | null>(null);
   const [clicksError, setClicksError] = useState("");
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<(typeof TABS)[number]>("To review");
+  const [tab, setTab] = useState<(typeof TABS)[number]>(() => (typeof window !== "undefined" && window.location.hash === "#messages" ? "Messages" : "To review"));
+  const [moving, setMoving] = useState(false);
 
   useEffect(() => {
     if (!db) return;
@@ -308,6 +378,19 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
   const userId = session?.user.id;
   useEffect(() => { if (userId) { void load(); void loadMessages(); void loadClicks(); } }, [userId, load, loadMessages, loadClicks]);
 
+  // An app stays open in the background, so catch up when it comes back or when an alert is tapped.
+  useEffect(() => {
+    if (!userId) return;
+    const back = () => { if (document.visibilityState === "visible") { void load(); void loadMessages(); } };
+    const tapped = (e: MessageEvent) => { if (e.data === "messages") { setTab("Messages"); void loadMessages(); } };
+    document.addEventListener("visibilitychange", back);
+    navigator.serviceWorker?.addEventListener("message", tapped);
+    return () => {
+      document.removeEventListener("visibilitychange", back);
+      navigator.serviceWorker?.removeEventListener("message", tapped);
+    };
+  }, [userId, load, loadMessages]);
+
   const run = async (fn: string, args: Json) => {
     setError("");
     try { await call(fn, args); await load(); } catch (e) { setError((e as Error).message); }
@@ -317,9 +400,17 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
     try { await call("ff_message_set", { p_id: id, p_action: action }); await loadMessages(); } catch (e) { setMessagesError((e as Error).message); }
   };
   const waiting = messages?.filter((m) => !m.done).length ?? 0;
+  useEffect(() => { if (messages) showBadge(waiting); }, [messages, waiting]);
+
+  // Forget the sign-in here without ending it, because the app is about to use it.
+  const forgetSignIn = () => {
+    void db?.auth.stopAutoRefresh();
+    window.localStorage.removeItem(signInKey(url));
+  };
 
   if (!db) return <p className="p-10">The database settings are missing on this deployment.</p>;
   if (session === undefined) return <p className="p-10">Loading…</p>;
+  if (moving) return <main className="px-4"><MoveToApp code={session?.refresh_token ?? ""} onCopied={forgetSignIn} onCancel={() => setMoving(false)} /></main>;
   if (!session) return <main className="px-4"><SignIn db={db} /></main>;
 
   const st = data?.settings;
@@ -354,6 +445,7 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
           {tab === "Messages" && (
             <div className="space-y-5">
               <p className="text-sm text-[#7a7060]">From the contact, claim and &quot;I donated&quot; forms. Only you can see these.</p>
+              <PhoneAlerts call={call} onMoveToApp={() => setMoving(true)} />
               {messagesError && <p role="alert" className="text-sm text-[#c0392b]">Something went wrong with messages: {messagesError}</p>}
               {messages?.length === 0 && <p className="text-sm">No messages yet.</p>}
               {messages?.map((m) => <MessageCard key={m.id} m={m} onSet={(action) => void setMessage(m.id, action)} />)}
