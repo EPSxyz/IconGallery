@@ -44,6 +44,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Technical information:</strong> like most websites, ours receives your IP address, browser type, the
             page you asked for and the time. Our hosting provider processes this to deliver the site and keep it secure.
+            When you send a form, we also turn your IP address into a scrambled code to limit spam. We don&apos;t store the
+            code with your message, and we clear it once it is more than a day old.
           </li>
           <li>
             <strong>Reviewer sign-in:</strong>{" "}the people who help us check entries sign in with an email address. We keep
@@ -153,6 +155,10 @@ export default function PrivacyPage() {
         <p>
           We keep messages, claims and donation notes for as long as we need them to respond, to keep a record of who claimed
           a profile and of the support fans have told us about, and to meet legal obligations. You can ask us to delete yours sooner.
+        </p>
+        <p>
+          We also keep encrypted backup copies so we can recover from a fault. Something we delete can remain in those copies
+          for up to about four months before they are deleted too.
         </p>
         <p>
           We limit access to the people who need it and use providers that encrypt data as it travels to and from the site.
