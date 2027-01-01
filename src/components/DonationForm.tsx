@@ -9,6 +9,10 @@ export type Honoree = { slug: string; name: string; charities: string[] };
 
 export const greenButton = "w-full bg-[#3f6b4c] hover:bg-[#34593f] disabled:opacity-60 text-white text-base font-semibold font-sans py-3 rounded-sm transition-colors cursor-pointer";
 
+// iPhones draw date fields in their own style, which adds the padding on top of the full width (so the
+// box runs into its neighbor) and makes it taller. This turns that off and matches the other fields' height.
+const dateBox = "block min-w-0 appearance-none h-[46px] sm:h-[42px] [&::-webkit-date-and-time-value]:text-left";
+
 // The visitor's own date, as a date field wants it
 function today() {
   const d = new Date();
@@ -98,9 +102,10 @@ export default function DonationForm({
           )}
         </FormField>
       )}
-      <div className="grid grid-cols-[1.3fr_1fr] items-start gap-3">
+      {/* The two fields share rows, so the boxes stay level when one label wraps on a narrow phone. */}
+      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start gap-x-3 [&>div]:grid [&>div]:grid-rows-subgrid [&>div]:row-span-3 [&_label]:self-end">
         <FormField label="When" required error={errors.donated_on}>
-          {(p) => <input {...p} type="date" min="1950-01-01" max={today()} value={form.donated_on} onChange={set("donated_on")} />}
+          {(p) => <input {...p} type="date" className={`${p.className} ${dateBox}`} min="1950-01-01" max={today()} value={form.donated_on} onChange={set("donated_on")} />}
         </FormField>
         <FormField label="How much (US$)" required error={errors.amount}>
           {(p) => <input {...p} type="text" inputMode="decimal" autoComplete="off" value={form.amount} onChange={set("amount")} />}
