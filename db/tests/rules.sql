@@ -200,6 +200,29 @@ set role authenticated; select ff_settings('{"publish_enabled":true}');
 select t.ok('switching publishing on releases only clean claims', exists(select 1 from public.icons where name='Clean Coach') and not exists(select 1 from public.icons where name='Flagged Coach') and not exists(select 1 from t.items where candidate_id=:cc and status='open'));
 reset role;
 select t.ok('summary record used when no filing', private.apply_financials(2,'{"organization":{"revenue_amount":500,"asset_amount":90,"tax_period":"2025-12-01","pf_filing_requirement_code":0}}')='summary only');
+
+-- wording-only updates (010): publish once Gemini agrees, but only when nothing but the words changes
+update public.charities set verified=true, description='The foundation has run 12 camps since 2010.', mission_statement='Helps children.' where id=3;
+update public.icon_charities set status='live', significance='Founded the foundation in 2010.', sources='[{"url":"https://a.org"}]' where id=3;
+create function t.reword(tb text, rid bigint, ch jsonb, flag jsonb default 'true', verdict text default 'agree', res text default 'supported', conc text[] default '{}') returns text language plpgsql as $$
+declare c bigint; begin
+  insert into private.candidates (run_id, kind, payload, dedupe_key, status, audit_verdict, concerns, round)
+    values ((select max(id) from private.runs), 'update', jsonb_build_object('table',tb,'id',rid,'label','x','changes',ch,'wording_only',flag), 'reword|'||gen_random_uuid(), 'pending', verdict, conc, 1) returning id into c;
+  insert into private.evidence (candidate_id, url, publisher, source_class, quote, domain, audit_result)
+    values (c, 'https://a.org/1', 'P', 'primary', 'A long enough supporting quote.', 'a.org', res);
+  return private.decide(c); end $$;
+select t.ok('reworded charity text publishes', t.reword('charities',3,'{"description":"The charity has run 12 camps since 2010."}')='published');
+select t.ok('and the live text is the new one', (select description='The charity has run 12 camps since 2010.' from public.charities where id=3));
+select t.ok('reworded tie text publishes', t.reword('icon_charities',3,'{"significance":"Founded the charity in 2010."}')='published');
+select t.ok('without the mark it goes to the owner', t.reword('charities',3,'{"description":"The group has run 12 camps since 2010."}','null')='in_review');
+select t.ok('a new number goes to the owner', t.reword('charities',3,'{"description":"The charity has run 15 camps since 2010."}')='in_review');
+select t.ok('a changed role goes to the owner', t.reword('icon_charities',3,'{"significance":"Founded the group in 2010.","relationship_type":"Supporter"}')='in_review');
+select t.ok('ending a tie goes to the owner', t.reword('icon_charities',3,'{"status":"ended"}')='in_review');
+select t.ok('a new name goes to the owner', t.reword('charities',3,'{"name":"Other"}')='in_review');
+select t.ok('a person''s row goes to the owner', t.reword('icons',3,'{"name":"Other"}')='in_review');
+select t.ok('clearing text goes to the owner', t.reword('charities',3,'{"description":null}')='in_review');
+select t.ok('a rewording Gemini disputes does not publish', t.reword('charities',3,'{"description":"The body has run 12 camps since 2010."}','true','disagree')='returned');
+select t.ok('a rewording with a concern does not publish', t.reword('charities',3,'{"description":"The body has run 12 camps since 2010."}','true','agree','supported','{charity_status}')='returned');
 \pset tuples_only on
 select case when ok then 'pass ' else 'FAIL ' end || name || case when ok then '' else '  -> '||coalesce(detail,'') end from t.log;
 select count(*) filter (where ok)||' passed, '||count(*) filter (where not ok)||' failed' from t.log;
