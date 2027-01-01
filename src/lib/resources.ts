@@ -1,13 +1,22 @@
-// The guides on /resources, newest first. Each one's text is its own page under src/app/(site)/resources.
+// What every guide in the resource library has, and the topics they are sorted under.
 
-export type Article = { path: string; title: string; description: string; updated: string };
+export const TOPICS = ["How Charities Work", "Giving and Taxes", "For Athletes"] as const;
 
-export const CHARITY_TYPES: Article = {
-  path: "/resources/public-charity-or-private-foundation",
-  title: "Public Charity, Private Foundation or Fiscal Sponsor?",
-  description:
-    "What the three terms mean, how each one may deal with the athlete behind it, and what to know before you give.",
-  updated: "2027-01-01",
+export type Guide = {
+  slug: string; // the end of its address. Don't change it once published
+  title: string;
+  description: string;
+  topic: (typeof TOPICS)[number];
+  updated: string; // YYYY-MM-DD, the last time its facts were checked
+  searchTerms?: string[]; // words people may search for that the guide itself doesn't use
+  Body: () => React.ReactNode;
 };
 
-export const ARTICLES: Article[] = [CHARITY_TYPES];
+// What the library's list needs. `words` is every different word in the guide, for search.
+export type GuideSummary = Pick<Guide, "slug" | "title" | "description" | "topic" | "updated"> & { terms: string; words: string };
+
+export const guidePath = ({ slug }: Pick<Guide, "slug">) => `/resources/${slug}`;
+
+// "2027-01-01" as "January 2027"
+export const guideMonth = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
