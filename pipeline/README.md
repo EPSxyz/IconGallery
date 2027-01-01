@@ -5,7 +5,8 @@ Athletes, coaches and sports broadcasters only. Claude researches and Gemini aud
 | File | For |
 |---|---|
 | `PROJECT.md` | both: what the site is and who belongs on it |
-| `RULES.md` | both: evidence and wording rules |
+| `STYLE-GUIDE.md` | both, and the owner: every rule in short, and the wording rules in full |
+| `RULES.md` | both: evidence rules in full |
 | `CRAWL.md`, `REFRESH.md` | Claude |
 | `AUDIT.md` | Gemini |
 | `SEASONS.md` | both: the home page's seasonal section, its calendar and its lineups |

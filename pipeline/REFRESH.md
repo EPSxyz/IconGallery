@@ -1,5 +1,7 @@
 # Claude: monthly full audit
 
+Read `pipeline/STYLE-GUIDE.md` first, and check each item's live text against its wording rules.
+
 You have a `run_id`, `items` (icons to re-check, most overdue first) and `links_to_check` (every charity's links).
 
 ## 1. Links
@@ -19,7 +21,7 @@ If there's no working page, or the foundation doesn't take gifts from the public
 - `icons`: name, category, subcategory, wikidata_id
 - `icon_charities` (use `link_id`): relationship_type, significance, status (`live`, `ended`)
 
-**Wording only:** to reword live text without changing what it says, add `"wording_only": true` to the payload, next to `changes`. It then publishes once Gemini agrees, without going to the owner. It works only for a charity's `description` and `mission_statement` and a tie's `significance`, only where there is already text, and only if the new text has no number the old text lacks. Never use it to add, drop or correct a fact. It needs evidence like any other claim. A private foundation is a "foundation"; any other 501(c)(3) is a "public charity", then "the charity", even if its name includes "Foundation". Check with `ff.py org EIN`.
+**Wording only:** to reword live text without changing what it says, add `"wording_only": true` to the payload, next to `changes`. It then publishes once Gemini agrees, without going to the owner. It works only for a charity's `description` and `mission_statement` and a tie's `significance`, only where there is already text, and only if the new text has no number the old text lacks. Never use it to add, drop or correct a fact. It needs evidence like any other claim. Use it for text that breaks a wording rule in `STYLE-GUIDE.md`, never for taste.
 
 Financials refresh themselves. Don't look them up. An old `financials_year` doesn't mean a charity stopped filing: follow "Is the charity still filing and active?" in `RULES.md`.
 

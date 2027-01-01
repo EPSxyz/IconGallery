@@ -21,8 +21,7 @@ If two fit, use the higher one.
 
 ## Wording
 
-- **Foundation or charity?** Call an organization a "foundation" only if it is a private foundation (`ff.py org EIN` says `"private_foundation": true`). Any other 501(c)(3) is a "public charity", then "the charity", even if its name includes "Foundation". Official names stay as they are.
-- **When facts conflict,** never write that something is "not clear". State what is true, then set out the facts that conflict. For example: "It is a tax-exempt public charity that files its own tax returns. Its website also calls it a fiscally sponsored project of the Edward Charles Foundation."
+Follow section 1 of `pipeline/STYLE-GUIDE.md` in every `description`, `mission_statement` and `significance`. It is the only place the wording rules are kept.
 
 ## Source classes
 
