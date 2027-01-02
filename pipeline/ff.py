@@ -5,6 +5,7 @@
   ff.py check claims.json         Claude: find common mistakes and quotes that aren't on their page (do this before submit)
   ff.py quotes claims.json        Claude: only the quotes
   ff.py submit RUN claims.json    Claude: submit a list of claims
+  ff.py notes [SINCE]             Claude: every note the owner left on /review, or those after a date and time
   ff.py withdraw RUN drops.json   Claude: drop claims that were sent back and can't be supported
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
   ff.py suggest RUN names.json    either: add names to the research queue
@@ -337,6 +338,11 @@ def main(a):
         return each(load(a[2]), lambda c: c.get("payload", {}).get("icon", {}).get("name") or c.get("kind"), lambda c: rpc(
             "ff_submit", p_run=int(a[1]), p_kind=c["kind"], p_payload=c["payload"], p_evidence=c["evidence"],
             p_concerns=c.get("concerns", []), p_replaces=c.get("replaces"), p_response=c.get("response")))
+    elif cmd == "notes":
+        try: show(rpc("ff_owner_notes", p_since=a[1] if len(a) > 1 else None))
+        except RuntimeError as e:
+            if "ff_owner_notes" not in str(e): raise
+            sys.exit("NOT SET UP: db/migrations/012_owner_notes.sql hasn't run yet. Use each reviewer_note in follow_ups instead.")
     elif cmd == "check": return precheck(load(a[1]))
     elif cmd == "quotes": return quotes(load(a[1]))
     elif cmd == "withdraw":

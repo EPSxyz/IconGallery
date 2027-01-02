@@ -146,5 +146,6 @@ For each claim, the auditor opens every source and asks:
 ## 12. Changing this guide
 
 - When the owner gives a new rule, add it here in the section it belongs to, mark it ★, and update the linked file if it has the full version.
+- The owner's notes on the review page count as new rules when they apply beyond the one entry. Claude reads them every day (step 0a of [CRAWL.md](CRAWL.md)) and reports which note became which rule. ★ Claude may merge a pull request that only adds those rules, and tells the owner each time. Any other change waits for the owner's OK.
 - A pull request that changes a rule in any of the linked files updates this guide too.
 - Keep it short enough to read in one sitting. Put steps and formats in the linked files.

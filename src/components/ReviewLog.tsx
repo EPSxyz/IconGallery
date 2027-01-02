@@ -226,7 +226,7 @@ function ItemCard({ item, onDecide }: { item: OpenItem; onDecide: (id: number, d
         </div>
       )}
 
-      <label className="block text-sm">Note (optional; Claude sees it if you ask for more research)
+      <label className="block text-sm">Note (optional; Claude reads it whichever button you press, and applies it to other entries where it fits)
         <input className={input} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2">
