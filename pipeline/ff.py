@@ -332,7 +332,8 @@ def figures(run):
 
 
 def main(a):
-    if not a or a[0] in ("-h", "--help"): print(__doc__); return 0
+    if not a or "help" in a[:1] or "-h" in a or "--help" in a: print(__doc__); return 0
+    if a[0] == "next" and a[1:] not in ([], ["--dry"]): sys.exit("next opens a real run, and takes nothing but --dry")
     cmd, load = a[0], lambda p: json.load(open(p, encoding="utf-8"))
     show = lambda x: print(json.dumps(x, indent=1, ensure_ascii=False))
     if cmd == "next": show(next_job("--dry" in a))
