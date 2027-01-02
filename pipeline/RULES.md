@@ -59,7 +59,9 @@ For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`)
 - **On the list, not revoked:** the charity is exempt. Call it a public charity or a private foundation as `STYLE-GUIDE.md` says. Cite `page_to_cite`, with the publisher "IRS records, via ProPublica".
 - **Revoked and not reinstated:** say so in the description, with the date.
 - **Exempt, but no returns or postcards found:** check `ff.py filing EIN` and `last_filed` in `ff.py org EIN` as well. If all three are empty, say when the exemption was granted and that no filings were found since.
-- **Not on the list:** churches, government bodies and chapters under a group exemption can qualify without being listed. Find the parent's group exemption or the body's own status, and say which it is. Otherwise say that it isn't on the IRS list, and check that you have the right tax ID.
+- **Not on the list:** check first that you have the right tax ID. Then see whether it is a local chapter or member covered by a **group exemption**: one IRS letter to a central organization that covers the affiliates it supervises. `group_exemption` shows the group's number and whether this charity is the central organization or a member. The IRS lists few members separately, so confirm a member with the central organization, its website or its official directory, and cite that.
+- **A member of a group exemption:** flag it to the owner in the run's summary with the central organization's name, how you confirmed it, and whether it files its own return or is part of a group return. In a group return the figures cover many organizations, so never give them as this charity's own. A central organization has its own exemption and needs no flag.
+- **Neither:** say that it isn't on the IRS list. Don't spend time on churches, which are out of scope, or on government bodies.
 - **A program run by a fiscal sponsor** has no status of its own to check. Run this for the sponsor.
 
 The IRS's determination letters, from 2014 on, are in its search at https://apps.irs.gov/app/eos/. It opens in a browser but refuses scripts, so use the letter when you can open it.
@@ -79,6 +81,7 @@ The IRS's determination letters, from 2014 on, are in its search at https://apps
 
 - people under 18 (check this for NCAA and Olympic athletes), or people who aren't public figures
 - anyone out of scope in `PROJECT.md`
+- churches and other religious institutions, and an athlete's support of them. Faith-based charities that mainly provide a service, such as shelter or disaster relief: add no new ones until the owner has decided, and leave the live ones alone
 - political campaigns, parties or PACs
 - health details, home addresses, family disputes or allegations. This is a directory of giving, not a news file
 - financial figures in a claim's own fields, such as revenue. The database reads those from tax filings itself. A sourced, dated figure inside a `description` is fine

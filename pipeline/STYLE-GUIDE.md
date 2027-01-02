@@ -59,6 +59,7 @@ Full rules: [PROJECT.md](PROJECT.md)
 
 - ★ Athletes, coaches and sports broadcasters only. No entertainers or business figures, however charitable.
 - US and Canadian major leagues first, along with Formula 1, golf, tennis, NASCAR, combat sports, action sports, and US and Canadian Olympians and Paralympians. NCAA only where the charitable work is substantial. International soccer slowly. Other countries' leagues not yet.
+- ★ No churches or other religious institutions, and no mention of a person's support of them. Whether that covers faith-based charities that mainly provide a service, such as shelter or disaster relief, is for the owner to decide. Until then, add no new ones and leave the live ones alone.
 - The best additions are people fans will look for, with a specific, lasting tie to a named charity. A single gala, a social media post or a paid campaign isn't enough.
 - Aim for a balance of women and men, sports, eras and causes. Balance never lowers the bar for evidence.
 - ★ Include people who have died, if the charity still operates or was active in the last ten years. The tie must be their own: never call someone the founder of a charity others set up in their memory.
@@ -99,6 +100,7 @@ Full rules: [RULES.md](RULES.md)
 - ★ Fan Funds is meant to be the source of truth, including when the answer is "no, it isn't active anymore". Keep or add a charity that closed, lost its tax-exempt status or stopped filing if it was active in the last **ten years**, with a clear note of what happened.
 - ★ The same ten years apply to a charity that isn't taking donations, or that has filed nothing since the IRS granted its exemption. List it with what it set out to do, its activity and its press, all sourced, and state plainly that it isn't taking donations or that no filings were found.
 - ★ **Confirm tax-exempt status in IRS records, and cite them.** Never assume it, and never write "presumed exempt". Run `ff.py exempt EIN` for every US charity. If the exemption was withdrawn, or was granted and no filings followed, say so in the description, with dates.
+- ★ If a charity is exempt as a member of another organization's group exemption, tell the owner, with the central organization and what it means for the entry.
 - ★ Never remove an old tie because a newer one exists. List both.
 - ★ A 990-N postcard counts as filing. Old figures don't mean a charity stopped filing: check `last_filed` in `ff.py org EIN`, then the IRS's own search.
 - One missing year proves nothing. Returns can be late, unpublished or filed by a parent organization.
