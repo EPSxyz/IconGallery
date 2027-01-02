@@ -6,6 +6,7 @@ import DonateClicks, { type Clicks } from "@/components/DonateClicks";
 import MessageCard, { type Message } from "@/components/MessageCard";
 import PhoneAlerts from "@/components/PhoneAlerts";
 import PipelineStatus, { type Figures, type Run, type Settings } from "@/components/PipelineStatus";
+import SpokenAnswers, { type Answer } from "@/components/SpokenAnswers";
 import { isApp, isIphone, showBadge } from "@/lib/phoneApp";
 
 // Private page. Access is enforced in the database: every ff_* call checks the signed-in email.
@@ -342,6 +343,8 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
   const db = useMemo(() => (url && anonKey ? createClient(url, anonKey, { auth: { storageKey: signInKey(url) } }) : null), [url, anonKey]);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [data, setData] = useState<Data | null>(null);
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [applied, setApplied] = useState("");
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [messagesError, setMessagesError] = useState("");
   const [clicks, setClicks] = useState<Clicks | null>(null);
@@ -369,9 +372,12 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
   const loadClicks = useCallback(() =>
     call("ff_donate_clicks").then((d) => { setClicks(d as Clicks); setClicksError(""); }, (e: Error) => setClicksError(e.message)), [call]);
 
-  const load = useCallback(() =>
+  const load = useCallback(() => Promise.all([
     call("ff_review_list").then((d) => setData(d as Data), (e: Error) =>
-      setError(e.message === "not a reviewer" ? "This email isn't on the reviewer list." : e.message)), [call]);
+      setError(e.message === "not a reviewer" ? "This email isn't on the reviewer list." : e.message)),
+    // missing until database script 014 has run, and never a reason to hide the list
+    call("ff_review_proposals").then((d) => setAnswers(d as Answer[]), () => setAnswers([])),
+  ]), [call]);
 
   const userId = session?.user.id;
   useEffect(() => { if (userId) { void load(); void loadMessages(); void loadClicks(); } }, [userId, load, loadMessages, loadClicks]);
@@ -394,6 +400,24 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
     try { await call(fn, args); await load(); } catch (e) { setError((e as Error).message); }
   };
 
+  // Sends exactly what was on the screen, one by one, so one that fails doesn't hold up the rest.
+  const applyAnswers = async (list: Answer[]) => {
+    setError("");
+    setApplied("");
+    const failed: string[] = [];
+    for (const a of list) {
+      try {
+        await call("ff_review_decide", { p_item: a.item_id, p_decision: a.decision, p_note: a.note, p_changes: a.changes });
+      } catch (e) {
+        failed.push(`${data?.open.find((x) => x.id === a.item_id)?.question ?? "One item"} ${(e as Error).message}.`);
+      }
+    }
+    await load();
+    const done = list.length - failed.length;
+    if (done) setApplied(`${done} ${done === 1 ? "answer" : "answers"} applied. You can undo any of them on the Decided tab.`);
+    if (failed.length) setError(`Not applied: ${failed.join(" ")}`);
+  };
+
   const setMessage = async (id: number, action: string) => {
     try { await call("ff_message_set", { p_id: id, p_action: action }); await loadMessages(); } catch (e) { setMessagesError((e as Error).message); }
   };
@@ -412,6 +436,10 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
   if (!session) return <main className="px-4"><SignIn db={db} /></main>;
 
   const st = data?.settings;
+  const spoken = answers.flatMap((a) => {
+    const item = data?.open.find((x) => x.id === a.item_id);
+    return item ? [{ ...a, question: item.question }] : [];
+  });
   return (
     <main className="max-w-4xl w-full mx-auto px-4 py-10">
       <div className="flex items-baseline justify-between gap-4 mb-6">
@@ -432,6 +460,8 @@ export default function ReviewLog({ url, anonKey }: { url: string; anonKey: stri
 
           {tab === "To review" && (
             <div className="space-y-5">
+              {applied && <p role="status" className="text-sm border border-[#4a7c59] rounded-sm p-3">{applied}</p>}
+              {spoken.length > 0 && <SpokenAnswers rows={spoken} onApply={applyAnswers} />}
               {data.open.length === 0 && <p className="text-sm text-[#7a7060]">Nothing waiting for you.{data.with_claude > 0 && ` ${data.with_claude} with Claude for a second look.`}</p>}
               {data.open.map((it) => (
                 <ItemCard key={it.id} item={it} onDecide={(id, decision, note, changes) =>
