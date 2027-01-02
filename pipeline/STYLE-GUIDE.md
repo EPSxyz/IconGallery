@@ -81,6 +81,7 @@ Full rules: [RULES.md](RULES.md)
 Full rules: [RULES.md](RULES.md)
 
 - ★ Fan Funds is meant to be the source of truth, including when the answer is "no, it isn't active anymore". Keep or add a charity that closed, lost its tax-exempt status or stopped filing if it was active in the last **ten years**, with a clear note of what happened.
+- ★ The same ten years apply to a charity that isn't taking donations, or that has filed nothing since the IRS granted its exemption. List it with what it set out to do, its activity and its press, all sourced, and state plainly that it isn't taking donations or that no filings were found. Say it is tax-exempt only if a source shows the exemption.
 - ★ Never remove an old tie because a newer one exists. List both.
 - ★ A 990-N postcard counts as filing. Old figures don't mean a charity stopped filing: check `last_filed` in `ff.py org EIN`, then the IRS's own search.
 - One missing year proves nothing. Returns can be late, unpublished or filed by a parent organization.

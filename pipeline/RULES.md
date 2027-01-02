@@ -52,6 +52,8 @@ For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`)
 
 **Look back ten years, and keep the history.** Fan Funds is meant to be the source of truth, including when the answer is "no, it isn't active anymore". List a charity that closed, lost its tax-exempt status or stopped filing if it was active in the last ten years. Write about it in the past tense, with what it did and the years. Never drop or skip one only because it is inactive, and never remove an old tie because a newer one exists: list both. Leave `donation_url` out if it has closed. The site adds its own notice about lost status, so don't repeat that in the description.
 
+**Not taking donations, or no filings since its exemption?** List it on the same terms: only if it was active in the last ten years. Describe its purpose, activity and press from sources, and state the gaps as facts, such as "It is not accepting donations" or "No tax filings were found after its exemption in 2020." Search for the filings as above first, cite the IRS record or another source for the exemption, and leave the exemption out if you can't source it. Leave `donation_url` out.
+
 ## Icons who have died
 
 - List them if their charity still operates or was active in the last ten years. Write about them in the past tense.
