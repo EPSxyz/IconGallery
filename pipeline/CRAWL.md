@@ -21,6 +21,8 @@ Run `python3 pipeline/ff.py notes SINCE`, where `SINCE` is the time of the last 
 3. **If it does, follow it in this run**, before you research or submit anything, and add it in step 6: wording and other editorial rules to `STYLE-GUIDE.md`, and how to find, check or submit things to this file or `RULES.md`.
 4. **Log it** in `owner-notes.md`: the note's time, claim number, the note word for word, and the rule it became or "this entry only".
 
+Never use `ff.py answer` in a run. It is only for answers the owner gives in conversation (`VOICE.md`).
+
 In the run's summary to the owner, say which note became which rule, in one line each, so a wrong reading is easy to correct.
 
 ## 1. Follow-ups first

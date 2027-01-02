@@ -6,6 +6,8 @@
   ff.py quotes claims.json        Claude: only the quotes
   ff.py submit RUN claims.json    Claude: submit a list of claims
   ff.py notes [SINCE]             Claude: every note the owner left on /review, or those after a date and time
+  ff.py review [ITEM]             Claude: what is waiting on /review, in short; with an item number, everything about it
+  ff.py answer answers.json       Claude: save answers the owner gave in this conversation, for them to apply on /review (see VOICE.md)
   ff.py withdraw RUN drops.json   Claude: drop claims that were sent back and can't be supported
   ff.py audit RUN verdicts.json   Gemini: record a list of verdicts
   ff.py suggest RUN names.json    either: add names to the research queue
@@ -331,6 +333,28 @@ def figures(run):
     return 0
 
 
+def brief(x):
+    """One open review item, short enough to read many at once."""
+    p, now = x["payload"], x.get("current") or {}
+    c = p.get("charity") or {}
+    if x["kind"] == "update": new = p.get("changes") or {}
+    elif x["kind"] == "recognition": new = {"award": (p.get("recognition") or {}).get("name"), "year": p.get("year"), "level": p.get("level"), "charity": c.get("name")}
+    else: new = {"charity": c.get("name"), "relationship_type": p.get("relationship_type"), "significance": p.get("significance"),
+                 "donation_url": c.get("donation_url"), "ein": c.get("ein"), "fiscal_sponsor": (c.get("fiscal_sponsor") or {}).get("name")}
+    return {"item": x["id"], "kind": x["kind"], "question": x["question"], "why_it_is_here": x["reasons"], "recommended": x["recommendation"],
+            "proposed": new, "live_now": {k: now[k] for k in new if k in now} or None,
+            "gemini": {"verdict": x["verdict"], "note": x["audit_note"], "suggests": x["suggestion"]}, "claude_answered": x.get("response"),
+            "sources": [{"publisher": e["publisher"], "class": e["class"], "gemini_found": e["result"]} for e in x["evidence"]],
+            "saved_answer": x.get("answer")}
+
+
+def review(item=None):
+    """What is waiting for the owner. Reads only, and opens no run."""
+    items = rpc("ff_review_open")
+    if item is None: return {"open": len(items), "answered": sum(bool(x.get("answer")) for x in items), "items": [brief(x) for x in items]}
+    return next((x for x in items if x["id"] == int(item)), None) or sys.exit(f"item {item} is not open")
+
+
 def main(a):
     if not a or "help" in a[:1] or "-h" in a or "--help" in a: print(__doc__); return 0
     if a[0] == "next" and a[1:] not in ([], ["--dry"]): sys.exit("next opens a real run, and takes nothing but --dry")
@@ -346,6 +370,15 @@ def main(a):
         except RuntimeError as e:
             if "ff_owner_notes" not in str(e): raise
             sys.exit("NOT SET UP: db/migrations/012_owner_notes.sql hasn't run yet. Use each reviewer_note in follow_ups instead.")
+    elif cmd in ("review", "answer"):
+        try:
+            if cmd == "review": show(review(*a[1:2]))
+            else:
+                return each(load(a[1]), lambda c: c.get("item"), lambda c: rpc("ff_review_propose", p_item=c["item"], p_decision=c["decision"],
+                    p_said=c.get("said"), p_note=c.get("note"), p_changes=c.get("changes")))
+        except RuntimeError as e:
+            if "ff_review_open" not in str(e): raise
+            sys.exit("NOT SET UP: db/migrations/014_spoken_answers.sql hasn't run yet.")
     elif cmd == "check": return precheck(load(a[1]))
     elif cmd == "quotes": return quotes(load(a[1]))
     elif cmd == "withdraw":

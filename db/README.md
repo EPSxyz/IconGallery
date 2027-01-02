@@ -20,6 +20,8 @@ Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so
 
 `migrations/013_fuller_text.sql` lets longer, fully sourced descriptions of live entries publish once Gemini agrees. Run it after 011, whose rule it keeps.
 
+`migrations/014_spoken_answers.sql` lets Claude read the open list on `/review` and save the owner's spoken answers as proposals. Nothing is decided until the owner applies them on `/review`. Run it any time after 003.
+
 `tests/rules.sql` checks the rules. It writes test rows, so run it only against a disposable local copy.
 
 The `*.json` files are the July 2026 import, kept for history. Their financial figures are out of date.
@@ -27,7 +29,7 @@ The `*.json` files are the July 2026 import, kept for history. Their financial f
 ## How access works
 
 - The public can read live entries and nothing else.
-- Each agent has a key that works only through the `ff_*` functions. Claude can submit; Gemini can audit. Neither can publish, edit or delete directly. To replace a key: `select private.create_agent_key('claude');`
+- Each agent has a key that works only through the `ff_*` functions. Claude can submit, and can save the owner's answers for them to apply; Gemini can audit. Neither can publish, edit or delete directly. To replace a key: `select private.create_agent_key('claude');`
 - The reviewer signs in at `/review`. Allowed emails are in `private.reviewers`.
 - Anyone can send a message through the site's forms. Only the reviewer can read or delete them, on the Messages tab of `/review`.
 - Financials: an hourly database job reads ProPublica by tax ID (`private.refresh_financials`). No model supplies a figure.

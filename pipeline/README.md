@@ -8,6 +8,7 @@ Athletes, coaches and sports broadcasters only. Claude researches and Gemini aud
 | `STYLE-GUIDE.md` | both, and the owner: every rule in short, and the wording rules in full |
 | `RULES.md` | both: evidence rules in full |
 | `CRAWL.md`, `REFRESH.md` | Claude |
+| `VOICE.md` | Claude: going through `/review` with the owner out loud |
 | `AUDIT.md` | Gemini |
 | `SEASONS.md` | both: the home page's seasonal section, its calendar and its lineups |
 | `sources.json` | awards and lists that feed the queue |

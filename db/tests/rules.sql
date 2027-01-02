@@ -268,6 +268,51 @@ insert into private.review_items (candidate_id, reasons, question, recommendatio
 select t.ok('wording the owner edited goes to the owner', t.fuller('charities','{"description":"The charity reached 1,020 schools and runs camps for children every single summer."}',rid=>4)='in_review');
 update private.candidates set spot_result='wrong' where id=(select max(id) from private.candidates where status='published' and payload->>'table'='icon_charities');
 select t.ok('after Wrong, remove it, the next one goes to the owner', t.fuller('icon_charities','{"significance":"Started it in 2010 and still speaks at its camps each year."}')='in_review');
+-- spoken answers (014): Claude can read the open list and save answers, but only the owner can apply one
+select (select r.id from private.review_items r join private.candidates c on c.id=r.candidate_id where r.status='open' and c.kind='update' order by 1 limit 1) up \gset
+insert into private.candidates (run_id, kind, payload, dedupe_key, status, audit_verdict) select max(id), 'link', t.link('Spoken Coach','Spoken Org','Supporter','Gives.','{}','Q777'), 'spoken|1', 'in_review', 'agree' from private.runs returning id ca \gset
+insert into private.review_items (candidate_id, reasons, question, recommendation) values (:ca, '{x}', 'Is Spoken Coach a supporter of Spoken Org?', 'Approve') returning id as it \gset
+set role anon; select t.as_agent('claude');
+select t.ok('Claude reads the open list', exists(select 1 from jsonb_array_elements(ff_review_open()) x where (x->>'id')::bigint=:it and x->'answer'='null'));
+select t.ok('and it holds every open item', jsonb_array_length(ff_review_open())=(select count(*) from t.items where status='open'));
+select t.ok('an answer is saved', ff_review_propose(:it,'rejected','no, drop that')='rejected');
+select t.ok('a new answer replaces it', ff_review_propose(:it,'edited','yes but call them an ambassador','Use the title the charity uses.','{"relationship_type":"Ambassador"}')='edited');
+select t.ok('the list shows the newest answer', (select x#>>'{answer,decision}' from jsonb_array_elements(ff_review_open()) x where (x->>'id')::bigint=:it)='edited');
+select t.ok('a saved answer publishes nothing', (select status from t.items where id=:it)='open' and not exists(select 1 from public.icons where name='Spoken Coach'));
+select t.ok('and is not a note yet', not exists(select 1 from jsonb_array_elements(ff_owner_notes()) n where n->>'note'='Use the title the charity uses.'));
+select t.fails('Claude cannot decide',format('select ff_review_decide(%s,''approved'')',:it),'permission denied');
+select t.fails('Claude cannot read answers as the owner','select ff_review_proposals()','permission denied');
+select t.fails('Claude cannot write the table directly','select * from private.spoken_answers','permission denied');
+select t.fails('an answer needs the owner''s words',format('select ff_review_propose(%s,''approved'','' '')',:it),'own words');
+select t.fails('an unknown decision is refused',format('select ff_review_propose(%s,''publish'',''yes'')',:it),'bad decision');
+select t.fails('an unknown item is refused','select ff_review_propose(0,''approved'',''yes'')','not open');
+select t.fails('changes need the decision edited',format('select ff_review_propose(%s,''approved'',''yes'',null,''{"significance":"x"}'')',:it),'only the decision edited');
+select t.fails('edited needs changes',format('select ff_review_propose(%s,''edited'',''yes'')',:it),'say what to change');
+select t.fails('other fields cannot be edited',format('select ff_review_propose(%s,''edited'',''yes'',null,''{"icon":"x"}'')',:it),'cannot edit');
+select t.fails('a made-up relationship is refused',format('select ff_review_propose(%s,''edited'',''yes'',null,''{"relationship_type":"Friend"}'')',:it),'bad relationship_type');
+select t.fails('a null relationship is refused',format('select ff_review_propose(%s,''edited'',''yes'',null,''{"relationship_type":null}'')',:it),'bad relationship_type');
+select t.fails('a donate link must be a web address',format('select ff_review_propose(%s,''edited'',''yes'',null,''{"donation_url":"javascript:x"}'')',:it),'bad donation_url');
+select t.fails('a sponsored program needs its sponsor',format('select ff_review_propose(%s,''edited'',''yes'',null,''{"relationship_type":"Fiscally sponsored program"}'')',:it),'name the sponsor');
+select t.fails('an update cannot be edited',format('select ff_review_propose(%s,''edited'',''yes'',null,''{"significance":"x"}'')',:up),'needs_research');
+select t.ok('an answer can be taken back', ff_review_propose(:up,'rejected','no')='rejected' and ff_review_propose(:up,'clear')='cleared');
+select t.as_agent('gemini');
+select t.fails('Gemini cannot read the open list','select ff_review_open()','only claude');
+select t.fails('Gemini cannot save answers',format('select ff_review_propose(%s,''approved'',''yes'')',:it),'only claude');
+reset role; set role authenticated;
+select set_config('request.jwt.claims','{"email":"stranger@example.com"}',false);
+select t.fails('a stranger cannot read answers','select ff_review_proposals()','not a reviewer');
+select t.fails('a signed-in account cannot save answers',format('select ff_review_propose(%s,''approved'',''yes'')',:it),'permission denied');
+select set_config('request.jwt.claims','{"email":"Owner@example.com"}',false);
+select t.ok('the owner sees the one answer left', (select jsonb_array_length(x)=1 and (x#>>'{0,item_id}')::bigint=:it and x#>>'{0,said}'='yes but call them an ambassador' from ff_review_proposals() x));
+select t.ok('the owner applies it', (select ff_review_decide((x#>>'{0,item_id}')::bigint, x#>>'{0,decision}', x#>>'{0,note}', x#>'{0,changes}') from ff_review_proposals() x)='edited');
+select t.ok('an applied answer is no longer waiting', ff_review_proposals()='[]');
+reset role;
+select t.ok('and it is live as edited', exists(select 1 from public.icon_charities l join public.icons i on i.id=l.icon_id where i.name='Spoken Coach' and l.relationship_type='Ambassador'));
+set role anon; select t.as_agent('claude');
+select t.ok('the spoken comment reaches the daily run', exists(select 1 from jsonb_array_elements(ff_owner_notes()) n where n->>'note'='Use the title the charity uses.'));
+select t.fails('a decided item takes no answer',format('select ff_review_propose(%s,''approved'',''yes'')',:it),'not open');
+reset role;
+
 \pset tuples_only on
 select case when ok then 'pass ' else 'FAIL ' end || name || case when ok then '' else '  -> '||coalesce(detail,'') end from t.log;
 select count(*) filter (where ok)||' passed, '||count(*) filter (where not ok)||' failed' from t.log;
