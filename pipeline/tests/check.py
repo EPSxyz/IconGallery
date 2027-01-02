@@ -81,6 +81,8 @@ CASES = [
     ("a public charity called a foundation", dict(text="Helped the foundation in 2024."), "only for a private foundation"),
     ("an official name with Foundation in it", dict(text="Helped the Sample Hoops Foundation in 2024."), ""),
     ("vague wording", dict(text="Helped in 2024. Its setup is not fully clear."), "don't write that"),
+    ("fuller text with a number no quote has", dict(text="Gave $3 million in 2024.", quote="Pat Sample gave 2683343 in 2024", fuller_text=True, source="primary", url="https://good.org/a"), "no quote has 3 million"),
+    ("fuller text with a rounded number", dict(text="Gave $2.7 million in 2024.", quote="Pat Sample gave 2683343 in 2024", fuller_text=True, source="primary", url="https://good.org/a"), ""),
     ("an open concern", dict(concerns=["ein_uncertain"]), "will be sent back"),
 ]
 bad = 0

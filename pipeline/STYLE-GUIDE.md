@@ -35,7 +35,7 @@ Every rule Claude and Gemini follow when they research, add, reword or audit ent
 
 **Rewording live text**
 
-- Reword only to fix a rule in this guide, never for taste. A rewording adds, drops and strengthens no fact (see "Wording only" in [REFRESH.md](REFRESH.md)).
+- Reword only to fix a rule in this guide, never for taste. A rewording adds, drops and strengthens no fact (see "Wording only" in [REFRESH.md](REFRESH.md)). To add sourced facts, use "Fuller text" there instead.
 
 ## 2. Who belongs on the site
 
@@ -134,8 +134,8 @@ For each claim, the auditor opens every source and asks:
 
 - Claude researches, Gemini audits, and the database publishes by fixed rules.
 - A claim Gemini flags goes back to Claude **once**, to fix, defend or drop. If it fails again, the owner decides on the review page.
-- These go live once Gemini agrees: new ties, new awards, sources for ties that had none, and rewording that changes no facts.
-- These also need the owner: most other changes to entries that already have sources, any change to a person's own details, and ending a tie.
+- These go live once Gemini agrees: new ties, new awards, sources for ties that had none, rewording that changes no facts, and ★ fuller text in which every statement and number is sourced (see "Fuller text" in [REFRESH.md](REFRESH.md)).
+- These also need the owner: names, roles and most links on entries that already have sources, a charity's status, any change to a person's own details, and ending a tie.
 
 ## 11. Never include
 

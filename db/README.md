@@ -18,6 +18,8 @@ Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so
 
 `migrations/012_owner_notes.sql` lets the daily run read the notes left on `/review` with any button, not only "Needs more research". It reads only, and depends on nothing after 003.
 
+`migrations/013_fuller_text.sql` lets longer, fully sourced descriptions of live entries publish once Gemini agrees. Run it after 011, whose rule it keeps.
+
 `tests/rules.sql` checks the rules. It writes test rows, so run it only against a disposable local copy.
 
 The `*.json` files are the July 2026 import, kept for history. Their financial figures are out of date.
