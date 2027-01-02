@@ -1,7 +1,7 @@
 """Reads a charity's own tax return and its tax-exempt status from the IRS's public files. Used by `ff.py filing EIN` and `ff.py exempt EIN`.
 
 The IRS publishes e-filed returns in very large zip files, so this fetches only the one return. Needs only Python 3 and curl."""
-import concurrent.futures as F, csv, datetime, io, os, subprocess, tempfile, time, zipfile, xml.etree.ElementTree as ET
+import concurrent.futures as F, csv, datetime, io, os, struct, subprocess, tempfile, time, zipfile, xml.etree.ElementTree as ET
 
 IRS = "https://apps.irs.gov/pub/epostcard/990/xml"
 BULK = "https://apps.irs.gov/pub/epostcard/data-download-"
@@ -86,6 +86,25 @@ def summary(xml):
             "programs": programs, "grants_to_people": people, "largest_grants": sorted(grants, key=lambda g: -(g["amount"] or 0))[:10], "grants_listed": len(grants)}
 
 
+def member(z, name):
+    """One file from a remote zip. Some IRS zips use Deflate64, which Python can't read but the `unzip` command can."""
+    i = z.getinfo(name)
+    if i.compress_type != 9: return z.read(name)
+    z.fp.seek(i.header_offset)
+    skip = struct.unpack("<HH", z.fp.read(30)[26:30])
+    z.fp.seek(i.header_offset + 30 + sum(skip))
+    data, n = z.fp.read(i.compress_size), b"r.xml"
+    about = struct.pack("<HHHHHIIIHH", 45, 0, 9, 0, 33, i.CRC, i.compress_size, i.file_size, len(n), 0)
+    local = b"PK\3\4" + about + n + data
+    listing = b"PK\1\2" + struct.pack("<H", 45) + about + struct.pack("<HHHII", 0, 0, 0, 0, 0) + n
+    end = b"PK\5\6" + struct.pack("<HHHHIIH", 0, 0, 1, 1, len(listing), len(local), 0)
+    with tempfile.NamedTemporaryFile(suffix=".zip") as f:
+        f.write(local + listing + end); f.flush()
+        r = subprocess.run(["unzip", "-p", f.name], capture_output=True)
+    if r.returncode: raise OSError("unzip couldn't read this return")
+    return r.stdout
+
+
 def read(ein, this_year):
     ein = ein.replace("-", "").zfill(9)
     found, missing = returns(ein, this_year)
@@ -95,7 +114,7 @@ def read(ein, this_year):
         bundle = r["XML_BATCH_ID"].strip()
         try:
             z = zipfile.ZipFile(Remote(f"{IRS}/{bundle[:4]}/{bundle}.zip"))
-            out |= summary(z.read(next(x for x in z.namelist() if r["OBJECT_ID"] in x)))
+            out |= summary(member(z, next(x for x in z.namelist() if r["OBJECT_ID"] in x)))
             return out | {"file": f"{bundle}.zip, {r['OBJECT_ID']}_public.xml"}
         except (OSError, NotImplementedError, StopIteration, zipfile.BadZipFile) as e:
             out.setdefault("could_not_read", []).append(f"return for {r['TAX_PERIOD']}: {e}")
