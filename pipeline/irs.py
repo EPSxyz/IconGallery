@@ -143,6 +143,7 @@ def exempt(ein, record):
     return {"ein": ein, "name": record.get("name"),
             "on_irs_list_of_exempt_charities": None if listed is None else bool(listed), "irs_list_entry": "|".join(listed[0]) if listed else None,
             "exempt_since": (record.get("ruling_date") or "")[:7] or None, "section": f"501(c)({record['subsection_code']})" if record.get("subsection_code") else None,
+            "coded_as_church": record.get("foundation_code") == 10 or record.get("filing_requirement_code") in (6, 13),
             "group_exemption": record.get("exemption_number") and {"number": str(record["exemption_number"]).zfill(4), "role": {6: "central organization", 8: "central organization", 7: "member", 9: "member"}.get(record.get("affiliation_code"), "unknown")} or None, "automatic_revocations": None if revoked is None else lost,
             "latest_postcard_year": None if cards is None else max((r[1] for r in cards), default=None),
             "page_to_cite": f"https://projects.propublica.org/nonprofits/organizations/{int(ein)}",

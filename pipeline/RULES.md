@@ -66,6 +66,11 @@ For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`)
 
 The IRS's determination letters, from 2014 on, are in its search at https://apps.irs.gov/app/eos/. It opens in a browser but refuses scripts, so use the letter when you can open it.
 
+**Church or faith-based charity?** Two steps, because the IRS's code alone can't decide: Samaritan's Purse and Young Life are both coded as churches.
+
+1. **Screen.** `coded_as_church` in `ff.py exempt EIN` is true if the IRS lists the charity as a church (foundation code 10, section 170(b)(1)(A)(i)) or as excused from filing a Form 990 for a religious reason (filing codes 06 and 13). If you can open its determination letter, the public charity status and "Form 990 required" lines say the same thing.
+2. **Decide by what it does.** Leave it out if its main activity is holding regular worship services, or running a congregation or denomination. Otherwise list it, state its religious purpose, and cite the page or Form 990 that shows its programs. Do this for every charity the screen marks, and for any other that is plainly a congregation.
+
 ## Describing the money
 
 `ff.py filing EIN` prints what the latest full return says: programs and what each cost, grants, scholarships, and money in and out. Use it for the part of a `description` about money, as "How much to say" in `STYLE-GUIDE.md` sets out. Round the numbers, name the tax year, and add the return as evidence: the URL is `page_to_cite`, the publisher is "Form 990 for YEAR, filed with the IRS", the class is `primary`, and the quote is the figures or words as the command prints them. Never cite the IRS zip file itself, because sources are shown to visitors. If there is no full return, leave the money out and say what the charity does file.
@@ -81,7 +86,7 @@ The IRS's determination letters, from 2014 on, are in its search at https://apps
 
 - people under 18 (check this for NCAA and Olympic athletes), or people who aren't public figures
 - anyone out of scope in `PROJECT.md`
-- houses of worship, denominations and similar bodies whose main activity is worship or running a congregation, and a person's support of them. Other faith-based charities belong if they run programs beyond worship, such as shelter, disaster relief, youth work or help for prisoners. State their religious purpose plainly in the description. Judge by what the organization does, not by the IRS's church code, which some service charities also have
+- houses of worship, denominations and similar bodies whose main activity is worship or running a congregation, and a person's support of them. Other faith-based charities belong if they run programs beyond worship, such as shelter, disaster relief, youth work or help for prisoners. State their religious purpose plainly in the description. How to tell them apart is in "Church or faith-based charity?" above
 - political campaigns, parties or PACs
 - health details, home addresses, family disputes or allegations. This is a directory of giving, not a news file
 - financial figures in a claim's own fields, such as revenue. The database reads those from tax filings itself. A sourced, dated figure inside a `description` is fine
