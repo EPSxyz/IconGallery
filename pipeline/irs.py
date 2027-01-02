@@ -59,7 +59,7 @@ def returns(ein, this_year):
         with open(path, encoding="utf-8", errors="replace", newline="") as f:
             head = [h.strip() for h in f.readline().split(",")]
             found += [dict(zip(head, next(csv.reader([line])))) for line in f if ein in line]
-    found = [r for r in found if r.get("EIN", "").zfill(9) == ein]
+    found = [r for r in found if r.get("EIN", "").zfill(9) == ein and not r.get("RETURN_TYPE", "").startswith("990T")]  # a 990-T only reports business income
     return sorted(found, key=lambda r: (r["TAX_PERIOD"], r["OBJECT_ID"]), reverse=True), missing
 
 
