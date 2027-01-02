@@ -89,5 +89,15 @@ bad = 0
 for name, args, want in CASES:
     said = found(**args)
     if (want not in said) if want else said: bad += 1; print(f"FAILED {name}: {said or 'no warning'}")
+# Asking for help, or a mistyped option, must never open a run.
+calls = []
+ff.rpc = lambda name, **k: calls.append(name) or {}
+out, sys.stdout = sys.stdout, open(os.devnull, "w")
+for args in (["--help"], ["help"], ["next", "--help"], ["next", "-h"], ["next", "help"], ["next", "--dyr"], ["finish", "1", "--help"]):
+    try: ff.main(args)
+    except SystemExit: pass
+sys.stdout = out
+if calls: bad += 1; print(f"FAILED asking for help called the database: {calls}")
+CASES.append("help")
 print(f"{len(CASES) - bad} of {len(CASES)} passed")
 sys.exit(bool(bad))
