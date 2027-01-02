@@ -112,12 +112,17 @@ def read(ein, this_year):
     if missing: out["lists_not_read"] = missing
     for n, r in enumerate(found[:4]):
         bundle = r["XML_BATCH_ID"].strip()
-        try:
-            z = zipfile.ZipFile(Remote(f"{IRS}/{bundle[:4]}/{bundle}.zip"))
-            out |= summary(member(z, next(x for x in z.namelist() if r["OBJECT_ID"] in x)))
-            return out | {"file": f"{bundle}.zip, {r['OBJECT_ID']}_public.xml"}
-        except (OSError, NotImplementedError, StopIteration, zipfile.BadZipFile) as e:
-            out.setdefault("could_not_read", []).append(f"return for {r['TAX_PERIOD']}: {e}")
+        # the IRS's list sometimes names the wrong part of a month's files (05A for 05B), so try the other parts too
+        month, part = bundle[:-1], bundle[-1:].upper()
+        for bundle in [month + x for x in [part] + [x for x in "ABCD" if x != part]]:
+            try:
+                z = zipfile.ZipFile(Remote(f"{IRS}/{bundle[:4]}/{bundle}.zip"))
+                name = next((x for x in z.namelist() if r["OBJECT_ID"] in x), None)
+                if not name: why = "it isn't in the file the IRS lists"; continue
+                out |= summary(member(z, name))
+                return out | {"file": f"{bundle}.zip, {r['OBJECT_ID']}_public.xml"}
+            except (OSError, NotImplementedError, zipfile.BadZipFile) as e: why = str(e)
+        out.setdefault("could_not_read", []).append(f"return for {r['TAX_PERIOD']}: {why}")
     return out | {"problem": "no e-filed return could be read. Small charities may send only a postcard, and recent returns can take months to appear"}
 
 
