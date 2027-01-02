@@ -93,6 +93,20 @@ def wikidata(ids, get):
     return out
 
 
+TIMES = {"thousand": 1e3, "k": 1e3, "million": 1e6, "m": 1e6, "billion": 1e9, "bn": 1e9}
+
+
+def amounts(text):
+    """[(as written, number, how finely it's rounded)], the same way as private.amounts in db/migrations/013_fuller_text.sql."""
+    out = []
+    for m in re.finditer(r"([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)(?:\s*(thousand|million|billion|bn|k|m)\b)?", text, re.I):
+        n, times = float(m[1].replace(",", "")), TIMES.get((m[2] or "").lower(), 1)
+        whole, _, decimals = m[1].replace(",", "").partition(".")
+        step = times / 10 ** len(decimals) if times > 1 else 10 ** (len(whole) - len(whole.rstrip("0"))) if not decimals and n >= 10000 else 0
+        out.append((m[0].strip(), n * times, step))
+    return out
+
+
 def check(claims, get, org, key):
     """`get(url)` returns (code, final address, body). `org(ein)` returns its ProPublica record. Returns [(who, warning)]."""
     urls, people = set(), {}
@@ -134,6 +148,11 @@ def check(claims, get, org, key):
         dated = " ".join([quoted] + [e["url"] + " " + (e.get("published_on") or "") for e in ev])
         missing = sorted(years(p.get("significance") or "") - years(dated) - {int(y) for y in re.findall(r"(?:19|20)\d\d", dated)})
         if missing: warn(f"no source given for {', '.join(map(str, missing))} in the significance")
+        if p.get("fuller_text"):
+            have = amounts(quoted)
+            loose = [raw for raw, n, step in amounts(text) if not any(abs(n - m) <= min(step / 2, m * .05) for _, m, _ in have)]
+            if loose: warn(f"no quote has {', '.join(loose)}. Unless the live text has it too, this goes to the owner. Quote it, or leave out figures you worked out yourself")
+            if not any(e["source_class"] == "primary" for e in ev): warn("fuller text needs a primary source, or it goes to the owner")
         if p.get("level") == "winner" and not WON.search(quoted): warn("no quote says they won")
         for e in ev:
             d = host(e["url"])

@@ -232,6 +232,42 @@ select t.ok('a person''s row goes to the owner', t.reword('icons',3,'{"name":"Ot
 select t.ok('clearing text goes to the owner', t.reword('charities',3,'{"description":null}')='in_review');
 select t.ok('a rewording Gemini disputes does not publish', t.reword('charities',3,'{"description":"The body has run 12 camps since 2010."}','true','disagree')='returned');
 select t.ok('a rewording with a concern does not publish', t.reword('charities',3,'{"description":"The body has run 12 camps since 2010."}','true','agree','supported','{charity_status}')='returned');
+
+-- fuller text (013): longer descriptions publish once Gemini agrees, if every number is sourced
+update public.charities set verified=true, description='It has run 12 camps since 2010.', mission_statement='Helps children.' where id=3;
+update public.icon_charities set status='live', significance='Founded it in 2010.', sources='[{"url":"https://a.org"}]' where id=3;
+select t.ok('amounts are read', (select count(*) from private.amounts('$2.7 million in 2024, 1,020 schools, $312,000') where (n,step,money) in ((1020,0,false),(2024,0,false),(312000,1000,true),(2700000,100000,true)))=4);
+create function t.fuller(tb text, ch jsonb, q text default 'Tax year 2024: revenue 2683343, grants_paid 312288. It reached 1,020 schools.', cls text default 'primary', res text default 'supported',
+  verdict text default 'agree', conc text[] default '{}', flag jsonb default 'true', rid bigint default 3) returns text language plpgsql as $$
+declare c bigint; begin
+  insert into private.candidates (run_id, kind, payload, dedupe_key, status, audit_verdict, concerns, round)
+    values ((select max(id) from private.runs), 'update', jsonb_build_object('table',tb,'id',rid,'label','x','changes',ch,'fuller_text',flag), 'fuller|'||gen_random_uuid(), 'pending', verdict, conc, 1) returning id into c;
+  insert into private.evidence (candidate_id, url, publisher, source_class, quote, domain, audit_result)
+    values (c, 'https://a.org/1', 'P', 'primary', 'A quote that is long enough and has no number.', 'a.org', 'supported'), (c, 'https://b.org/1', 'P', cls, q, 'b.org', res);
+  return private.decide(c); end $$;
+select t.ok('a number with no source goes to the owner', t.fuller('charities','{"description":"The charity has run 12 camps since 2010 and has reached 1,500 schools."}')='in_review');
+select t.ok('a wrong rounding goes to the owner', t.fuller('charities','{"description":"The charity runs camps. In 2024 it took in $2.9 million and paid grants."}')='in_review');
+select t.ok('a near year is not a match', t.fuller('charities','{"description":"The charity runs camps. In 2023 it took in $2.7 million and paid grants."}')='in_review');
+select t.ok('money needs a primary source', t.fuller('charities','{"description":"The charity runs camps. In 2024 it took in $2.7 million and paid grants."}',cls=>'news')='in_review');
+select t.ok('without the mark fuller text goes to the owner', t.fuller('charities','{"description":"The charity runs camps for children every summer."}',flag=>'null')='in_review');
+select t.ok('lost status goes to the owner', t.fuller('charities','{"description":"The charity ran camps. The IRS revoked its exemption in 2024."}')='in_review');
+select t.ok('shorter text goes to the owner', t.fuller('charities','{"description":"It runs camps."}')='in_review');
+select t.ok('a link in the text goes to the owner', t.fuller('charities','{"description":"The charity runs camps for children. See www.a.org."}')='in_review');
+select t.ok('another column along with it goes to the owner', t.fuller('charities','{"description":"The charity runs camps for children every summer.","donation_url":"https://a.org/x"}')='in_review');
+select t.ok('a person''s row goes to the owner', t.fuller('icons','{"name":"A much longer name"}')='in_review');
+select t.ok('a refused source sends it back', t.fuller('charities','{"description":"The charity runs camps for children every summer."}',res=>'not_supported')='returned');
+select t.ok('a dispute sends it back', t.fuller('charities','{"description":"The charity runs camps for children every summer."}',verdict=>'disagree')='returned');
+select t.ok('a concern sends it back', t.fuller('charities','{"description":"The charity runs camps for children every summer."}',conc=>'{charity_status}')='returned');
+select t.ok('fuller charity text publishes', t.fuller('charities','{"description":"The charity has run 12 camps since 2010 and reached 1,020 schools. In 2024 it took in $2.7 million and gave about $312,000 in grants."}')='published');
+select t.ok('and it is live', (select description like '%$312,000 in grants.' from public.charities where id=3));
+select t.ok('fuller tie text publishes', t.fuller('icon_charities','{"significance":"Started it in 2010 and still speaks at its camps."}')='published');
+update public.charities set verified=true, description=null where id=4;
+select t.ok('a first description publishes', t.fuller('charities','{"description":"The charity reached 1,020 schools."}',rid=>4)='published');
+select t.ok('a second, longer text publishes', t.fuller('charities','{"description":"The charity reached 1,020 schools and runs camps for children."}',rid=>4)='published');
+insert into private.review_items (candidate_id, reasons, question, recommendation, status) select max(id), '{x}', 'q', 'r', 'edited' from private.candidates;
+select t.ok('wording the owner edited goes to the owner', t.fuller('charities','{"description":"The charity reached 1,020 schools and runs camps for children every single summer."}',rid=>4)='in_review');
+update private.candidates set spot_result='wrong' where id=(select max(id) from private.candidates where status='published' and payload->>'table'='icon_charities');
+select t.ok('after Wrong, remove it, the next one goes to the owner', t.fuller('icon_charities','{"significance":"Started it in 2010 and still speaks at its camps each year."}')='in_review');
 \pset tuples_only on
 select case when ok then 'pass ' else 'FAIL ' end || name || case when ok then '' else '  -> '||coalesce(detail,'') end from t.log;
 select count(*) filter (where ok)||' passed, '||count(*) filter (where not ok)||' failed' from t.log;
