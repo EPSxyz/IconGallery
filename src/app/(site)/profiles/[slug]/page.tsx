@@ -5,6 +5,7 @@ import { CheckCircle2, UserCheck } from "lucide-react";
 import AwardsPanel from "@/components/AwardsPanel";
 import DonateAndTell from "@/components/DonateAndTell";
 import { CharityActions, CharityFacts, Fact, StandingNotice } from "@/components/CharityDetails";
+import { ChurchLabel, ChurchNote } from "@/components/ChurchStatus";
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
@@ -78,6 +79,7 @@ export default async function ProfilePage({ params }: Props) {
                 </Link>
               </h2>
             </div>
+            <ChurchLabel c={c} />
             <StandingNotice c={c} />
             {c.description && <p className="text-[#2c2c2c] font-sans text-sm leading-relaxed">{c.description}</p>}
             <CharityFacts c={c}>
@@ -109,6 +111,8 @@ export default async function ProfilePage({ params }: Props) {
         <AwardsPanel awards={profileAwards(icon)} />
 
         <SameSport icon={icon} icons={icons} />
+
+        <ChurchNote charities={icon.charities} />
 
         <MissedSomething about={`${icon.name} (/profiles/${icon.slug})`} />
 

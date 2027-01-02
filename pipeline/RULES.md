@@ -83,6 +83,7 @@ The IRS's determination letters, from 2014 on, are in its search at https://apps
 
 1. **Screen.** `coded_as_church` in `ff.py exempt EIN` is true if the IRS lists the charity as a church (foundation code 10, section 170(b)(1)(A)(i)) or as excused from filing a Form 990 for a religious reason (filing codes 06 and 13). If you can open its determination letter, the public charity status and "Form 990 required" lines say the same thing.
 2. **Decide by what it does.** Leave it out if its main activity is holding regular worship services, or running a congregation or denomination. Otherwise list it, state its religious purpose, and cite the page or Form 990 that shows its programs. Do this for every charity the screen marks, and for any other that is plainly a congregation.
+3. **Label it.** If you list a charity with foundation code 10, its page must say so. Read Schedule A, Part I of its latest return, since a charity may be an association of churches, or give another basis for its public charity status. Add its tax ID, label and what its own return says to `src/lib/churches.ts` by pull request, or ask for that in your run report. Codes 06 and 13 alone don't count: they only concern filing.
 
 ## Describing the money
 

@@ -1,6 +1,7 @@
 import CharityList from "@/components/CharityList";
 import { PageIntro } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
+import { churchStatus } from "@/lib/churches";
 import { getIcons } from "@/lib/directory";
 import { countPeople } from "@/lib/format";
 import { buildCharities } from "@/lib/icons";
@@ -22,6 +23,7 @@ export default async function CharitiesPage() {
     slug: charity.slug,
     name: charity.name,
     mission: charity.mission_statement,
+    church: churchStatus(charity)?.label ?? null,
     count: countPeople(supporters.map((s) => s.icon)),
     supporters: supporters.map((s) => s.icon.name),
   }));

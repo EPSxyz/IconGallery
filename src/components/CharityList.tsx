@@ -7,7 +7,7 @@ import { listNames, plain } from "@/lib/format";
 import { useHashFilters } from "@/lib/useHashFilters";
 import { SERIF } from "@/lib/site";
 
-export type CharitySummary = { id: number; slug: string; name: string; mission: string | null; count: string; supporters: string[] };
+export type CharitySummary = { id: number; slug: string; name: string; mission: string | null; church: string | null; count: string; supporters: string[] };
 
 const NAMED = 3;
 
@@ -46,6 +46,7 @@ export default function CharityList({ charities }: { charities: CharitySummary[]
                 className="h-full flex flex-col border border-[#d4c9b0] hover:border-[#2c2c2c] rounded-sm p-5 transition-colors"
               >
                 <h2 className="text-lg font-bold text-[#2c2c2c] leading-snug" style={SERIF}>{c.name}</h2>
+                {c.church && <p className="mt-1.5 text-xs font-semibold text-[#3a2e1e] font-sans">{c.church}</p>}
                 {c.mission && <p className="mt-2 mb-4 text-sm text-[#4a3e2e] font-sans leading-relaxed line-clamp-3">{c.mission}</p>}
                 <p className="mt-auto text-xs text-[#6b6252] font-sans leading-relaxed">
                   <span className="font-semibold text-[#3f6b4c]">{c.count}</span>{" · "}
