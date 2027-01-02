@@ -36,6 +36,7 @@ Then check:
 - **Right person?** Compare the Wikidata ID and the page.
 - **Right strength?** "Attended a gala" is not an ambassador. "Donated" is not a founder.
 - **Hidden sponsor?** For a Founder claim, read the footer and donate page for "fiscally sponsored by" or "a fund of".
+- **Form of sponsorship?** If a claim says a sponsored project is, or is likely, a separate entity that receives grants, check that a cited source shows the entity and that its tax status was looked up. Return it if the wording is firmer than the evidence. A claim that only names the sponsor is fine.
 - **Right organization?** A national body and its local chapter differ. Check `ein` with `ff.py org EIN`: name and city should match.
 - **Does it take donations?** If there is a `donation_url`, open it and apply "Donate links" in `RULES.md`. Run `ff.py org EIN`: for a private foundation, be strict. Use `disagree` if the page doesn't invite gifts from the public, the gift goes to a different organization, or no evidence quotes the donate page. If the page won't open for you, use `unsure`.
 - **Still true?** Look for signs that the role ended or the charity closed. Apply "Is the charity still filing and active?" in `RULES.md`. A postcard counts as filing. Don't flag a claim only because the charity is inactive, if it was active in the last ten years and the wording says so.

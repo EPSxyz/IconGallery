@@ -92,6 +92,7 @@ Full rules: [RULES.md](RULES.md)
 - If two fit, use the higher one.
 - Before choosing Founder, read the footer, About page and donate page for a fiscal sponsor.
 - If a charity has its own tax-exempt status and recent returns, and also says it has a fiscal sponsor, keep Founder and the charity's own tax ID, and state both facts in the description.
+- ★ For a mature fiscally sponsored charity, try to find out whether its activities are run by a separate legal entity that isn't itself tax-exempt. That suggests the sponsor makes grants to it (Model C) rather than running it (Model A). Say so if it can be defended, hedged to "likely" or "suggests" where needed, and always point to the evidence. If nothing is found, just name the sponsor. Steps are in `RULES.md`.
 
 ## 5. Charity status and history
 

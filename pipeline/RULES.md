@@ -19,6 +19,19 @@ If two fit, use the higher one.
 
 **Both at once?** Some charities have their own tax-exempt status and recent tax returns, and also say they operate through a fiscal sponsor. Check with `ff.py org EIN`. If both are true, keep Founder and the charity's own tax ID, leave `fiscal_sponsor` out so its own figures still show, and state both facts in the `description`, with a source for each.
 
+**Part of the sponsor, or a separate organization?** Fiscal sponsorship takes two main forms. In the first (Model A), the project is part of the sponsor and has no legal entity of its own. In the second (Model C), the project is its own legal entity without its own tax exemption, and the sponsor makes grants to it. For a **mature** sponsored charity, meaning one that has run programs for about three years or has its own staff, try to find out which it is:
+
+1. Find who runs the advertised activities. Read the site's footer, terms, privacy page, job posts and event rules for an entity name, such as "Inc." or "LLC", that isn't the sponsor's.
+2. Look that entity up in the state's business registry, and check its tax status with `ff.py org NAME` and, if it has a tax ID, `ff.py exempt EIN`. If it's exempt itself, see "Both at once?" above.
+3. Look for the money's path: a sponsor page or agreement that says it makes grants to the project, or the entity among the grants in the sponsor's return (`ff.py filing EIN`).
+
+What you can write depends on what you found, and every step needs its source:
+- **A source states the arrangement:** say so plainly.
+- **A separate entity that isn't exempt runs the activities:** say what that likely means and point to the evidence. For example: "State records list Example Youth Inc. as a separate nonprofit corporation, and it isn't on the IRS list of exempt charities. That suggests the sponsor makes grants to it, rather than running the program itself."
+- **Nothing found:** name the sponsor and leave the form out. Not finding an entity or a grant proves nothing, because returns list only larger grants.
+
+A separate entity alone doesn't settle it: it may be a company the sponsor owns, or a contractor. Don't use the words "Model A" or "Model C" on the site. Describe the arrangement instead.
+
 ## Wording
 
 Follow section 1 of `pipeline/STYLE-GUIDE.md` in every `description`, `mission_statement` and `significance`. It is the only place the wording rules are kept.
