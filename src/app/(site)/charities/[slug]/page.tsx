@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Award } from "lucide-react";
 import { CharityActions, CharityFacts, StandingNotice } from "@/components/CharityDetails";
+import { ChurchLabel, ChurchNote } from "@/components/ChurchStatus";
 import MissedSomething from "@/components/MissedSomething";
 import { Breadcrumb, RuledFrame, SectionHeading } from "@/components/PageParts";
 import ShareButton from "@/components/ShareButton";
@@ -52,6 +53,7 @@ export default async function CharityPage({ params }: Props) {
             Supported by {countPeople(supporters.map((s) => s.icon))}
           </p>
           <h1 className="mt-3 text-3xl sm:text-5xl font-bold text-[#2c2c2c] leading-tight text-balance" style={SERIF}>{charity.name}</h1>
+          <div className="mt-4 empty:hidden"><ChurchLabel c={charity} /></div>
           <p className="mt-4 max-w-xl mx-auto text-base text-[#4a3e2e] font-sans leading-relaxed">{charitySummary(entry).opening}</p>
           <div className="mt-6">
             <ShareButton title={`${charity.name} on Fan Funds`} />
@@ -97,6 +99,8 @@ export default async function CharityPage({ params }: Props) {
             })}
           </ul>
         </section>
+
+        <ChurchNote charities={[charity]} />
 
         <MissedSomething about={`${charity.name} (/charities/${charity.slug})`} />
       </RuledFrame>
