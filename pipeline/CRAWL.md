@@ -1,6 +1,6 @@
 # Claude: daily run
 
-Read `pipeline/PROJECT.md`, `pipeline/RULES.md` and `pipeline/STYLE-GUIDE.md` first. Do step 0, which happens every day. Then run `python3 pipeline/ff.py next`.
+Read `pipeline/PROJECT.md`, `pipeline/RULES.md` and `pipeline/STYLE-GUIDE.md` first. Do steps 0 and 0a, which happen every day. Then run `python3 pipeline/ff.py next`.
 
 - `"job": "none"`: stop there. This is normal on rest days.
 - `"job": "refresh"`: follow `pipeline/REFRESH.md`.
@@ -9,6 +9,19 @@ Read `pipeline/PROJECT.md`, `pipeline/RULES.md` and `pipeline/STYLE-GUIDE.md` fi
 ## 0. The home page's lineup
 
 Run `python3 pipeline/ff.py season`. It opens no run, so it's safe even when another run is going. For each season where `lineup_due` is true, follow `pipeline/SEASONS.md` to set the lineup. If none is due, or it reports a `problem`, go on.
+
+## 0a. The owner's notes
+
+The owner's notes on `/review` are standing feedback as well as an answer about one entry. The owner shouldn't have to repeat them in chat.
+
+Run `python3 pipeline/ff.py notes SINCE`, where `SINCE` is the time of the last note in `owner-notes.md`, in the same private folder as the list of reviewed names (leave it out if that file doesn't exist). It lists notes left with any button, and opens no run. If it says `NOT SET UP`, use each `reviewer_note` in `follow_ups` instead. For each note:
+
+1. **Settle the entry itself.** A `needs_research` note comes back in `follow_ups`. For the other buttons the decision stands: never resubmit what the owner rejected. If a note on an approved entry asks for a change, submit it as an `update`.
+2. **Ask whether it holds a rule for other entries.** It does if the reason would apply to another person or charity too. If it is only about this entry, leave it there. If you can't tell, treat it as being about this entry only, and ask in your report.
+3. **If it does, follow it in this run**, before you research or submit anything, and add it in step 6: wording and other editorial rules to `STYLE-GUIDE.md`, and how to find, check or submit things to this file or `RULES.md`.
+4. **Log it** in `owner-notes.md`: the note's time, claim number, the note word for word, and the rule it became or "this entry only".
+
+In the run's summary to the owner, say which note became which rule, in one line each, so a wrong reading is easy to correct.
 
 ## 1. Follow-ups first
 
@@ -134,10 +147,11 @@ If you're running low, submit what you have and finish. Anything unfinished retu
 
 ## 6. Learn from what came back
 
-Do this after `finish`, and only if the run had `follow_ups` sent back by Gemini or the owner. The aim is that each kind of mistake happens once.
+Do this after `finish`, and only if the run had `follow_ups` sent back by Gemini or the owner, or a note from step 0a that holds a rule. The aim is that each kind of mistake happens once.
 
 1. Add one line per returned claim to `returns-log.md`, in the same private folder as the list of reviewed names: date, claim number, root cause, and what now prevents it. Add the share of that batch that came back, so the trend shows.
 2. For each cause, see whether a check in `pipeline/check.py` or a rule already covers it. If one does and you missed it, make it clearer. If none does, add a check where a script can catch it, and a short rule only where it can't. If Gemini was wrong, improve `AUDIT.md` the same way.
 3. Test a new check on the returned claims **and** on published ones: it should catch the first without burying you in warnings about the second.
-4. If anything changed, open one pull request for the owner to approve and say in one or two sentences what it prevents. Never name people who aren't on the site in it, because the repository is public. Pull requests are fine here because the run is over.
-5. If a check finds a mistake that is already live, put the correction in the next run.
+4. Put rules from the owner's notes in their own pull request, as `STYLE-GUIDE.md` section 12 says. The owner has said Claude may merge it without asking if it does nothing but add those rules to the style guide or the research instructions (`STYLE-GUIDE.md`, `RULES.md`, `CRAWL.md`). If a note would change or remove a rule marked ★, or the change touches anything else, such as site code, a check or the database, wait for the owner's OK. List each merged rule in the summary to the owner, with the note it came from. Write the general rule, not the note: the repository is public, so leave out the owner's exact words and the entry it came from unless the entry is on the site.
+5. If anything else changed, open one pull request for the owner to approve and say in one or two sentences what it prevents. Never name people who aren't on the site in it, because the repository is public. Pull requests are fine here because the run is over.
+6. If a check finds a mistake that is already live, put the correction in the next run.

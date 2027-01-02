@@ -201,6 +201,15 @@ select t.ok('switching publishing on releases only clean claims', exists(select 
 reset role;
 select t.ok('summary record used when no filing', private.apply_financials(2,'{"organization":{"revenue_amount":500,"asset_amount":90,"tax_period":"2025-12-01","pf_filing_requirement_code":0}}')='summary only');
 
+-- the owner's notes (012): every button, only for Claude
+set role anon; select t.as_agent('claude'); drop table if exists j; create temp table j as select ff_owner_notes() x;
+select t.ok('a note left with Reject is read', exists(select 1 from jsonb_array_elements(x) n where n->>'note'='no' and n->>'decision'='rejected')) from j;
+select t.ok('a note left with Needs more research is read', exists(select 1 from jsonb_array_elements(x) n where n->>'note'='which one?')) from j;
+select t.ok('decisions with no note are left out', not exists(select 1 from jsonb_array_elements(x) n where coalesce(n->>'note','')='')) from j;
+select t.ok('only newer notes when asked', ff_owner_notes(now()+interval '1 day')='[]');
+select t.as_agent('gemini'); select t.fails('only Claude reads the notes','select ff_owner_notes()','only claude');
+reset role;
+
 -- wording-only updates (011): publish once Gemini agrees, but only when nothing but the words changes
 update public.charities set verified=true, description='The foundation has run 12 camps since 2010.', mission_statement='Helps children.' where id=3;
 update public.icon_charities set status='live', significance='Founded the foundation in 2010.', sources='[{"url":"https://a.org"}]' where id=3;

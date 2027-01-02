@@ -16,6 +16,8 @@ Supabase refuses `UPDATE` and `DELETE` without a `WHERE` clause from the API, so
 
 `migrations/011_wording_only_updates.sql` lets a rewording that changes no facts publish once Gemini agrees, without waiting on `/review`. Run it after 009. It doesn't depend on 008 or 010, or they on it.
 
+`migrations/012_owner_notes.sql` lets the daily run read the notes left on `/review` with any button, not only "Needs more research". It reads only, and depends on nothing after 003.
+
 `tests/rules.sql` checks the rules. It writes test rows, so run it only against a disposable local copy.
 
 The `*.json` files are the July 2026 import, kept for history. Their financial figures are out of date.
