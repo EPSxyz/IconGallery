@@ -16,6 +16,8 @@
   ff.py season-check SEASON checks.json   Gemini: confirm or remove people in a lineup
   ff.py season-dates SEASON dates.json    Claude: an event moved or was cancelled
   ff.py org "name" | ff.py org EIN    look up a US nonprofit on ProPublica
+  ff.py filing EIN                what a US charity's latest full tax return says: programs, grants and spending
+  ff.py exempt EIN                what IRS records say about a US charity's tax-exempt status
   ff.py private                   list the private foundations on the site, to check whether each takes donations
   ff.py figures RUN               Gemini: compare stored financial figures with ProPublica
   ff.py links urls.json           check whether a list of URLs loads
@@ -23,7 +25,7 @@
 The agent key is normally added to requests by the platform's network secret (header x-agent-key).
 FF_AGENT_KEY is only for local testing."""
 import collections, concurrent.futures as F, csv, datetime, functools, html, io, json, os, re, subprocess, sys, unicodedata, urllib.parse as U
-import check
+import check, irs
 
 BASE = os.environ.get("FF_URL", "https://pppgqnaapmqvesoglyvf.supabase.co")
 PUBLIC = "sb_publishable_bA6yLlgsdOk9p_Vca9FhNA_tuEMbeqm"  # public by design
@@ -368,6 +370,10 @@ def main(a):
         r = load(a[2]) if len(a) > 2 else {}
         show(rpc("ff_finish", p_run=int(a[1]), p_note=noted(r.get("note"), 2000, True), p_results=r.get("results", []), p_checked=r.get("checked_icon_ids", [])))
     elif cmd == "org": show(org(a[1]))
+    elif cmd == "filing": show(irs.read(a[1], datetime.date.today().year))
+    elif cmd == "exempt":
+        d = json.loads(curl("-m", "20", f"{PP}organizations/{int(a[1].replace('-', ''))}.json")[0])
+        show(irs.exempt(a[1], d.get("organization") or {}))
     elif cmd == "private": show(public("charities?select=id,name,ein,website,donation_url&entity_type=eq.990-PF&order=name"))
     elif cmd == "links":
         with F.ThreadPoolExecutor(12) as p: show([r for r in p.map(link, load(a[1])) if r.get("state") != "ok"])

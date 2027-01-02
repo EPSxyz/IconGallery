@@ -50,9 +50,23 @@ For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`)
 - One missing year proves nothing: a return can be filed and not yet published, and filings are due up to 11 months after the year ends. If `group_member` is true, its parent may file for it.
 - Before saying a charity stopped filing, look for its postcards and returns in the IRS search at https://apps.irs.gov/app/eos/. If you can't open it, say in your run report that you couldn't confirm it.
 
-**Look back ten years, and keep the history.** Fan Funds is meant to be the source of truth, including when the answer is "no, it isn't active anymore". List a charity that closed, lost its tax-exempt status or stopped filing if it was active in the last ten years. Write about it in the past tense, with what it did and the years. Never drop or skip one only because it is inactive, and never remove an old tie because a newer one exists: list both. Leave `donation_url` out if it has closed. The site adds its own notice about lost status, so don't repeat that in the description.
+**Look back ten years, and keep the history.** Fan Funds is meant to be the source of truth, including when the answer is "no, it isn't active anymore". List a charity that closed, lost its tax-exempt status or stopped filing if it was active in the last ten years. Write about it in the past tense, with what it did and the years. Never drop or skip one only because it is inactive, and never remove an old tie because a newer one exists: list both. Leave `donation_url` out if it has closed. If it lost its exemption or closed, say so in the `description` too, with the date and a source.
 
-**Not taking donations, or no filings since its exemption?** List it on the same terms: only if it was active in the last ten years. Describe its purpose, activity and press from sources, and state the gaps as facts, such as "It is not accepting donations" or "No tax filings were found after its exemption in 2020." Search for the filings as above first, cite the IRS record or another source for the exemption, and leave the exemption out if you can't source it. Leave `donation_url` out.
+**Not taking donations, or no filings since its exemption?** List it on the same terms: only if it was active in the last ten years. Describe its purpose, activity and press from sources, and state the gaps as facts, such as "It is not accepting donations" or "No tax filings were found after its exemption in 2020." Search for the filings as above first, and confirm the exemption as below. Leave `donation_url` out.
+
+**Tax-exempt status: confirm it, don't assume it.** For every US charity, run `ff.py exempt EIN`. It reads the IRS's list of exempt charities, its list of automatic revocations and its postcards.
+
+- **On the list, not revoked:** the charity is exempt. Call it a public charity or a private foundation as `STYLE-GUIDE.md` says. Cite `page_to_cite`, with the publisher "IRS records, via ProPublica".
+- **Revoked and not reinstated:** say so in the description, with the date.
+- **Exempt, but no returns or postcards found:** check `ff.py filing EIN` and `last_filed` in `ff.py org EIN` as well. If all three are empty, say when the exemption was granted and that no filings were found since.
+- **Not on the list:** churches, government bodies and chapters under a group exemption can qualify without being listed. Find the parent's group exemption or the body's own status, and say which it is. Otherwise say that it isn't on the IRS list, and check that you have the right tax ID.
+- **A program run by a fiscal sponsor** has no status of its own to check. Run this for the sponsor.
+
+The IRS's determination letters, from 2014 on, are in its search at https://apps.irs.gov/app/eos/. It opens in a browser but refuses scripts, so use the letter when you can open it.
+
+## Describing the money
+
+`ff.py filing EIN` prints what the latest full return says: programs and what each cost, grants, scholarships, and money in and out. Use it for the part of a `description` about money, as "How much to say" in `STYLE-GUIDE.md` sets out. Round the numbers, name the tax year, and add the return as evidence: the URL is `page_to_cite`, the publisher is "Form 990 for YEAR, filed with the IRS", the class is `primary`, and the quote is the figures or words as the command prints them. Never cite the IRS zip file itself, because sources are shown to visitors. If there is no full return, leave the money out and say what the charity does file.
 
 ## Icons who have died
 
@@ -67,4 +81,4 @@ For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`)
 - anyone out of scope in `PROJECT.md`
 - political campaigns, parties or PACs
 - health details, home addresses, family disputes or allegations. This is a directory of giving, not a news file
-- financial figures for a charity. The database reads those from tax filings itself
+- financial figures in a claim's own fields, such as revenue. The database reads those from tax filings itself. A sourced, dated figure inside a `description` is fine

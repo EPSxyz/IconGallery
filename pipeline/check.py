@@ -130,6 +130,9 @@ def check(claims, get, org, key):
         if (hit := CALLED.search(text[:1].lower() + text[1:])) and not (h.get("ein") and (org(h["ein"]) or {}).get("private_foundation")):
             warn(f"\"{hit.group(0)}\" is only for a private foundation. Any other 501(c)(3) is a \"public charity\", then \"the charity\"")
 
+        about = h.get("description") or (p.get("changes") or {}).get("description")
+        if about and len(about.split()) < 40: warn(f"the description has only {len(about.split())} words. Say more about its programs and money if the sources allow, or leave it if they don't")
+
         # the source has to say it
         dated = " ".join([quoted] + [e["url"] + " " + (e.get("published_on") or "") for e in ev])
         missing = sorted(years(p.get("significance") or "") - years(dated) - {int(y) for y in re.findall(r"(?:19|20)\d\d", dated)})

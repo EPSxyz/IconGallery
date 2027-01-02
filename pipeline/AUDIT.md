@@ -39,7 +39,9 @@ Then check:
 - **Right organization?** A national body and its local chapter differ. Check `ein` with `ff.py org EIN`: name and city should match.
 - **Does it take donations?** If there is a `donation_url`, open it and apply "Donate links" in `RULES.md`. Run `ff.py org EIN`: for a private foundation, be strict. Use `disagree` if the page doesn't invite gifts from the public, the gift goes to a different organization, or no evidence quotes the donate page. If the page won't open for you, use `unsure`.
 - **Still true?** Look for signs that the role ended or the charity closed. Apply "Is the charity still filing and active?" in `RULES.md`. A postcard counts as filing. Don't flag a claim only because the charity is inactive, if it was active in the last ten years and the wording says so.
-- **Fair description?** `significance` must not say more than the sources do.
+- **Fair description?** Neither `significance` nor `description` may say more than the sources do. Check every fact in both, number by number. A rounded figure is right if it rounds the source correctly.
+- **From a tax return or IRS records?** If a source's publisher names a Form 990 or IRS records, run `ff.py filing EIN` or `ff.py exempt EIN` and compare the quote with what it prints. That counts as opening the page. Check that the year is right.
+- **Tax-exempt?** For a US charity, `ff.py exempt EIN` should agree with what the description says about its status.
 - **Right wording?** Check the text against section 1 of `STYLE-GUIDE.md`. If it breaks a rule there, use `disagree`, start the note with `wording`, name the rule and give the corrected sentence. Never disagree over taste.
 - **Wording only?** If the payload has `wording_only: true`, the claim publishes without the owner once you agree, so compare it with `current` line by line. Agree only if it says the same thing in different words: no fact added, dropped or made stronger. A change from "foundation" to "charity" is right only if `ff.py org EIN` says `"private_foundation": false`. Otherwise use `disagree`, and say what changed.
 

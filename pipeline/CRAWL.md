@@ -51,7 +51,7 @@ For each other icon:
 1. **Pin down the person.** Find their Wikidata ID (search wikidata.org) and check that the birth year, sport and team or position match, not only the name: many athletes share one. If you can't tell two people apart, add the concern `identity_uncertain`.
 2. **Find the ties**, usually one to four. Prefer current ties. Use the organization's full official name; national bodies and local chapters are separate organizations, and so are UNICEF and UNICEF USA. Before using a website, check that the site names this organization; similar initials often belong to someone else.
 3. **Find the official source.** If news reports a tie, check the charity's or icon's own site too. One `primary` source, or two `news` sources from different outlets, is the bar for publishing automatically.
-4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If you can't find one for a US charity, or aren't sure of it, leave it out and say so in your run report. That is not a concern. Never skip this step silently: without a tax ID the site can't show the charity's size.
+4. **Get the tax ID** for US organizations with `ff.py org "Name"`. Match the name **and** the city or website. The first result is often the wrong organization. If you can't find one for a US charity, or aren't sure of it, leave it out and say so in your run report. That is not a concern. Never skip this step silently: without a tax ID the site can't show the charity's size. Then run `ff.py exempt EIN` and `ff.py filing EIN`, and use both as "Tax-exempt status" and "Describing the money" in `RULES.md` say.
 5. **Find the donate page** on the charity's own site, following "Donate links" in `RULES.md`. For a private foundation, open the page, read it closely, and add it as evidence. If it doesn't take gifts from the public, leave `donation_url` out and say so in your run report.
 6. **Note awards** from `pipeline/sources.json` that you come across, as `recognition` claims.
 
@@ -100,10 +100,10 @@ Then run `ff.py submit RUN claims.json`. One organization per claim.
   "payload": {
     "icon": {"name": "", "category": "Athlete", "subcategory": "Basketball", "wikidata_id": "Q123"},
     "charity": {"name": "", "ein": "123456789", "website": "https://", "donation_url": "https://", "country": "US",
-                "mission_statement": "one sentence", "description": "two or three neutral sentences",
+                "mission_statement": "one sentence", "description": "a full description: see How much to say in STYLE-GUIDE.md",
                 "fiscal_sponsor": {"name": "", "ein": ""}},
     "relationship_type": "Ambassador",
-    "significance": "One plain sentence on what they do, with a year if known."},
+    "significance": "How they are tied to it: what they did, when, why and what they do now."},
   "evidence": [{"url": "https://", "publisher": "", "source_class": "primary", "published_on": "2026-05-01",
                 "quote": "Exact words from the page, 15 to 600 characters."}],
   "concerns": []},

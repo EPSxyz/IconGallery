@@ -28,6 +28,22 @@ Every rule Claude and Gemini follow when they research, add, reword or audit ent
 - Say what the person does for the charity, with a year if a source gives one. Don't say more than the source does.
 - Use the past tense and the year for anything that has ended, for a single past event, and for people who have died.
 
+**How much to say**
+
+- ★ Write for two readers at once: an eighth grader should follow every sentence, and an expert in giving should learn something they can act on. Short sentences and everyday words, with specific facts. Explain any term of art in a few words.
+- ★ A charity's `description` covers, in this order, whatever the sources support:
+  1. what it is, whom it helps and where
+  2. what it actually does: its main programs and how they work, including what it does not do if a fan could get that wrong
+  3. results it reports, as its own count ("The charity says it has served 257 families since 1997")
+  4. the money: what it spent in its latest full tax return and on what, grants or scholarships given, and anything a donor would want to know, such as spending more than it took in. Always name the year
+- ★ `significance` covers how the person is tied to this charity: what they did, when, why if they have said so, and what they do now.
+- ★ Where a person supports several charities, the texts together should show the wider causes they care about, and how each charity fits.
+- Aim for 80 to 150 words in a description and 30 to 80 in `significance`. These are guides, not targets: if the sources run out, stop. Never pad, repeat the mission, or guess. `mission_statement` stays one sentence.
+- State what the money facts are, and leave the judgment to the reader. Don't call a charity efficient, strong or struggling.
+- Example. Before: "Its Homes for the Holidays program furnishes new homes for single parents. Its Sculpt program addresses food insecurity in Atlanta." After:
+
+  > Warrick Dunn Charities is a public charity that helps single parents buy and settle into their first home. Its main program, Homes for the Holidays, does not supply the house. It works with local affordable housing groups, then furnishes every room, stocks the pantry and gives the family a check toward the down payment. The charity says it has served 257 families since 1997. Other programs teach budgeting and investing, promote nutrition and wellness, and give college scholarships to students who volunteer. In 2025 it spent about $1.04 million, more than the $608,000 it took in. About 87 cents of every dollar spent went to programs. Homes for the Holidays was the largest, at about $678,000, and 26 students shared $145,000 in scholarships.
+
 **Names**
 
 - The site is "Fan Funds", two words, in anything a visitor reads.
@@ -81,11 +97,12 @@ Full rules: [RULES.md](RULES.md)
 Full rules: [RULES.md](RULES.md)
 
 - ★ Fan Funds is meant to be the source of truth, including when the answer is "no, it isn't active anymore". Keep or add a charity that closed, lost its tax-exempt status or stopped filing if it was active in the last **ten years**, with a clear note of what happened.
-- ★ The same ten years apply to a charity that isn't taking donations, or that has filed nothing since the IRS granted its exemption. List it with what it set out to do, its activity and its press, all sourced, and state plainly that it isn't taking donations or that no filings were found. Say it is tax-exempt only if a source shows the exemption.
+- ★ The same ten years apply to a charity that isn't taking donations, or that has filed nothing since the IRS granted its exemption. List it with what it set out to do, its activity and its press, all sourced, and state plainly that it isn't taking donations or that no filings were found.
+- ★ **Confirm tax-exempt status in IRS records, and cite them.** Never assume it, and never write "presumed exempt". Run `ff.py exempt EIN` for every US charity. If the exemption was withdrawn, or was granted and no filings followed, say so in the description, with dates.
 - ★ Never remove an old tie because a newer one exists. List both.
 - ★ A 990-N postcard counts as filing. Old figures don't mean a charity stopped filing: check `last_filed` in `ff.py org EIN`, then the IRS's own search.
 - One missing year proves nothing. Returns can be late, unpublished or filed by a parent organization.
-- Nobody types in a charity's financial figures. The database reads them from tax filings.
+- The figures in the box on a charity's page come from tax filings through the database, and nobody types them in. A description may also explain the money, in round numbers, with the tax year named and the return quoted as a source (`ff.py filing EIN`).
 
 ## 6. Donate links
 
