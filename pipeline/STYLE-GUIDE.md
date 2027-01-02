@@ -59,7 +59,7 @@ Full rules: [PROJECT.md](PROJECT.md)
 
 - ★ Athletes, coaches and sports broadcasters only. No entertainers or business figures, however charitable.
 - US and Canadian major leagues first, along with Formula 1, golf, tennis, NASCAR, combat sports, action sports, and US and Canadian Olympians and Paralympians. NCAA only where the charitable work is substantial. International soccer slowly. Other countries' leagues not yet.
-- ★ No churches or other religious institutions, and no mention of a person's support of them. Whether that covers faith-based charities that mainly provide a service, such as shelter or disaster relief, is for the owner to decide. Until then, add no new ones and leave the live ones alone.
+- ★ No houses of worship, denominations or similar bodies whose main activity is worship or running a congregation, and no mention of a person's support of them. Other faith-based charities belong if they run programs beyond worship. State their religious purpose plainly, and judge by what they do, not by the IRS's church code.
 - The best additions are people fans will look for, with a specific, lasting tie to a named charity. A single gala, a social media post or a paid campaign isn't enough.
 - Aim for a balance of women and men, sports, eras and causes. Balance never lowers the bar for evidence.
 - ★ Include people who have died, if the charity still operates or was active in the last ten years. The tie must be their own: never call someone the founder of a charity others set up in their memory.

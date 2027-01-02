@@ -61,7 +61,7 @@ For a **private foundation** (`ff.py org EIN` says `"private_foundation": true`)
 - **Exempt, but no returns or postcards found:** check `ff.py filing EIN` and `last_filed` in `ff.py org EIN` as well. If all three are empty, say when the exemption was granted and that no filings were found since.
 - **Not on the list:** check first that you have the right tax ID. Then see whether it is a local chapter or member covered by a **group exemption**: one IRS letter to a central organization that covers the affiliates it supervises. `group_exemption` shows the group's number and whether this charity is the central organization or a member. The IRS lists few members separately, so confirm a member with the central organization, its website or its official directory, and cite that.
 - **A member of a group exemption:** flag it to the owner in the run's summary with the central organization's name, how you confirmed it, and whether it files its own return or is part of a group return. In a group return the figures cover many organizations, so never give them as this charity's own. A central organization has its own exemption and needs no flag.
-- **Neither:** say that it isn't on the IRS list. Don't spend time on churches, which are out of scope, or on government bodies.
+- **Neither:** say that it isn't on the IRS list. Don't spend time on houses of worship, which are out of scope, or on government bodies.
 - **A program run by a fiscal sponsor** has no status of its own to check. Run this for the sponsor.
 
 The IRS's determination letters, from 2014 on, are in its search at https://apps.irs.gov/app/eos/. It opens in a browser but refuses scripts, so use the letter when you can open it.
@@ -81,7 +81,7 @@ The IRS's determination letters, from 2014 on, are in its search at https://apps
 
 - people under 18 (check this for NCAA and Olympic athletes), or people who aren't public figures
 - anyone out of scope in `PROJECT.md`
-- churches and other religious institutions, and an athlete's support of them. Faith-based charities that mainly provide a service, such as shelter or disaster relief: add no new ones until the owner has decided, and leave the live ones alone
+- houses of worship, denominations and similar bodies whose main activity is worship or running a congregation, and a person's support of them. Other faith-based charities belong if they run programs beyond worship, such as shelter, disaster relief, youth work or help for prisoners. State their religious purpose plainly in the description. Judge by what the organization does, not by the IRS's church code, which some service charities also have
 - political campaigns, parties or PACs
 - health details, home addresses, family disputes or allegations. This is a directory of giving, not a news file
 - financial figures in a claim's own fields, such as revenue. The database reads those from tax filings itself. A sourced, dated figure inside a `description` is fine
